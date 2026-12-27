@@ -1,0 +1,70 @@
+# Settings for the synthetic company. SYNTHETIC DATA: every number is an
+# assumption chosen for this project, not a measurement of real buyers.
+company: "B2B marketing content assistant with a free trial"
+seed: 42
+start_date: "2026-09-01"
+days: 90
+
+# How far AI buyers' behavior moves from "like everyone else" (0) to the
+# "ai" column below (1).
+strength: {strong: 1.0, weak: 0.3, none: 0.0}
+
+# Average sign-ups per day that truly start with each source.
+signups_per_day:
+  ai: 20
+  google: 16        # found us by searching a generic term
+  linkedin: 7
+  meta: 4
+  email: 5
+  podcast: 4
+  friend: 4
+  colleague: 5
+  review_site: 4
+
+# Where analytics records each source. Whatever is left over is recorded
+# correctly, under the source's own name.
+recorded_as:
+  ai:          {google: 0.60, direct: 0.40}
+  google:      {google: 1.00, direct: 0.00}
+  linkedin:    {google: 0.25, direct: 0.15}   # the direct part is lost tracking
+  meta:        {google: 0.25, direct: 0.15}
+  email:       {google: 0.15, direct: 0.15}
+  podcast:     {google: 0.60, direct: 0.40}
+  friend:      {google: 0.50, direct: 0.50}
+  colleague:   {google: 0.40, direct: 0.60}
+  review_site: {google: 0.30, direct: 0.20}
+
+# The chance of each clue, by true source.
+#   brand_search     searched our name, not a generic term (Google arrivals only)
+#   landing          chance of landing on each page; the rest land on the homepage
+#   first_visit      signs up on the first visit
+#   earlier_touches  average earlier ad or email clicks, for returning visitors
+#   typical_days     typical days from first visit to sign-up, for returning visitors
+#   comparison       viewed a comparison page
+#   review_visit     one of their visits came from a review site such as G2
+# Pages viewed has no planted difference, because the published evidence conflicts.
+clues:
+  ai:          {brand_search: 0.65, landing: {product: 0.35, pricing: 0.30, blog: 0.10}, first_visit: 0.60, earlier_touches: 0.3, typical_days: 3,  comparison: 0.46, review_visit: 0.38}
+  google:      {brand_search: 0.15, landing: {product: 0.20, pricing: 0.05, blog: 0.40}, first_visit: 0.35, earlier_touches: 0.8, typical_days: 9,  comparison: 0.28, review_visit: 0.15}
+  linkedin:    {brand_search: 0.65, landing: {product: 0.35, pricing: 0.10, blog: 0.20}, first_visit: 0.20, earlier_touches: 1.8, typical_days: 14, comparison: 0.22, review_visit: 0.15}
+  meta:        {brand_search: 0.65, landing: {product: 0.35, pricing: 0.10, blog: 0.15}, first_visit: 0.30, earlier_touches: 1.6, typical_days: 8,  comparison: 0.15, review_visit: 0.10}
+  email:       {brand_search: 0.80, landing: {product: 0.25, pricing: 0.20, blog: 0.25}, first_visit: 0.10, earlier_touches: 2.5, typical_days: 20, comparison: 0.18, review_visit: 0.12}
+  podcast:     {brand_search: 0.85, landing: {product: 0.15, pricing: 0.15, blog: 0.05}, first_visit: 0.50, earlier_touches: 0.4, typical_days: 6,  comparison: 0.20, review_visit: 0.15}
+  friend:      {brand_search: 0.85, landing: {product: 0.20, pricing: 0.25, blog: 0.05}, first_visit: 0.55, earlier_touches: 0.4, typical_days: 4,  comparison: 0.15, review_visit: 0.15}
+  colleague:   {brand_search: 0.80, landing: {product: 0.25, pricing: 0.30, blog: 0.05}, first_visit: 0.50, earlier_touches: 0.5, typical_days: 5,  comparison: 0.20, review_visit: 0.15}
+  review_site: {brand_search: 0.75, landing: {product: 0.30, pricing: 0.25, blog: 0.05}, first_visit: 0.35, earlier_touches: 0.5, typical_days: 7,  comparison: 0.45, review_visit: 0.70}
+
+# Tracking problems that hit every source equally.
+broken_tracking:
+  search_type_hidden: 0.70   # Google arrivals whose search words we can't see
+  cookie_lost: 0.15          # a returning visitor looks brand new
+
+survey:
+  # Problem 1: some buyers skip the survey more than others.
+  answer_rate: {ai: 0.20, google: 0.40, linkedin: 0.40, meta: 0.35, email: 0.45, podcast: 0.45, friend: 0.40, colleague: 0.40, review_site: 0.40}
+  # Problem 2: some answers are wrong. The rest name the true source.
+  says_google: {ai: 0.40, google: 0.0, linkedin: 0.25, meta: 0.25, email: 0.20, podcast: 0.15, friend: 0.15, colleague: 0.15, review_site: 0.25}
+  says_vague: 0.08           # "online", "can't remember"
+  # The follow-up: "Did an AI tool help you find us?"
+  followup_skipped: 0.10
+  followup_yes: {ai: 0.85, everyone_else: 0.04}
