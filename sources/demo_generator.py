@@ -96,13 +96,10 @@ def _simulate_day(d: int, day: date, budgets: dict, cfg: dict, rng: np.random.Ge
     share = _agent_share(d, cfg)
     caused[AGENT] = int(rng.poisson(share / (1 - share) * expected_total))
 
-    conversions, journeys, truth = [], [], []
+    sales = []  # one (conversion, path, truth) per sale; IDs come after the shuffle
     reported = {ch: [0, 0.0] for ch in PAID + [UNTRACKED]}
-    i = 0
     for cause, n in caused.items():
         for _ in range(n):
-            cid = f"c{d:03d}-{i:04d}"
-            i += 1
             if cause == AGENT:
                 path = ["google_search"] if rng.random() < df_cfg["branded_search_share"] else []
             elif cause == "google_search":
@@ -134,13 +131,24 @@ def _simulate_day(d: int, day: date, budgets: dict, cfg: dict, rng: np.random.Ge
 
             reported[last][0] += 1
             reported[last][1] += revenue
-            conversions.append(
-                {"conversion_id": cid, "date": day.isoformat(), "last_touch": last,
-                 "revenue": revenue, "self_reported": answer}
-            )
-            for step, ch in enumerate(path):
-                journeys.append({"conversion_id": cid, "step": step, "channel": ch})
-            truth.append({"conversion_id": cid, "date": day.isoformat(), "cause": cause})
+            sales.append((
+                {"date": day.isoformat(), "last_touch": last, "revenue": revenue, "self_reported": answer},
+                path,
+                {"date": day.isoformat(), "cause": cause},
+            ))
+
+    # Sales were built one cause at a time, so numbering them in that order would
+    # give away the true source. Shuffle first, then number. The shuffle has its
+    # own random generator so it doesn't change any other simulated number.
+    order = np.random.default_rng([cfg["seed"], d]).permutation(len(sales))
+    conversions, journeys, truth = [], [], []
+    for i, k in enumerate(order):
+        cid = f"c{d:03d}-{i:04d}"
+        conv, path, true = sales[k]
+        conversions.append({"conversion_id": cid, **conv})
+        for step, ch in enumerate(path):
+            journeys.append({"conversion_id": cid, "step": step, "channel": ch})
+        truth.append({"conversion_id": cid, **true})
 
     daily_rows = [
         {"date": day.isoformat(), "channel": ch, "spend": spend.get(ch, 0.0),
@@ -184,7 +192,7 @@ def _ground_truth(daily: pd.DataFrame, truth: pd.DataFrame, cfg: dict) -> dict:
     return {
         "label": "synthetic data",
         "seed": cfg["seed"],
-        "days": cfg["days"],
+        "days": int(daily["date"].nunique()),
         "channels": channels,
         "planted": [
             {"id": 1, "name": "meta_cpa_doubles", "channel": p["meta_cpa_doubles"].get("channel", "meta"),
@@ -199,6 +207,14 @@ def _ground_truth(daily: pd.DataFrame, truth: pd.DataFrame, cfg: dict) -> dict:
              "from": day(g["from_day"]), "to": day(g["from_day"] + g["days"] - 1)},
         ],
     }
+
+
+def write_ground_truth(cfg: dict, out_dir: Path) -> dict:
+    """Recount the answer key from every sale saved so far, and save it."""
+    gt = _ground_truth(pd.read_csv(out_dir / "daily.csv"),
+                       pd.read_csv(out_dir / "truth_conversions.csv"), cfg)
+    (out_dir / "ground_truth.json").write_text(json.dumps(gt, indent=2))
+    return gt
 
 
 def generate_history(cfg: dict, out_dir: Path) -> dict:
@@ -216,13 +232,13 @@ def generate_history(cfg: dict, out_dir: Path) -> dict:
     conv.to_csv(out_dir / "conversions.csv", index=False)
     jour.to_csv(out_dir / "journeys.csv", index=False)
     truth.to_csv(out_dir / "truth_conversions.csv", index=False)
-    gt = _ground_truth(daily, truth, cfg)
-    (out_dir / "ground_truth.json").write_text(json.dumps(gt, indent=2))
-    return gt
+    return write_ground_truth(cfg, out_dir)
 
 
 def advance_week(cfg: dict, budgets: dict, out_dir: Path, week: int) -> pd.DataFrame:
     """Simulate 7 more days from the ledger's daily budgets and append them.
+
+    The answer key is recounted too, so it always covers the same sales.
 
     Planted problems persist: Meta stays inefficient and LinkedIn keeps
     converting nothing for as long as it gets budget. Returns the new daily rows.
@@ -240,4 +256,5 @@ def advance_week(cfg: dict, budgets: dict, out_dir: Path, week: int) -> pd.DataF
                         ("journeys", jour), ("truth_conversions", truth)]:
         path = out_dir / f"{name}.csv"
         pd.concat([pd.read_csv(path), frame]).to_csv(path, index=False)
+    write_ground_truth(cfg, out_dir)
     return daily

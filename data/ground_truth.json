@@ -1,39 +1,39 @@
 {
   "label": "synthetic data",
   "seed": 42,
-  "days": 90,
+  "days": 125,
   "channels": {
     "google_search": {
-      "true_conversions": 1544,
-      "true_share": 0.3423,
-      "reported_last_touch": 3077,
-      "spend": 57406.41,
-      "true_cpa": 37.18
+      "true_conversions": 2094,
+      "true_share": 0.3379,
+      "reported_last_touch": 4308,
+      "spend": 78677.61,
+      "true_cpa": 37.57
     },
     "meta": {
-      "true_conversions": 938,
-      "true_share": 0.2079,
-      "reported_last_touch": 648,
-      "spend": 44996.23,
-      "true_cpa": 47.97
+      "true_conversions": 1145,
+      "true_share": 0.1847,
+      "reported_last_touch": 790,
+      "spend": 58739.75,
+      "true_cpa": 51.3
     },
     "linkedin": {
       "true_conversions": 266,
-      "true_share": 0.059,
+      "true_share": 0.0429,
       "reported_last_touch": 154,
       "spend": 28087.16,
       "true_cpa": 105.59
     },
     "email": {
-      "true_conversions": 719,
-      "true_share": 0.1594,
-      "reported_last_touch": 190,
-      "spend": 3598.45,
+      "true_conversions": 1000,
+      "true_share": 0.1613,
+      "reported_last_touch": 244,
+      "spend": 4998.61,
       "true_cpa": 5.0
     },
     "ai_agent": {
-      "true_conversions": 1044,
-      "true_share": 0.2314,
+      "true_conversions": 1693,
+      "true_share": 0.2732,
       "reported_last_touch": 0,
       "spend": 0.0,
       "true_cpa": null
@@ -41,7 +41,7 @@
     "direct": {
       "true_conversions": 0,
       "true_share": 0.0,
-      "reported_last_touch": 442,
+      "reported_last_touch": 702,
       "spend": 0.0,
       "true_cpa": null
     }

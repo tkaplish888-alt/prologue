@@ -12,6 +12,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import yaml
 
@@ -97,3 +98,30 @@ def test_ledger_changes_next_week(cfg, tmp_path):
     week = advance_week(cfg["demo"], budgets, tmp_path, week=1)
     assert week[week["channel"] == "linkedin"]["spend"].sum() == 0
     assert week["date"].nunique() == 7
+
+
+def test_sale_order_does_not_reveal_the_true_source(cfg, tmp_path):
+    """IDs and row order must not be grouped by cause, in history or in new weeks."""
+    generate_history(cfg["demo"], tmp_path)
+    budgets = {ch: c["budget"] for ch, c in cfg["demo"]["channels"].items()}
+    advance_week(cfg["demo"], budgets, tmp_path, week=1)
+    truth = pd.read_csv(tmp_path / "truth_conversions.csv")
+    conv = pd.read_csv(tmp_path / "conversions.csv")
+    assert (truth["conversion_id"] == conv["conversion_id"]).all()
+    assert truth["conversion_id"].is_unique
+    position = truth.groupby("date").cumcount() / truth.groupby("date")["cause"].transform("size")
+    for rows in (truth["date"] <= _day(cfg, 89), truth["date"] > _day(cfg, 89)):
+        ai = truth["cause"] == "ai_agent"
+        # Grouped by cause, this gap is about 0.5. Shuffled, it is close to 0.
+        assert abs(position[rows & ai].mean() - position[rows & ~ai].mean()) < 0.1
+
+
+def test_answer_key_covers_new_weeks(cfg, tmp_path):
+    generate_history(cfg["demo"], tmp_path)
+    budgets = {ch: c["budget"] for ch, c in cfg["demo"]["channels"].items()}
+    advance_week(cfg["demo"], budgets, tmp_path, week=1)
+    gt = json.loads((tmp_path / "ground_truth.json").read_text())
+    truth = pd.read_csv(tmp_path / "truth_conversions.csv")
+    counts = {ch: v["true_conversions"] for ch, v in gt["channels"].items() if v["true_conversions"]}
+    assert counts == truth["cause"].value_counts().to_dict()
+    assert gt["days"] == 97
