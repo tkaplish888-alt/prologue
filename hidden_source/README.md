@@ -16,3 +16,14 @@ python -m pytest tests/test_hidden_source.py
 - The three levels share the same buyers and survey answers. Only AI buyers' behavior changes: Strong, Weak, or None (they copy everyone else).
 - Leak check: each column alone tries to pick out AI buyers, averaged over 20 fresh histories. 0.5 is a coin flip.
 - Known simplifications: AI's daily average stays flat, sign-ups that analytics already labels as AI are left out, and pages viewed has no planted difference.
+
+**Version 2: survey only.** Counts survey answers, with and without the follow-up question. No model yet.
+
+```bash
+python -m hidden_source.survey           # each count, with a range around it
+python -m hidden_source.grade --survey   # how far each count is from the truth
+```
+
+- On the saved Strong data, the survey finds 8% and 14% with the follow-up. The true share is 34%. The model has to beat the 14%.
+- Across 10 fresh histories per level, the follow-up count was 19 to 20 points too low every time, and the truth never fell inside its range. The range measures luck, not who chose to answer.
+- Known weakness: the keyword rules miss typos such as "chatgtp". Version 4 compares them with a decision model.
