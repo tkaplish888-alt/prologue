@@ -1,0 +1,2 @@
+# Extra package for the hidden source model only. The weekly run doesn't need it.
+scikit-learn>=1.5
