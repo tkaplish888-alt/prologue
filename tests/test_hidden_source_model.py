@@ -55,7 +55,7 @@ def test_finds_the_planted_clue_and_fills_in_people_who_skipped():
     assert result.share == pytest.approx(0.45, abs=0.06)  # half at 80%, half at 10%
 
 
-def test_followup_is_not_used_yet():
+def test_version_3_ignores_the_followup():
     signups = toy()
     said_yes = signups.assign(followup_answer=np.where(signups["survey_answer"] == "a friend", "yes", ""))
     assert fit_and_estimate(signups, 0).share == fit_and_estimate(said_yes, 0).share
