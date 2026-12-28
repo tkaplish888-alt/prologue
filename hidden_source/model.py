@@ -66,13 +66,17 @@ class Result:
     share: float              # estimated AI share of all unclear sign-ups
 
 
-def fit_and_estimate(unclear: pd.DataFrame, seed: int) -> Result:
-    """Train on people who answered, then fill in the people who skipped."""
+def fit_and_estimate(unclear: pd.DataFrame, seed: int, count: str = "simple") -> Result:
+    """Train on people who answered, then fill in the people who skipped.
+
+    `count` picks the survey count that supplies the labels: "simple" (version 3)
+    or "with_followup" (version 4, where "Google" then "yes" becomes AI).
+    """
     answered = unclear[unclear["survey_answer"] != ""].copy()
     skipped = unclear[unclear["survey_answer"] == ""].copy()
 
-    # The label: did this person name AI? The follow-up isn't used until version 4.
-    answered["label"] = count_answers(unclear)["simple"].astype(int)
+    # The label: does this person's survey say AI?
+    answered["label"] = count_answers(unclear)[count].astype(int)
     train, test = train_test_split(answered, test_size=0.2, random_state=seed,
                                    stratify=answered["label"])
 
