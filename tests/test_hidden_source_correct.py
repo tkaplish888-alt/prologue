@@ -7,6 +7,7 @@ import pytest
 
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
+from hidden_source.correct import shift_to_fit
 from hidden_source.model import fit_and_estimate
 from test_hidden_source_model import toy
 
@@ -28,3 +29,23 @@ def test_google_then_yes_becomes_an_ai_label():
     changed = {i for i in old if old[i] != new[i]}
     assert changed == set(signups.index[signups["followup_answer"] == "yes"])
     assert all(new[i] == 1 for i in changed)
+
+
+def test_shift_recovers_a_share_the_model_never_saw():
+    """One yes/no clue: 80% of AI buyers show it, 20% of others. The model learned
+    on a 20% AI group, but 60% of the people it scores started with AI."""
+    rng = np.random.default_rng(0)
+    is_ai = rng.random(20_000) < 0.6
+    clue = rng.random(20_000) < np.where(is_ai, 0.8, 0.2)
+    p = np.where(clue, 0.2 * 0.8 / (0.2 * 0.8 + 0.8 * 0.2), 0.2 * 0.2 / (0.2 * 0.2 + 0.8 * 0.8))
+    assert p.mean() < 0.4
+    assert shift_to_fit(p, 0.2).mean() == pytest.approx(0.6, abs=0.02)
+
+
+def test_shift_changes_nothing_when_the_groups_match():
+    p = np.array([0.1] * 50 + [0.5] * 50)
+    assert shift_to_fit(p, p.mean()).mean() == pytest.approx(0.3, abs=0.001)
+
+
+def test_shift_changes_nothing_when_the_clues_say_nothing():
+    assert shift_to_fit(np.full(100, 0.2), 0.2).mean() == pytest.approx(0.2)
