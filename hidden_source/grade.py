@@ -200,6 +200,16 @@ def grade_corrections(level: str, cfg: dict, seeds=MODEL_SEEDS) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("seed")
 
 
+def grade_comparison(level: str, cfg: dict, seeds=MODEL_SEEDS) -> pd.DataFrame:
+    """One row per fresh history: each model's average AUC over the five parts,
+    scored on the survey labels, so a real company could run this too."""
+    from .correct import compare_models
+
+    rows = {seed: compare_models(unclear_only(generate(level, cfg, seed)[0]), seed).mean()
+            for seed in seeds}
+    return pd.DataFrame(rows).T.rename_axis("seed")
+
+
 def correct_main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Each correction against the truth, unclear sign-ups only.")
@@ -210,6 +220,11 @@ def correct_main() -> None:
                                 "highest": table.max(), "average_miss": miss.mean()})
         print(f"\n=== {level.upper()}, {len(table)} fresh histories")
         print(summary.round(1).to_string())
+        scores = grade_comparison(level, cfg)
+        wins = (scores["logistic_regression"] > scores["gradient_boosting"]).sum()
+        print("\nAUC on held-back answers, 0.5 = coin flip (average of five parts):")
+        print(scores.mean().round(3).to_string())
+        print(f"Logistic regression scored higher in {wins} of {len(scores)} histories")
 
 
 def main() -> None:
