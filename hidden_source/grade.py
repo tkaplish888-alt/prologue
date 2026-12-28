@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 4 (add --correct) checks each correction to the model, one at a time.
 Version 3 (add --model) checks how well the first model scores unseen sign-ups.
 Version 2 (add --survey) checks how far off the survey counts are.
 Version 1 uses it for two checks on the unclear sign-ups (recorded as Google or
@@ -10,6 +11,7 @@ direct), where AI can hide:
 Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --survey   (version 2)
      python -m hidden_source.grade --model    (version 3)
+     python -m hidden_source.grade --correct  (version 4)
 """
 
 from __future__ import annotations
@@ -175,6 +177,41 @@ def model_main() -> None:
         print(summary.round(2).to_string())
 
 
+def grade_corrections(level: str, cfg: dict, seeds=MODEL_SEEDS) -> pd.DataFrame:
+    """One row per fresh history: the true AI share and each estimate of it, in
+    percent. Same histories as version 3, so the estimates can be compared."""
+    from .correct import corrected_share
+    from .model import fit_and_estimate
+
+    rows = []
+    for seed in seeds:
+        signups, truth = generate(level, cfg, seed)
+        unclear = unclear_only(signups)
+        relabeled = fit_and_estimate(unclear, seed, "with_followup")
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        rows.append({
+            "seed": seed,
+            "true": unclear["signup_id"].map(is_ai).mean() * 100,
+            "survey_with_followup": count_answers(unclear)["with_followup"].mean() * 100,
+            "model_v3": fit_and_estimate(unclear, seed).share * 100,
+            "model_followup": relabeled.share * 100,
+            "model_followup_shift": corrected_share(relabeled) * 100,
+        })
+    return pd.DataFrame(rows).set_index("seed")
+
+
+def correct_main() -> None:
+    cfg = load_config()
+    print("SYNTHETIC DATA. Each correction against the truth, unclear sign-ups only.")
+    for level in cfg["strength"]:
+        table = grade_corrections(level, cfg)
+        miss = table.sub(table["true"], axis=0).abs()
+        summary = pd.DataFrame({"average": table.mean(), "lowest": table.min(),
+                                "highest": table.max(), "average_miss": miss.mean()})
+        print(f"\n=== {level.upper()}, {len(table)} fresh histories")
+        print(summary.round(1).to_string())
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -189,7 +226,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--model" in sys.argv:
+    if "--correct" in sys.argv:
+        correct_main()
+    elif "--model" in sys.argv:
         model_main()
     elif "--survey" in sys.argv:
         survey_main()
