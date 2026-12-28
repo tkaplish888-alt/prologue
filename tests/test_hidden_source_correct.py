@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
-from hidden_source.correct import corrected_range, corrected_share, shift_to_fit
+from hidden_source.correct import compare_models, corrected_range, corrected_share, shift_to_fit
 from hidden_source.model import fit_and_estimate
 from test_hidden_source_model import toy
 
@@ -56,3 +56,15 @@ def test_range_is_repeatable_and_surrounds_the_estimate():
     low, high = corrected_range(signups, seed=0, repeats=20)
     assert (low, high) == corrected_range(signups, seed=0, repeats=20)
     assert low < corrected_share(fit_and_estimate(signups, 0, "with_followup")) < high
+
+
+def test_boosting_finds_a_combination_that_logistic_regression_misses():
+    """AI is named only when exactly one of two clues is present, so neither clue
+    helps alone."""
+    signups = toy(1500)
+    one_of_two = signups["viewed_comparison"] ^ signups["first_visit"]
+    signups["survey_answer"] = np.where(one_of_two, "ChatGPT", "a friend")
+    scores = compare_models(signups, seed=0)
+    assert len(scores) == 5
+    assert scores["gradient_boosting"].mean() > 0.95
+    assert scores["logistic_regression"].mean() < 0.65

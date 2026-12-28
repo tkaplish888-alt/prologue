@@ -19,8 +19,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
 from .generate import DATA, load_config
-from .model import Result, clue_columns, fit_and_estimate
+from .model import Result, clue_columns, fit_and_estimate, new_logistic_regression
 from .survey import count_answers, unclear_only
 
 
@@ -66,6 +69,28 @@ def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tup
         shares.append(corrected_share(fit_and_estimate(picks, seed, "with_followup")))
     low, high = np.percentile(shares, [5, 95])
     return float(low), float(high)
+
+
+def new_gradient_boosting(seed: int):
+    """Many small trees in a row, each correcting the ones before it. It can learn
+    combinations, such as "brand search AND first visit", without being told."""
+    return GradientBoostingClassifier(random_state=seed)
+
+
+def compare_models(unclear: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Five AUC scores per model, against the survey labels with the follow-up.
+
+    The answers are split into five parts. Each model trains on four, is scored on
+    the fifth, and the parts rotate. Both models get exactly the same splits.
+    """
+    answered = unclear[unclear["survey_answer"] != ""]
+    label = count_answers(unclear)["with_followup"].astype(int)
+    parts = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    models = {"logistic_regression": new_logistic_regression(),
+              "gradient_boosting": new_gradient_boosting(seed)}
+    return pd.DataFrame({name: cross_val_score(model, clue_columns(answered), label,
+                                               cv=parts, scoring="roc_auc")
+                         for name, model in models.items()})
 
 
 def main() -> None:
