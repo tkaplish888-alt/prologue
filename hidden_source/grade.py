@@ -210,6 +210,27 @@ def grade_comparison(level: str, cfg: dict, seeds=MODEL_SEEDS) -> pd.DataFrame:
     return pd.DataFrame(rows).T.rename_axis("seed")
 
 
+def grade_calibration(level: str, cfg: dict, seeds=MODEL_SEEDS) -> dict[str, pd.DataFrame]:
+    """Do the probabilities match what happened? Averaged over fresh histories.
+    `answered` is checked against survey labels, as a real company could. The two
+    `skipped` tables are checked against the truth."""
+    from .correct import calibration_table, held_back_probabilities, skipper_probabilities
+    from .model import fit_and_estimate
+
+    tables = {"answered": [], "skipped_before": [], "skipped_after": []}
+    for seed in seeds:
+        signups, truth = generate(level, cfg, seed)
+        unclear = unclear_only(signups)
+        result = fit_and_estimate(unclear, seed, "with_followup")
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        started_with_ai = result.skipped["signup_id"].map(is_ai)
+        before, after = skipper_probabilities(result)
+        tables["answered"].append(calibration_table(*held_back_probabilities(unclear, seed)))
+        tables["skipped_before"].append(calibration_table(before, started_with_ai))
+        tables["skipped_after"].append(calibration_table(after, started_with_ai))
+    return {name: sum(runs) / len(runs) for name, runs in tables.items()}
+
+
 def correct_main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Each correction against the truth, unclear sign-ups only.")
@@ -225,6 +246,9 @@ def correct_main() -> None:
         print("\nAUC on held-back answers, 0.5 = coin flip (average of five parts):")
         print(scores.mean().round(3).to_string())
         print(f"Logistic regression scored higher in {wins} of {len(scores)} histories")
+        print("\nWhat the model said against what happened, in percent, lowest group first:")
+        for name, table in grade_calibration(level, cfg).items():
+            print(f"{name}:\n{table.round(1).to_string()}")
 
 
 def main() -> None:

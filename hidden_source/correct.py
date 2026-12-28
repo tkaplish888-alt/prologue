@@ -46,11 +46,16 @@ def shift_to_fit(p: np.ndarray, learned_share: float, rounds: int = 5000) -> np.
     return adjusted
 
 
+def skipper_probabilities(result: Result) -> tuple[np.ndarray, np.ndarray]:
+    """Each skipper's probability, before and after the correction."""
+    p = result.model.predict_proba(clue_columns(result.skipped))[:, 1]
+    return p, shift_to_fit(p, result.train["label"].mean())
+
+
 def corrected_share(result: Result) -> float:
     """The AI share of all unclear sign-ups, with skipped surveys corrected.
     People who answered keep their label. Only skippers' probabilities move."""
-    p = result.model.predict_proba(clue_columns(result.skipped))[:, 1]
-    adjusted = shift_to_fit(p, result.train["label"].mean())
+    _, adjusted = skipper_probabilities(result)
     labels = pd.concat([result.train["label"], result.test["label"]])
     return float((labels.sum() + adjusted.sum()) / (len(labels) + len(adjusted)))
 
