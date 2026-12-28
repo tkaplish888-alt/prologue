@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
-from hidden_source.correct import compare_models, corrected_range, corrected_share, shift_to_fit
+from hidden_source.correct import calibration_table, compare_models, corrected_range, corrected_share, shift_to_fit
 from hidden_source.model import fit_and_estimate
 from test_hidden_source_model import toy
 
@@ -68,3 +68,12 @@ def test_boosting_finds_a_combination_that_logistic_regression_misses():
     assert len(scores) == 5
     assert scores["gradient_boosting"].mean() > 0.95
     assert scores["logistic_regression"].mean() < 0.65
+
+
+def test_calibration_table_shows_overconfidence():
+    """The model says 20% and 70%. The first group is right, the second is not."""
+    p = np.array([0.2] * 10 + [0.7] * 10)
+    happened = [1] * 2 + [0] * 8 + [1] * 4 + [0] * 6
+    table = calibration_table(p, happened, groups=2)
+    assert table["said"].tolist() == pytest.approx([20, 70])
+    assert table["happened"].tolist() == pytest.approx([20, 40])
