@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 3 (add --model) checks how well the first model scores unseen sign-ups.
 Version 2 (add --survey) checks how far off the survey counts are.
 Version 1 uses it for two checks on the unclear sign-ups (recorded as Google or
 direct), where AI can hide:
@@ -8,6 +9,7 @@ direct), where AI can hide:
 
 Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --survey   (version 2)
+     python -m hidden_source.grade --model    (version 3)
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
 
 CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
 SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
+MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
 
@@ -121,6 +124,57 @@ def survey_main() -> None:
         print(grade_survey(level, cfg).astype(float).round(1).T.to_string())
 
 
+def grade_model(level: str, cfg: dict, seeds=MODEL_SEEDS) -> pd.DataFrame:
+    """One row per fresh history: how well the model ranks people (AUC, where
+    0.5 is a coin flip), and how far each estimate is from the true share."""
+    # Loaded here because it needs scikit-learn, which the weekly run doesn't install.
+    from .model import clue_columns, fit_and_estimate
+
+    rows = []
+    for seed in seeds:
+        signups, truth = generate(level, cfg, seed)
+        unclear = unclear_only(signups)
+        result = fit_and_estimate(unclear, seed)  # the truth is never passed in
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+
+        def score(model, people):
+            return pd.Series(model.predict_proba(clue_columns(people))[:, 1], index=people.index)
+
+        def auc_on_truth(people):
+            return auc(score(result.model, people), people["signup_id"].map(is_ai))
+
+        def auc_on_answers(model, people):
+            return auc(score(model, people), people["label"] == 1)
+
+        true_share = unclear["signup_id"].map(is_ai).mean()
+        survey_share = count_answers(unclear)["with_followup"].mean()
+        rows.append({
+            "seed": seed,
+            "auc_train_answers": auc_on_answers(result.model, result.train),
+            "auc_test_answers": auc_on_answers(result.model, result.test),
+            "auc_test_truth": auc_on_truth(result.test),
+            "auc_skipped_truth": auc_on_truth(result.skipped),
+            "tree_auc_train_answers": auc_on_answers(result.tree, result.train),
+            "tree_auc_test_answers": auc_on_answers(result.tree, result.test),
+            "true": true_share * 100,
+            "model": result.share * 100,
+            "survey_with_followup": survey_share * 100,
+            "model_closer": abs(result.share - true_share) < abs(survey_share - true_share),
+        })
+    return pd.DataFrame(rows).set_index("seed")
+
+
+def model_main() -> None:
+    cfg = load_config()
+    print("SYNTHETIC DATA. The first model against the truth, unclear sign-ups only.")
+    for level in cfg["strength"]:
+        table = grade_model(level, cfg).astype(float)
+        summary = pd.DataFrame({"average": table.mean(), "lowest": table.min(),
+                                "highest": table.max()})
+        print(f"\n=== {level.upper()}, {len(table)} fresh histories")
+        print(summary.round(2).to_string())
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -135,4 +189,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    survey_main() if "--survey" in sys.argv else main()
+    if "--model" in sys.argv:
+        model_main()
+    elif "--survey" in sys.argv:
+        survey_main()
+    else:
+        main()
