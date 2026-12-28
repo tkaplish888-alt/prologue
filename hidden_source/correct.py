@@ -52,6 +52,22 @@ def corrected_share(result: Result) -> float:
     return float((labels.sum() + adjusted.sum()) / (len(labels) + len(adjusted)))
 
 
+def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tuple[float, float]:
+    """Re-pick the same number of sign-ups, allowing repeats, and redo everything:
+    retrain, correct, estimate. Returns the middle 90% of the estimates.
+
+    A wide range means the estimate depends on which sign-ups we happened to get.
+    Like the survey's range, it measures luck, not bias.
+    """
+    rng = np.random.default_rng(seed)
+    shares = []
+    for _ in range(repeats):
+        picks = unclear.iloc[rng.integers(0, len(unclear), len(unclear))].reset_index(drop=True)
+        shares.append(corrected_share(fit_and_estimate(picks, seed, "with_followup")))
+    low, high = np.percentile(shares, [5, 95])
+    return float(low), float(high)
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -63,7 +79,9 @@ def main() -> None:
         after = fit_and_estimate(signups, cfg["seed"], "with_followup")
         print(f"\n=== {level.upper()}: {changed} labels changed from 0 to 1")
         print(f"Estimated share that started with AI: {before.share:.1%} before, {after.share:.1%} after")
-        print(f"With skipped surveys corrected too: {corrected_share(after):.1%}")
+        low, high = corrected_range(signups, cfg["seed"])
+        print(f"With skipped surveys corrected too: {corrected_share(after):.1%}"
+              f"  (range {low:.1%} to {high:.1%})")
 
 
 if __name__ == "__main__":

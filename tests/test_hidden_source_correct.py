@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
-from hidden_source.correct import shift_to_fit
+from hidden_source.correct import corrected_range, corrected_share, shift_to_fit
 from hidden_source.model import fit_and_estimate
 from test_hidden_source_model import toy
 
@@ -49,3 +49,10 @@ def test_shift_changes_nothing_when_the_groups_match():
 
 def test_shift_changes_nothing_when_the_clues_say_nothing():
     assert shift_to_fit(np.full(100, 0.2), 0.2).mean() == pytest.approx(0.2)
+
+
+def test_range_is_repeatable_and_surrounds_the_estimate():
+    signups = toy()
+    low, high = corrected_range(signups, seed=0, repeats=20)
+    assert (low, high) == corrected_range(signups, seed=0, repeats=20)
+    assert low < corrected_share(fit_and_estimate(signups, 0, "with_followup")) < high
