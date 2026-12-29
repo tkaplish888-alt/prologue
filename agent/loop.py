@@ -43,6 +43,7 @@ ESTIMATE_RULES = """
 The AI estimate (estimate_hidden_sources). Call it once per run, before you judge any channel's efficiency:
 - Use the range, not only the single number. If a decision changes between the low and high end, recommend a test.
 - Sales that started with AI but were recorded as Google flatter Google's numbers. Use part_of_channel to work out what Google's CPA and ROAS look like without them.
+- When the estimate and survey_share differ, don't assume the survey is the wrong one. Give both and say the truth could be either.
 - It is an average over the whole period. Don't present it as this week's share.
 - If reliable is false, say in the memo that the AI share can't be estimated and why. Don't give a number of your own.
 - Say "started with AI", never "caused by AI"."""
