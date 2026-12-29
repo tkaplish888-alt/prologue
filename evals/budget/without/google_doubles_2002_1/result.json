@@ -1,0 +1,43 @@
+{
+  "scenario": "google_doubles_2002",
+  "about": "Google's real cost doubles, hidden by AI buyers. Nothing else is wrong.",
+  "expected": {
+    "cut": "google_search",
+    "pause": null,
+    "healthy": [
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": false,
+  "checks": {
+    "cut google_search (costs rose)": false,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Direct conversions are up 3.3x with flat paid spend, and self-reported AI answers have roughly tripled, so I made no budget moves and no paid channel should claim the lift.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "google_search",
+    "email"
+  ],
+  "tool_calls": 11,
+  "tokens": {
+    "input": 36200,
+    "output": 2443
+  },
+  "google_change": 0.0,
+  "side": "without",
+  "repeat": 1,
+  "instructions": "34d9b2c86b9c"
+}

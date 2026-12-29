@@ -103,3 +103,96 @@ The third check is for skippers who behave differently. On 20 new histories, it 
 **Passing the rule isn't proof.** It means no problem was found. Of the estimates it let through, 6 of 53 were still bad with nothing hidden, and 12 of 52 (about 1 in 4) with 60% of visits hidden.
 
 **Known gap, not measured yet:** if only some of the AI buyers who skip act like everyone else, the total can be clearly too low but still above the survey's, and nothing warns the company. That is why it's worth asking a random group of people who skipped.
+
+**Version 6: the agent reads the estimate.** Before each run, `account.py` trains on the $180 shop's own sales and saves one estimate. The agent's `estimate_hidden_sources` tool reads it. When the estimate isn't reliable, the agent gets the reasons and no numbers. It's switched off by default, including in the live weekly run (`ai_estimate` in the main `config.yaml`).
+
+```bash
+python -m hidden_source.grade --account   # the shop's estimate against the truth. About a minute
+python -m evals.suite --compare           # the agent with and without the tool. 48 paid agent runs
+```
+
+- **In this shop the model doesn't beat the survey, because the survey is already close.** Over 20 fresh shops the true share averages 23% of all sales. The survey with its follow-up misses by 0.9 points on average, and the model by 1.0. AI buyers here answer as often as everyone else, so few are missing from the survey.
+- **The tool refused to answer in 9 of those 20 shops**, always because the model came out below the survey, although every estimate was within 3 points of the truth.
+- **That check stays strict on purpose.** A looser version, refusing only when the survey is above the whole range, was tested on 20 new histories. When AI buyers who skip act halfway like everyone else, it caught 5 of 20 bad estimates. The strict one caught 17.
+- Known simplification: only AI buyers arrive direct in this shop, which makes them easier to find than in a real one.
+- **Fairness of the with-and-without test.** The estimate's instructions were edited once, after a first run on `healthy_account`, where the agent wrongly wrote that the survey undercounts. They were then frozen for every run in the test. That scenario is no longer unseen, so results are reported with and without it. The tool was also designed knowing that the earlier agent failed `problems_swapped`.
+- **The tool didn't improve the agent's score.** Over 48 runs, it passed 182 of 189 checks with the estimate and 184 of 189 without it ([results](../evals/compare/RESULTS.md)). Leaving out `healthy_account`, it's 167 and 169 of 174. With three runs per scenario, gaps this small can be luck.
+    - *Google's rising costs (`problems_swapped`): missed in 3 of 3 runs both ways.* With the tool, the agent took the AI sales out and Google's return fell from about $7.60 to $5.90 per $1. That is still far above the $1.50 target. The estimate is one average for the whole period, so it couldn't show that Google's true cost had recently doubled. The agent also has a rule for rising costs, but it starts at 40%, and Google's reported cost per sale had risen 30%. So both rules said to leave Google alone. The agent followed them, tested Google instead of cutting it, and the rules haven't been changed.
+    - *Email's missing credit: spotted in 18 of 21 runs with the tool and 19 of 21 without.* The estimate only covers AI, so it can't show which sales email started.
+    - The tool refused to answer in 4 of the 8 scenarios.
+- **One check was corrected after the runs.** "Explained the AI-driven buyers" looked for words such as "ChatGPT" and missed "started with AI", the wording the tool's instructions ask for. Before the correction, the tool side scored 176. Both sides were re-scored with the same check, without new agent runs.
+
+**Version 6, second attempt: compare before with now.** Tonishqa's idea: one average can't show a change, so split it by period. The model still learns from every answer. The AI chances are then added up separately for the last 3 weeks and the weeks before.
+
+```bash
+python -m hidden_source.grade --cost   # does the alarm spot Google's hidden cost rise? Under a minute
+python -m evals.suite --budget         # does it lead to better budget decisions? 36 paid agent runs
+```
+
+- **The alarm:** Google's real cost per sale is up 40% or more, the agent's existing rule. It counts Google sales with no earlier click from another channel, minus AI. For the budget test, the survey-only version of the sum also had to agree. That was dropped afterwards (see the end).
+- **Without the agent, on 40 new shops per case:** when Google's real cost doubles, it rings in 30 of 40. With AI left in, it rings in 0 of 40. When the cost rises 54%, it rings in only 3 of 40, so it's an alarm for big jumps.
+- **No false alarms in 164 healthy shops.** In another 36 healthy shops, almost all with very little AI, it couldn't compare, because fewer than 100 Google buyers had answered the survey in the last 3 weeks.
+- **The survey alone does slightly better here.** The same alarm without the model rings in 34 of 40 and 9 of 40, also with no false alarms. AI buyers in this shop answer as often as everyone else, so the survey has little to correct.
+- **Limits:** each period covers fewer people than the whole. It assumes AI buyers behave the same over time. The demo shop always records an earlier click for someone who came from an email or another ad first, and real tracking would miss some.
+- **When the overall share isn't reliable, the agent still sees the cost comparison,** because counting too few AI buyers makes the alarm miss a rise instead of inventing one. The share itself stays hidden.
+- **With the alarm, the agent made better budget decisions.** On 12 new shops ([results](../evals/budget/RESULTS.md)), with the instructions frozen and what counts as a pass fixed first:
+
+| Right calls on Google | No alarm | Alarm with the model | Survey-only alarm |
+| --- | --- | --- | --- |
+| Real cost doubled (6 shops): trim it | 0 | 6 | 6 |
+| Google is fine (6 shops): don't cut it | 6 | 6 | 6 |
+
+- **It passed, and the model didn't earn its place in this shop.** The survey-only alarm made the same 12 right calls.
+- **Read 6 of 6 with care.** The alarm rang in all six expensive shops, but in the larger check it rang in 30 of 40, so some shops like these would be missed. The agent is told to trim when it rings, so this shows that the alarm works and that the agent follows it, not that the agent found the problem by itself. Smaller cost rises weren't tested here.
+- The 36 runs used about $3.79 of credits, worked out from the tokens.
+
+**Where the model earns its place: shops where AI buyers skip the survey.** Same alarm, no agent. 4 of 10 people answer the survey, but only 2 of 10 AI buyers, as at the B2B company.
+
+```bash
+python -m hidden_source.grade --skips   # under a minute
+```
+
+| Alarm rings, out of 40 new shops | Model | Survey only | Both must agree |
+| --- | --- | --- | --- |
+| Google's real cost doubles | 39 | 26 | 26 |
+| Google's real cost rises 54% | 18 | 1 | 1 |
+| Google is fine (200 shops) | 0 | 0 | 0 |
+
+- **Why the survey falls behind:** it counts too few AI buyers, so some of the inflation stays in Google's recent sales and hides the rise. The model adjusts for skipping.
+- **When AI buyers answer as often as others, the two tie:** 37 of 40 each when the cost doubles, 18 and 19 when it rises 54%, no false alarms.
+- **The alarm changed because of this.** Requiring both to agree meant the model could never beat the survey. Now the model decides alone, and it needs 50 recent answers from Google buyers instead of 100. Both changes were chosen on 40 shops per case, and the numbers above come from 40 others.
+- **The budget test still stands.** In all 12 of its shops, the new alarm gives the same answer as the old one.
+- **Not tested:** AI buyers who skip and also behave like everyone else (Sam, version 5). The model would count too few of them, so this alarm would probably miss rises.
+
+**Tonishqa's rule for choosing an alarm.** If AI buyers answer as often as others, trust the survey. If they answer less, trust the model. A company can't see how often AI buyers answer, so the check compares the two overall AI shares instead: close means use the survey, model clearly higher means use the model, model clearly lower means no answer. "Clearly" is more than 6 points of the Google and direct sales, chosen on one set of shops and scored on fresh ones.
+
+| Expensive shops caught, out of 40 | Model | Survey only | Both must agree | Choosing rule |
+| --- | --- | --- | --- | --- |
+| Answer equally, cost doubles | 36 | 36 | 34 | 36 |
+| Answer equally, cost rises 54% | 14 | 18 | 13 | 18 |
+| AI buyers skip, cost doubles | 40 | 27 | 27 | 40 |
+| AI buyers skip, cost rises 54% | 13 | 2 | 2 | 13 |
+| **Total of 160** | **103** | **83** | **76** | **107** |
+
+- No version raised a false alarm in 400 healthy shops, and every shop could be compared.
+- **The rule picked the better alarm in all four rows, but it doesn't clearly beat the model alone.** 107 against 103 can be luck. The agent keeps using the model alone, because it's simpler.
+- The "no answer" part never came into play, so it's untested here. It's meant for skippers who behave like everyone else (Sam, version 5).
+
+**Claude against the keyword rules.** Claude Haiku 5.5 and the rules sorted the same typed answers. Claude did it three times.
+
+```bash
+python -m hidden_source.grade --sorter   # needs an API key, costs under a cent
+python -m hidden_source.grade --typos    # free: when do unreadable AI answers matter?
+```
+
+| Sorted right | Keyword rules | Claude |
+| --- | --- | --- |
+| The 48 phrases this data uses | 45 | 48, 48, 48 |
+| 95 new messy answers | 37 | 93, 95, 94 |
+
+- Of the 24 new answers that meant AI, the rules missed 14 and Claude missed none. The rules also called 3 other answers AI, such as "coworker who loves AI tools".
+- **Cost:** about 1 cent per 1,000 answers, worked out from the tokens used.
+- **When it matters:** at the B2B company, with 5,126 Google and direct sign-ups and 1,787 true AI buyers, the model finds 1,672 if every AI answer is readable. It finds 1,603 if 1 in 10 can't be read, 1,542 if 3 in 10 can't, and 1,464 if half can't.
+- **So for this data it barely matters.** "chatgtp" is the only AI phrase here that the rules miss, about 1 answer in 10. If real answers were as messy as the new list, the rules would miss more than half and it would matter.
+- **Limits:** Claude wrote the 95 answers and their key, and made them messy on purpose, so they don't show how often real people make typos. The rules could also be improved with more keywords.
+- The project keeps the keyword rules for now.

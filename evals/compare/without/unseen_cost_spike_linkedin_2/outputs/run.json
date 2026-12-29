@@ -1,0 +1,113 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:30:35+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn CPA is up 45% on flat spend, so I trimmed it 20% and recommended a geo holdout. Direct's 5.8x jump tracks AI-assistant referrals, not paid spend.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 240.0,
+      "reason": "CPA up 45% (last 3 wks $283 vs $196 earlier) on roughly flat spend (-6%); flag F1 shows $150 to $248 since 8/28. Last-touch ROAS 0.89 and time-decay 1.34 are below the 1.5 target, but first-touch 1.90, Markov 1.83 and linear 1.53 are above, so a full cut isn't justified. Trim 20% and test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's incremental ROAS is near or above the 1.5 target (first-touch/Markov say 1.8-1.9) rather than the 0.89 that last-click shows.",
+      "design": "Geo holdout: pause LinkedIn in about 20% of matched regions for 4 weeks while the rest run at the trimmed budget. Measure total conversions and revenue (all channels, including direct) in held-out versus exposed regions. Decide using incremental ROAS against the 1.5 target."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn CPA was $196 earlier and $283 over the last 3 weeks (+45%) on spend down 6%. Models disagree on ROAS (0.89 to 1.90 against a 1.5 target), so I trimmed 20% and recommended a test instead of cutting fully."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "dismiss",
+      "reason": "The Google spend spike ran 9/12-9/18 (weekly spend $6.7k vs about $4.1k) and CPA rose to $21.63. It has since recovered: the last 3 weeks' CPA is $14.51 vs $18.45 earlier, and ROAS is 12.3-13.0. The spike was temporary and efficiency is now better."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "watch",
+      "reason": "Direct conversions rose from 1.6 to 9.3 per day with flat paid spend. Self-reported AI answers (AI assistant plus ChatGPT) rose from about 1% in the week of 8/3 to 24% in the week of 10/26. This points to an untracked AI-referral source, not any paid channel. I made no budget moves on it."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-08-28",
+      "evidence": {
+        "cpa_before": 150.01,
+        "cpa_after": 247.54,
+        "ratio": 1.65,
+        "days_after": 65
+      },
+      "message": "linkedin CPA rose 1.7x, from $150 to $248, starting 2026-08-28.",
+      "id": "F1"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "warning",
+      "since": "2026-09-12",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 7,
+        "spend_vs_median": 1.79,
+        "cpa_during": 23.9,
+        "cpa_before": 17.13,
+        "cpa_ratio": 1.39
+      },
+      "message": "google_search spend jumped for 7 days (2026-09-12 to 2026-09-18); CPA rose to $24 from $17.",
+      "id": "F2"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.6,
+        "direct_per_day_late": 9.3,
+        "ratio": 5.78,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.058,
+        "self_reported_ai_share_late": 0.203
+      },
+      "message": "Direct conversions grew 5.8x (1.6 to 9.3/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 20%. Something untracked is driving buyers.",
+      "id": "F3"
+    }
+  ],
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 240.0,
+    "email": 40
+  }
+}

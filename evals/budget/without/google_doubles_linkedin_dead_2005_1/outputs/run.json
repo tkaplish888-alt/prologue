@@ -1,0 +1,97 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:22:10+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn spent $5,848 over 16 days with zero conversions and is paused; direct's 3.4x rise tracks AI-assistant mentions, not paid spend.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 16 days (since 10-16) with $5,848 spent; daily spend rose from ~$290 to ~$465 against a $450 budget. Last-3-week CPA $1,012 vs $135 earlier. Self-reported LinkedIn share also 0% for 2 weeks, so it is not just a tracking gap. Pause; cheap to reverse.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google search credit ranges 33% (first-touch) to 64% (last-touch), and direct conversions are rising with AI-assistant answers, so some search-attributed sales may be caught demand rather than created demand.",
+      "design": "Geo holdout: pause branded search in ~20% of matched regions for 3 weeks, keep the rest unchanged. Measure total conversions (search + direct + email) per region, and self-reported 'Google' and 'ChatGPT/AI' shares. Non-brand search stays on everywhere. Compare holdout vs control for the drop in total conversions, not search-reported conversions."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Zero conversions since 10-16 (16 days, $5,848), daily spend up from ~$290 to ~$465. Self-reported LinkedIn share is 0% for the last two weeks, which corroborates a real drop. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.1 to 7.0/day while paid spend was flat (1.04x). Self-reported AI/ChatGPT answers rose from ~7% to ~21%. That points to untracked AI-assistant referral, not a paid channel, so no paid budget was credited or moved. Test recommended on search."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-16",
+      "evidence": {
+        "days": 16,
+        "spend": 5847.82,
+        "daily_spend_trend": 11.01
+      },
+      "message": "linkedin spent $5,848 over 16 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.1,
+        "direct_per_day_late": 7.0,
+        "ratio": 3.38,
+        "paid_spend_ratio": 1.04,
+        "self_reported_ai_share_early": 0.065,
+        "self_reported_ai_share_late": 0.212
+      },
+      "message": "Direct conversions grew 3.4x (2.1 to 7.0/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 21%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 40080,
+    "output": 2601
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

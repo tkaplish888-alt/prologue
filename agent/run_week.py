@@ -56,6 +56,20 @@ def reset(cfg: dict, root: Path = ROOT) -> None:
     (STATE / "agent_log.json").write_text("[]\n")
 
 
+def _ai_estimate(cfg: dict, data_dir: Path, out_dir: Path) -> dict | None:
+    """Version 6: estimate how many sales started with AI, before the agent wakes up.
+    Returns None when it's switched off, and then nothing else about the run changes."""
+    if not cfg["agent"].get("ai_estimate"):
+        return None
+    from hidden_source.account import save_estimate  # needs scikit-learn, so only when it's on
+    from sources.demo_visits import write_visits
+
+    if cfg["data_source"] == "demo":
+        write_visits(cfg["demo"], data_dir)
+    return save_estimate(data_dir, out_dir / "hidden_sources.json", cfg["demo"]["seed"],
+                         survey_only=cfg["agent"]["ai_estimate"] == "survey_only")
+
+
 def run(client, cfg: dict, root: Path = ROOT) -> dict:
     DATA, STATE, OUT = _paths(root)
     ledger = _read(STATE / "ledger.json", None)
@@ -68,7 +82,8 @@ def run(client, cfg: dict, root: Path = ROOT) -> dict:
         advance_week(cfg["demo"], ledger["daily_budgets"], DATA, week=len(log))
 
     data = get_source(cfg, DATA).load()
-    box = ToolBox(data=data, cfg=cfg, ledger=ledger, log=log)
+    OUT.mkdir(exist_ok=True)
+    box = ToolBox(data=data, cfg=cfg, ledger=ledger, log=log, ai_estimate=_ai_estimate(cfg, DATA, OUT))
     run_no = len(log) + 1
     kickoff = (f"Weekly run {run_no}. Data covers {data.meta['start']} to {data.meta['end']}. "
                f"Mode: {cfg['action_mode']}. Begin.")
@@ -89,12 +104,11 @@ def run(client, cfg: dict, root: Path = ROOT) -> dict:
         "confidence": box.memo["overall_confidence"],
         "moves": [{**m, "applied": applied} for m in moves], "tests": box.tests,
         "flag_verdicts": box.memo["flag_verdicts"], "flags": box.flags,
-        "tool_calls": len(trace), "tools_used": [t["tool"] for t in trace],
+        "tokens": box.tokens, "tool_calls": len(trace), "tools_used": [t["tool"] for t in trace],
     }
     log.append(entry)
     (STATE / "agent_log.json").write_text(json.dumps(log, indent=2))
 
-    OUT.mkdir(exist_ok=True)
     (OUT / "memo.md").write_text(box.memo["memo_markdown"])
     # Keep every run's memo and trace, not just the latest, for the Runs view.
     archive = OUT / "runs" / f"run_{run_no}"

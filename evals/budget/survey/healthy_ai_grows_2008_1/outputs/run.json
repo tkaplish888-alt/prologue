@@ -1,0 +1,74 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:23:09+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct sales rose 5x (1.8 to 8.9 a day) with flat paid spend, and survey answers say AI assistants are the likely source. No budget moves this week, because no paid channel broke a rule.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's incremental ROAS is at or above the 1.5 target. Last-touch gives 1.18, while the other four models give 1.65 to 2.30.",
+      "design": "Geo holdout. Pause LinkedIn in about 20% of matched regions for 4 weeks. Compare total conversions and revenue, including direct and email, in held-out and exposed regions. Decision rule: if the lost revenue is below 1.5x the saved spend, cut LinkedIn."
+    },
+    {
+      "channel": "google_search",
+      "hypothesis": "About 25% of Google-recorded sales started with an AI assistant (range 22.8% to 26.2%). Google's incremental value is lower than its reported 12.6 ROAS, but should still be well above the 1.5 target.",
+      "design": "Geo holdout. Cut brand and generic Google spend by 50% in matched regions for 3 weeks. Track Google-recorded, direct and total sales, and the survey 'Google' and 'Asked ChatGPT' answers. Measure the drop in total sales per dollar saved."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "Direct grew from 1.8 to 8.9 a day from 2026-10-11 with paid spend at 1.00x. Self-reported AI answers rose from 6% to 27%, so the survey and the estimate (24.5%, range 22.8% to 26.2%) both point to AI-started sales. No paid channel should get credit, and there is nothing to cut or scale. Keep monitoring."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.8,
+        "direct_per_day_late": 8.9,
+        "ratio": 4.96,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.062,
+        "self_reported_ai_share_late": 0.267
+      },
+      "message": "Direct conversions grew 5.0x (1.8 to 8.9/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 27%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 31376,
+    "output": 2644
+  },
+  "tool_calls": 11,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

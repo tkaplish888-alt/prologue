@@ -1,0 +1,66 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:32:09+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct sales rose 4.6x (33 to 152/wk) on flat paid spend while AI-related survey answers doubled, but the AI share can't be estimated, so I made no budget moves and recommended a Google holdout test.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's reported gain (conversions 240/wk to about 400/wk on flat spend, CPA $17.6 to $10.4) and of the direct growth (33 to 152/wk) comes from buyers who started with an AI assistant and were later recorded as Google or direct. Google's true incremental ROAS is below its reported 18x.",
+      "design": "Geo holdout. Pause Google Search in about 20% of matched regions for 4 weeks (brand and non-brand split if possible). Measure total conversions (Google + direct + all channels) in held-out vs control regions. Add a post-purchase question in both arms that separates \"Asked ChatGPT/AI\" from \"Google\". A small drop in total sales means Google is mostly capturing demand that was already there."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 5.7 to 20.7/day (3.6x) from 10/11 on, with paid spend flat at 1.00x. Weekly direct went 33 to 152 from August to October. AI-type survey answers (the two AI options combined) went from about 16% to 41% by the week of 10/26. Untracked demand is real. The estimator is unreliable, so I can't size it. I'm acting with a test, not a budget move."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.7,
+        "direct_per_day_late": 20.7,
+        "ratio": 3.62,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.18,
+        "self_reported_ai_share_late": 0.371
+      },
+      "message": "Direct conversions grew 3.6x (5.7 to 20.7/day) while paid spend moved 1.00x. Self-reported AI answers went from 18% to 37%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

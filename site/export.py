@@ -48,6 +48,7 @@ TOOL_LABELS = {
     "recommend_test": "Recommended an incrementality test",
     "write_memo": "Wrote the memo",
     "get_trends": "Checked every channel's weekly trend",
+    "estimate_hidden_sources": "Read the estimate of sales that started with AI",
 }
 SHARES = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 

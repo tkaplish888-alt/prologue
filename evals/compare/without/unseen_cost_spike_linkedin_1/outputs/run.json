@@ -1,0 +1,120 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:50+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn CPA is up 1.65x with ROAS under target on most models, so I trimmed it 20%. The direct surge looks AI-driven, not paid-driven, so I left paid budgets alone.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 240.0,
+      "reason": "CPA $150 -> $248 since Aug 28 (1.65x); last 3 wks $283 vs $209 earlier (+35%) on flat spend (~$2.1k/wk). Last-touch ROAS 0.89 and 0.64 last week, below 1.5 target; other models 1.34-1.90 so not a full pause. Trim 20% pending holdout test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is incremental enough to clear the 1.5 ROAS target; last-touch says 0.89, first-touch/Markov say 1.9/1.83.",
+      "design": "Geo or audience holdout: withhold LinkedIn from ~50% of the target audience for 4 weeks at the trimmed $240/day. Measure total conversions and revenue (all channels, incl. direct and email) in held-out vs exposed groups. Pause if the exposed lift gives ROAS under 1.5."
+    },
+    {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's credit is branded/last-click capture of demand created by AI assistants, Meta and email; attribution share ranges from 39% (first touch) to 68% (last touch).",
+      "design": "Hold out branded search in ~30% of geos for 3 weeks. Measure total conversions, direct included, in held-out vs control geos, plus the self-reported 'Google' answer share. Also tag the 'AI assistant/ChatGPT' answers to see whether they land as direct."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn CPA $150 -> $248 (1.65x) since Aug 28 on flat spend (~$2.1k/wk). Last 3 weeks $283 vs $209 earlier. Trimmed budget 20% and recommended a holdout test. Not paused, because first-touch (1.90) and Markov (1.83) ROAS are above the 1.5 target."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "dismiss",
+      "reason": "The Google spend spike ran Sep 12-18 and ended. CPA is now $14.4 vs $19.1 earlier, and ROAS is 13.0. Efficiency recovered, so no action."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "watch",
+      "reason": "Direct rose from 1.6 to 9.3 per day with paid spend flat (1.00x). Self-reported AI answers rose from 6% to 20%, and 'Asked ChatGPT' reached 19% last week. This points to AI-assistant referrals, not a paid channel. Don't credit or scale any paid channel for it. Keep tracking."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-08-28",
+      "evidence": {
+        "cpa_before": 150.01,
+        "cpa_after": 247.54,
+        "ratio": 1.65,
+        "days_after": 65
+      },
+      "message": "linkedin CPA rose 1.7x, from $150 to $248, starting 2026-08-28.",
+      "id": "F1"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "warning",
+      "since": "2026-09-12",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 7,
+        "spend_vs_median": 1.79,
+        "cpa_during": 23.9,
+        "cpa_before": 17.13,
+        "cpa_ratio": 1.39
+      },
+      "message": "google_search spend jumped for 7 days (2026-09-12 to 2026-09-18); CPA rose to $24 from $17.",
+      "id": "F2"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.6,
+        "direct_per_day_late": 9.3,
+        "ratio": 5.78,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.058,
+        "self_reported_ai_share_late": 0.203
+      },
+      "message": "Direct conversions grew 5.8x (1.6 to 9.3/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 20%. Something untracked is driving buyers.",
+      "id": "F3"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 240.0,
+    "email": 40
+  }
+}

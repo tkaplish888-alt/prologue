@@ -1,0 +1,45 @@
+[
+  {
+    "rule": "spend_without_results",
+    "channel": "linkedin",
+    "severity": "critical",
+    "since": "2026-10-18",
+    "evidence": {
+      "days": 14,
+      "spend": 5378.68,
+      "daily_spend_trend": 8.24
+    },
+    "message": "linkedin spent $5,379 over 14 days with zero conversions, and spend is still rising.",
+    "id": "F1"
+  },
+  {
+    "rule": "cpa_level_shift",
+    "channel": "email",
+    "severity": "warning",
+    "since": "2026-09-16",
+    "evidence": {
+      "cpa_before": 15.8,
+      "cpa_after": 24.89,
+      "ratio": 1.58,
+      "days_after": 46
+    },
+    "message": "email CPA rose 1.6x, from $16 to $25, starting 2026-09-16.",
+    "id": "F2"
+  },
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 1.9,
+      "direct_per_day_late": 6.8,
+      "ratio": 3.51,
+      "paid_spend_ratio": 1.03,
+      "self_reported_ai_share_early": 0.081,
+      "self_reported_ai_share_late": 0.25
+    },
+    "message": "Direct conversions grew 3.5x (1.9 to 6.8/day) while paid spend moved 1.03x. Self-reported AI answers went from 8% to 25%. Something untracked is driving buyers.",
+    "id": "F3"
+  }
+]

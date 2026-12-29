@@ -1,0 +1,111 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:22:35+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Paused LinkedIn after $5,308 of spend with zero sales in 14 days, and trimmed Google 20% because its cost per real sale rose 47% while its reported CPA looks flat.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 14 days (since 2026-10-18) on $5,308 spend, with daily spend still rising; the last two weeks were $2,472 and $2,534 against a $2,100 baseline. Spend with no results is waste, even though the 13-week attribution ROAS (0.95 to 1.72) is near the 1.5 target. Pausing is cheap to reverse.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "estimate_hidden_sources reports rose_40_percent=true. Cost per real Google sale went from $57.59 to $84.58 (+47%). Reported CPA looks flat ($20.05 to $20.60), so AI-started and other-channel-assisted sales are masking the rise. Trim 20% ($600 to $480) while a holdout test runs. ROAS is above target under every model (4.86 to 9.3), so this is a trim, not a deep cut.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "A growing share of Google-recorded sales started with an AI assistant or another channel, so true incremental Google cost per sale is well above the reported $20.",
+      "design": "Geo holdout. Pause Google non-brand and brand search in about 20% of matched regions for 3 weeks and keep the rest at the trimmed budget. Measure total sales (Google + direct + all channels), not Google-attributed sales, and compare the drop to the control regions. Also compare brand and non-brand separately and track the self-reported AI share in the held-out regions."
+    },
+    {
+      "channel": "direct",
+      "hypothesis": "The jump in direct sales (1.8 to 6.7 per day) comes from AI-assistant discovery rather than from paid media.",
+      "design": "Add AI-assistant and \"Asked ChatGPT\" options to the post-purchase survey and tag landing pages that AI referrals link to. Run for 4 weeks and compare direct-sale volume with the self-reported AI share by week. The Google geo holdout gives a second read."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn had 0 conversions in the last 2 weeks on $5,008 of spend ($2,472 and $2,534 per week against a $2,100 baseline). Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct sales grew from 1.8 to 6.7 per day (3.8x) while paid spend moved 1.04x. Self-reported AI answers rose from 7% to 23%. Paid channels get no credit for this. The AI share can't be estimated reliably, so a test is recommended."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 5307.89,
+        "daily_spend_trend": 10.75
+      },
+      "message": "linkedin spent $5,308 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.8,
+        "direct_per_day_late": 6.7,
+        "ratio": 3.84,
+        "paid_spend_ratio": 1.04,
+        "self_reported_ai_share_early": 0.073,
+        "self_reported_ai_share_late": 0.228
+      },
+      "message": "Direct conversions grew 3.8x (1.8 to 6.7/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 23%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 32059,
+    "output": 2932
+  },
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

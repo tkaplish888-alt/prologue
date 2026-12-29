@@ -1,0 +1,122 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 53, \"revenue\": 10278.06, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 51.75, \"revenue_prior4wk_avg\": 9506.95, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 282.77, ",
+    "ok": true,
+    "ms": 14
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"untracked_lift\", \"channel\": \"direct\", \"severity\": \"review\", \"since\": \"2026-10-11\", \"evidence\": {\"direct_per_day_early\": 1.8, \"direct_per_day_late\": 7.7, \"ratio\": 4.29, \"paid_spend_ratio\": 0.99, \"self_reported_ai_share_early\": 0.081, \"self_reported_ai_share_late\": 0.237}, \"message\": \"Direct conversions grew 4.3x (1.8 to 7.7/day) while paid spend moved 0.99x. Self-reported AI answers went from 8% to 24%. Something untracked is driving buyers.\", \"id\": \"F1\"}], \"note\": \"Rule-base",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 283.56, \"conversions\": 13, \"cpa\": 21.81, \"roas\": 9.31}, {\"week_start\": \"2026-08-10\", \"spend\": 276.61, \"conversions\": 12, \"cpa\": 23.05, \"roas\": 8.65}, {\"week_start\": \"2026-08-17\", \"spend\": 281.91, \"conversions\": 19, \"cpa\": 14.84, \"roas\": 12.5}, {\"week_start\": \"2026-08-24\", \"spend\": 284.69, \"conversions\": 12, \"cpa\": 23.72, \"roas\": 6.98}, {\"week_start\": \"2026-08-31\", \"spend\": 282.51, \"conversions\": 20, \"cpa\": 14.13, \"roas\": 12",
+    "ok": true,
+    "ms": 20
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 300, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.092, \"last_touch\": 0.092, \"linear\": 0.0",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 7,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.358, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.008, \"Asked ChatGPT\": 0.033, \"Google\": 0.402, \"Instagram or Facebook ad\": 0.213, \"LinkedIn\": 0.057, \"Word of mouth\": 0.139, \"Your newsletter\": 0.148, \"responses\": 122}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.046, \"Asked ChatGPT\": 0.034, \"Google\": 0.552, \"Instagram or Facebook ad\": 0.149, \"LinkedIn\": 0.057, \"Word of",
+    "ok": true,
+    "ms": 38
+  },
+  {
+    "step": 8,
+    "tool": "estimate_hidden_sources",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"reliable\": true, \"period\": [\"2026-08-03\", \"2026-10-31\"], \"ai_share\": 0.237, \"range\": [0.219, 0.252], \"survey_share\": 0.237, \"taken_from\": {\"direct\": 0.37, \"google_search\": 0.63}, \"part_of_channel\": {\"direct\": 0.94, \"google_search\": 0.22}, \"note\": \"Synthetic data. An average over the whole period, not this week. It says where sales started, not what caused them.\", \"google_cost\": {\"can_compare\": true, \"before\": {\"from\": \"2026-08-03\", \"ai_part\": 0.36, \"cost_per_sale\": 56.81}, \"now\": {\"from\": \"202",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 9,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's true ROAS is above the 1.5 target. Last-touch says 1.08, but four of five models say 1.57 to 2.16.",
+      "design": "Geo or account-list holdout. Pause LinkedIn for a random 50% of target regions or accounts for 4 weeks. Measure total conversions and revenue (all channels, including direct and email) in held-out vs exposed groups. Decision rule: if incremental ROAS is under 1.5, cut the budget. If it is over 1.5, keep it."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"linkedin\", \"hypothesis\": \"LinkedIn's true ROAS is above the 1.5 target. Last-touch says 1.08, but four of five models say 1.57 to 2.16.\", \"design\": \"Geo or account-list holdout. Pause LinkedIn for a random 50% of target regions or accounts for 4 weeks. Measure total conversions and revenue (all channels, including direct and email) in held-out vs exposed groups. Decision rule: if incremental ROAS is under 1.5, cut the budget. If it is over 1.5, keep it.\"}}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 10,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's reported sales would have happened anyway. About 22% started with an AI assistant, and the models split on Google's share from 35% (first-touch) to 67% (last-touch).",
+      "design": "Run a 4-week geo holdout on branded and non-branded search. Cut spend about 50% in matched regions. Measure total sales, including direct, in those regions vs control. Add a \"heard via AI assistant\" tag to the survey so AI-started sales can be tracked separately."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"google_search\", \"hypothesis\": \"Part of Google's reported sales would have happened anyway. About 22% started with an AI assistant, and the models split on Google's share from 35% (first-touch) to 67% (last-touch).\", \"design\": \"Run a 4-week geo holdout on branded and non-branded search. Cut spend about 50% in matched regions. Measure total sales, including direct, in those regions vs control. Add a \\\"heard via AI assistant\\\" tag to the survey so AI-started sales can be t",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "write_memo",
+    "input": {
+      "headline": "No budget changes this week. Direct sales are up 4.3x with no matching paid spend, and the evidence points to sales that started with an AI assistant, not to any paid channel.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "Direct went from 1.8 to 7.7 sales/day (4.3x) from 2026-10-11 while paid spend was 0.99x. Self-reported AI answers rose from 8% to 24%. The AI estimate is reliable at 23.7% (range 21.9-25.2%), matching the survey's 23.7%. About 94% of direct sales and 22% of Google sales started with an AI assistant. No paid channel gets credit for the rise. The action is a Google test, not a budget move."
+        }
+      ],
+      "memo_markdown": "*Synthetic data throughout.*\n\n## Last week's moves\nFirst run. Nothing to review.\n\n## What's happening\n- **Direct:** 1.8 to 7.7 sales/day since 2026-10-11 (4.3x) on flat paid spend (0.99x). Self-reported AI answers rose from 8% to 24%. The estimate is that 23.7% of sales started with an AI assistant (range 21.9\u201325.2%). The survey says the same 23.7%, so the two agree. These are whole-period averages, not this week's share.\n- **Google:** reported CPA is $13.80 against $16.15 over the prior 4 weeks, and ROAS is 13.2. About 22% of Google's recorded sales started with an AI assistant. Without them, CPA is about $17.70 and ROAS about 10.3, still far above the 1.5 target. Real cost per Google sale is $56.81 before and $55.13 now (0.97x). The 40% rise rule is false, so no cut. That check mostly catches roughly a doubling and can miss smaller rises.\n- **Meta:** CPA is $68.65 over the last 3 weeks vs $55.70 earlier (+23%, under the 40% trigger). ROAS is 2.76. Watch it.\n- **LinkedIn:** CPA is $160 vs $177 earlier. Last-touch ROAS is 1.09, below the 1.5 target.\n- **Email:** CPA is $18.27 vs $21.28 earlier, on flat spend.\n\n## Moves\nNone. Current daily budgets are Google $600, Meta $500, LinkedIn $300, Email $40.\n\nLinkedIn is below the 1.5 target only under last-touch (1.08). Time-decay gives 1.57, linear 1.77, Markov 2.08 and first-touch 2.16. It isn't below target under every model, so I'm not cutting it.\n\n## Where the models disagree\n- **Google:** credit share runs from 35% (first-touch) to 67% (last-touch).\n- **Email:** from 4% (last-touch) to 24% (first-touch). Its implied ROAS is 9.1 to 58 under every model.\n- **LinkedIn:** ROAS ranges 1.08 to 2.16, straddling the target.\n\n## Test to run\n1. **LinkedIn:** a 4-week 50% geo or account holdout. Cut if incremental ROAS is under 1.5.\n2. **Google:** a 4-week geo holdout at about 50% spend. Measure total sales, including direct, and add AI-assistant tagging to the survey.\n\n## Confidence\nMedium. I'd trim Google 15\u201330% if google_cost shows a rise of about 40% or more next week. I'd cut Meta if its CPA reaches +40% (about $78). I'd cut LinkedIn if the holdout shows ROAS under 1.5."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

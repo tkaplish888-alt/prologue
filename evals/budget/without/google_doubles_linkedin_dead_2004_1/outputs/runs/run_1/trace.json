@@ -1,0 +1,137 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 49, \"revenue\": 9469.27, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 43.25, \"revenue_prior4wk_avg\": 7998.99, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 281.4, \"c",
+    "ok": true,
+    "ms": 9
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"spend_without_results\", \"channel\": \"linkedin\", \"severity\": \"critical\", \"since\": \"2026-10-18\", \"evidence\": {\"days\": 14, \"spend\": 5378.68, \"daily_spend_trend\": 8.24}, \"message\": \"linkedin spent $5,379 over 14 days with zero conversions, and spend is still rising.\", \"id\": \"F1\"}, {\"rule\": \"cpa_level_shift\", \"channel\": \"email\", \"severity\": \"warning\", \"since\": \"2026-09-16\", \"evidence\": {\"cpa_before\": 15.8, \"cpa_after\": 24.89, \"ratio\": 1.58, \"days_after\": 46}, \"message\": \"email CPA",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 284.85, \"conversions\": 20, \"cpa\": 14.24, \"roas\": 12.26}, {\"week_start\": \"2026-08-10\", \"spend\": 281.06, \"conversions\": 17, \"cpa\": 16.53, \"roas\": 12.44}, {\"week_start\": \"2026-08-17\", \"spend\": 281.07, \"conversions\": 15, \"cpa\": 18.74, \"roas\": 10.46}, {\"week_start\": \"2026-08-24\", \"spend\": 279.66, \"conversions\": 15, \"cpa\": 18.64, \"roas\": 11.99}, {\"week_start\": \"2026-08-31\", \"spend\": 279.3, \"conversions\": 19, \"cpa\": 14.7, \"roas\": ",
+    "ok": true,
+    "ms": 12
+  },
+  {
+    "step": 5,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.095, \"last_touch\": 0.095, \"linear\": 0.0",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 6,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.349, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.0, \"Asked ChatGPT\": 0.054, \"Google\": 0.387, \"Instagram or Facebook ad\": 0.243, \"LinkedIn\": 0.054, \"Word of mouth\": 0.144, \"Your newsletter\": 0.117, \"responses\": 111}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.019, \"Asked ChatGPT\": 0.057, \"Google\": 0.41, \"Instagram or Facebook ad\": 0.133, \"LinkedIn\": 0.067, \"Word of mo",
+    "ok": true,
+    "ms": 9
+  },
+  {
+    "step": 7,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 450, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 8,
+    "tool": "set_budget",
+    "input": {
+      "channel": "linkedin",
+      "daily_budget": 0,
+      "reason": "Zero conversions for 14 days (since 10/18) on $5,379 spend, with spend rising from about $2,200 to $2,500+/week. Before the outage it ran at CPA ~$154 and ROAS ~1.3, already near the 1.5 target. Pause now, and check tracking before restarting.",
+      "confidence": "high"
+    },
+    "thought": "",
+    "result_preview": "{\"staged\": {\"channel\": \"linkedin\", \"from\": 450.0, \"to\": 0.0, \"reason\": \"Zero conversions for 14 days (since 10/18) on $5,379 spend, with spend rising from about $2,200 to $2,500+/week. Before the outage it ran at CPA ~$154 and ROAS ~1.3, already near the 1.5 target. Pause now, and check tracking before restarting.\", \"confidence\": \"high\"}, \"applies\": \"after this run\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 9,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "email",
+      "hypothesis": "Email is worth far more than last-click shows (4% of last-touch credit vs 26% of first-touch). A holdout will show how many conversions disappear without it, and whether the CPA rise from $18 to $25 is real.",
+      "design": "Hold out a random 20% of the email list for 4 weeks. Keep everything else unchanged. Compare total conversions across all channels, including direct, between held-out and exposed groups. Also compare email-attributed conversions per recipient."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"email\", \"hypothesis\": \"Email is worth far more than last-click shows (4% of last-touch credit vs 26% of first-touch). A holdout will show how many conversions disappear without it, and whether the CPA rise from $18 to $25 is real.\", \"design\": \"Hold out a random 20% of the email list for 4 weeks. Keep everything else unchanged. Compare total conversions across all channels, including direct, between held-out and exposed groups. Also compare email-attributed conversions p",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 10,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "google_search",
+      "hypothesis": "Google Search credit ranges from 33% (first-touch) to 65% (last-touch). Part of its last-click volume may come from buyers that AI assistants, email or Meta already persuaded.",
+      "design": "Run a geo holdout for 4 weeks. Cut non-brand search spend by about 50% in matched regions and keep it unchanged in control regions. Measure total conversions, including direct, per region. Run it separately for brand and non-brand terms."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"google_search\", \"hypothesis\": \"Google Search credit ranges from 33% (first-touch) to 65% (last-touch). Part of its last-click volume may come from buyers that AI assistants, email or Meta already persuaded.\", \"design\": \"Run a geo holdout for 4 weeks. Cut non-brand search spend by about 50% in matched regions and keep it unchanged in control regions. Measure total conversions, including direct, per region. Run it separately for brand and non-brand terms.\"}}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "write_memo",
+    "input": {
+      "headline": "LinkedIn spent $5,379 over 14 days with zero conversions, so I paused it. Direct growth looks AI-driven, not paid-driven.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "LinkedIn has had 0 conversions for 14 days on $5,379, and spend is rising ($2,163 to $2,537 a week). Paused."
+        },
+        {
+          "flag_id": "F2",
+          "verdict": "watch",
+          "reason": "Email CPA is $25 over the last 3 weeks vs $18 before (+37%) on flat spend. Counts are small (8 to 21 a week) and weekly CPA swings a lot. ROAS is 7.4, far above the 1.5 target, and every attribution model puts it well above target. I recommended a holdout test instead of a cut."
+        },
+        {
+          "flag_id": "F3",
+          "verdict": "watch",
+          "reason": "Direct went from 1.9 to 6.8 conversions a day while paid spend moved 1.03x. 'Asked ChatGPT' rose from 5% to 23% of answers, and 'AI assistant recommended you' from 0% to about 6 to 10%. This points to AI referral, not a paid channel. No budget moved on it."
+        }
+      ],
+      "memo_markdown": "*Synthetic data throughout.*\n\n## Last week's moves\nFirst run. There is nothing to review.\n\n## What's happening\n- **LinkedIn:** 0 conversions for 14 days (since 10/18) on $5,379 of spend. Weekly spend rose from $2,163 to $2,537. Before the outage it ran at CPA of about $154 and ROAS of about 1.3, already near the 1.5 target.\n- **Email:** CPA is $25 over the last 3 weeks vs $18 before (+37%) on flat spend of about $280 a week. ROAS is still 7.4. Weekly counts are small and noisy.\n- **Direct:** Conversions rose from 1.9 to 6.8 a day (3.5x) while paid spend moved 1.03x. Self-reported \"Asked ChatGPT\" went from 5% to 23% of answers. \"AI assistant recommended you\" went from 0% to about 6 to 10%. This is the likely driver, and no paid channel should get credit for it.\n- **Google Search:** CPA is $20.55 vs $19.31 before, and ROAS is 8.9. Stable.\n- **Meta:** CPA is $61 vs $58 before, and ROAS is 3.6. Stable.\n\n## Moves\n- **LinkedIn:** $450/day to $0. Zero results for 14+ days is waste. Check tracking and the pixel before restarting. Under every model it was only 1.0 to 1.9 ROAS before the outage, so don't restart at the old budget.\n- **Email, Google Search, Meta:** no change.\n\n## Where the models disagree\n- **Google Search:** credit share ranges from 33% (first-touch) to 65% (last-touch). Implied ROAS ranges from 4.9 to 9.6, above the 1.5 target under every model.\n- **Email:** credit share ranges from 4% (last-touch) to 26% (first-touch). Implied ROAS ranges from 9.7 to 57, above target under every model.\n- **LinkedIn:** implied ROAS ranges from 1.0 to 1.9, which straddles the target. The models do not settle it, but zero conversions now decides it.\n\n## Test to run\n1. **Email:** hold out 20% of the list for 4 weeks and compare total conversions, including direct.\n2. **Google Search:** run a 4-week geo holdout with non-brand spend cut about 50%. Test brand and non-brand separately.\n\n## Confidence\nMedium overall. High on the LinkedIn pause. I would change my mind on LinkedIn if the zeros turn out to be a tracking break and platform-side data shows real sales. I would cut email 15 to 30% if its CPA stays above $25 for 2 more weeks and the holdout shows little lift. I would reassess direct if AI-referral answers fall back while direct stays high."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

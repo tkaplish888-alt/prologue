@@ -9,6 +9,22 @@ on:
         description: "Scenario names, space-separated (blank = all)"
         required: false
         default: ""
+      compare:
+        description: "With-and-without test of the AI estimate (48 agent runs)"
+        type: boolean
+        default: false
+      sorter:
+        description: "Only compare keyword rules with Claude on typed survey answers (a few cents)"
+        type: boolean
+        default: false
+      budget:
+        description: "Budget test: does the Google cost alarm help? (36 agent runs)"
+        type: boolean
+        default: false
+      repeats:
+        description: "Runs per scenario and side, for the with-and-without test"
+        required: false
+        default: "3"
 
 permissions:
   contents: write
@@ -20,24 +36,37 @@ concurrency:
 jobs:
   evals:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt -r hidden_source/requirements.txt
       - name: Run suite
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ONLY: ${{ inputs.only }}
+          COMPARE: ${{ inputs.compare }}
+          REPEATS: ${{ inputs.repeats }}
+          SORTER: ${{ inputs.sorter }}
+          BUDGET: ${{ inputs.budget }}
         run: |
-          if [ -n "$ONLY" ]; then python -m evals.suite --only $ONLY; else python -m evals.suite; fi
+          if [ "$SORTER" = "true" ]; then python -m hidden_source.grade --sorter; exit; fi
+          if [ "$BUDGET" = "true" ]; then python -m evals.suite --budget; exit; fi
+          args=()
+          if [ "$COMPARE" = "true" ]; then args+=(--compare --repeats "$REPEATS"); fi
+          if [ -n "$ONLY" ]; then args+=(--only $ONLY); fi
+          python -m evals.suite "${args[@]}"
       - name: Commit results
+        if: always()   # keep finished runs even if a later one failed
         run: |
           git config user.name "spend-agent[bot]"
           git config user.email "spend-agent@users.noreply.github.com"
           git add evals/results.json evals/RESULTS.md evals/runs/*/outputs
+          if [ -d evals/budget ]; then git add evals/budget; fi
+          if [ -d evals/compare ]; then git add evals/compare; fi
+          if [ -f hidden_source/data/typed/results.json ]; then git add hidden_source/data/typed/results.json; fi
           git diff --cached --quiet || git commit -m "Held-out evals $(date -u +%Y-%m-%d)"
           git pull --rebase -q && git push

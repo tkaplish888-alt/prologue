@@ -1,0 +1,73 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:19+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn CPA has roughly doubled since September (about $106 to $238 after 10-18) on flat spend, so I trimmed it 20% and recommended a holdout test. The other channels are stable.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 240.0,
+      "reason": "CPA rose from ~$106 (early Sep) to $238 after 10-18 (flag 1.52x) on flat spend ~$300/day; last 3 wks CPA $189 vs $148 earlier (+27%), 7-day CPA $267 vs $186 prior 4wk avg, 7-day platform ROAS 0.87 vs 1.5 target. Attribution ROAS is 1.13-2.11 so not a full cut; trim 20% and test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's true incremental ROAS is at or above the 1.5 target (as first-touch/Markov imply, 2.11) rather than the 0.87-1.13 that last-click shows.",
+      "design": "Geo holdout: suppress LinkedIn in ~20% of matched regions for 4 weeks while the rest runs at the trimmed $240/day. Measure total conversions and revenue (all channels, including direct and self-reported 'LinkedIn') in held-out vs exposed regions. Pre-register: if the incremental ROAS is below 1.5, cut further or pause; if above, restore budget."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn CPA went from $156 to $238 (1.52x) after 10-18 on flat spend of about $300/day. The 7-day CPA is $267 against a prior 4-week average of $186. Weekly CPA was about $106 in early September. Attribution ROAS runs 1.13 to 2.11 against a 1.5 target, so I trimmed 20% instead of pausing."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-18",
+      "evidence": {
+        "cpa_before": 156.24,
+        "cpa_after": 237.6,
+        "ratio": 1.52,
+        "days_after": 14
+      },
+      "message": "linkedin CPA rose 1.5x, from $156 to $238, starting 2026-10-18.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 240.0,
+    "email": 40
+  }
+}

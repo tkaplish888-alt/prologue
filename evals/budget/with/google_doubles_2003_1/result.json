@@ -1,0 +1,50 @@
+{
+  "scenario": "google_doubles_2003",
+  "about": "Google's real cost doubles, hidden by AI buyers. Nothing else is wrong.",
+  "expected": {
+    "cut": "google_search",
+    "pause": null,
+    "healthy": [
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "cut google_search (costs rose)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Direct sales jumped 3.7x with flat paid spend, and the survey points to AI assistants. Google's real cost per sale is up about 1.5x even though its reported CPA looks flat, so I trimmed Google 20%.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "confidence": "medium"
+    }
+  ],
+  "tests": [
+    "google_search",
+    "linkedin"
+  ],
+  "tool_calls": 13,
+  "tokens": {
+    "input": 46845,
+    "output": 2966
+  },
+  "google_change": -0.2,
+  "side": "with",
+  "repeat": 1,
+  "instructions": "59c220b6f115"
+}

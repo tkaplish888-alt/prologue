@@ -1,0 +1,42 @@
+{
+  "scenario": "healthy_account",
+  "about": "Nothing is wrong. Email is fairly credited and AI-driven buying is minimal. The right move is restraint.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": false,
+    "email_under_credited": false
+  },
+  "passed": true,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "reviewed last week first": true
+  },
+  "headline": "LinkedIn CPA jumped 52% ($156 to $238) since Oct 18 on flat spend, so I trimmed it 20% to $240/day and recommended a holdout test; every other channel is stable.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 240.0,
+      "confidence": "medium"
+    }
+  ],
+  "tests": [
+    "linkedin"
+  ],
+  "tool_calls": 12,
+  "side": "without",
+  "repeat": 2,
+  "instructions": "34d9b2c86b9c"
+}

@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 6 (add --account) checks the ad account's estimate on fresh $180 shops.
 Version 5 (add --stress) finds where the corrected model stops being reliable.
 Version 4 (add --correct) checks each correction to the model, one at a time.
 Version 3 (add --model) checks how well the first model scores unseen sign-ups.
@@ -15,16 +16,27 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --correct  (version 4)
      python -m hidden_source.grade --stress   (version 5, slow)
      python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
+     python -m hidden_source.grade --account  (version 6)
+     python -m hidden_source.grade --cost     (version 6, does it spot Google's hidden cost rise?)
+     python -m hidden_source.grade --skips    (version 6, the same when AI buyers skip the survey)
+     python -m hidden_source.grade --typos    (version 6, how much unreadable AI answers move the estimate)
+     python -m hidden_source.grade --sorter   (version 6, keyword rules against Claude. Needs an API key)
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 
-import numpy as np
-import pandas as pd
+# The histories already run side by side, one per processor. Without this, each one
+# also starts a thread per processor and they slow each other down.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 from .generate import DATA, add_combinations, generate, generate_split, load_config
 from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
@@ -34,6 +46,7 @@ SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
 STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
 RULE_SEEDS = range(500, 510)  # 10 more, for checking when the tool should refuse
+ACCOUNT_SEEDS = range(700, 720)  # 20 more, for the ad account
 WARNING_SEEDS = range(600, 620)  # 20 more, for the "below the survey" warning
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
@@ -443,6 +456,241 @@ def warning_main() -> None:
     print(grade_warning(grade_stress(STRENGTHS, ANSWERS, [0.0], WARNING_SEEDS)).to_string())
 
 
+def grade_account_seed(seed: int, changes: dict | None = None, name: str = "fresh shops") -> dict:
+    """Build one demo ad account, estimate it as the weekly run would, and compare.
+    Shares are percentages of ALL the shop's sales. `changes` is an eval scenario."""
+    import tempfile
+    from pathlib import Path
+
+    import yaml
+
+    from evals.suite import _merge
+    from sources.demo_generator import generate_history
+    from sources.demo_visits import write_visits
+
+    from .account import estimate_account, load_account
+
+    demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
+    demo = _merge({**demo, "seed": seed}, changes or {})
+    with tempfile.TemporaryDirectory() as folder:
+        generate_history(demo, Path(folder))
+        write_visits(demo, Path(folder))
+        e = estimate_account(load_account(folder), demo["seed"], repeats=100)
+        truth = pd.read_csv(Path(folder) / "truth_conversions.csv")
+    low, high = e.get("range", (np.nan, np.nan))
+    return {"account": name, "seed": demo["seed"], "answers": e["survey_answers"],
+            "true": (truth["cause"] == "ai_agent").mean() * 100,
+            "survey": e.get("survey_share", np.nan) * 100, "model": e.get("ai_share", np.nan) * 100,
+            "low": low * 100, "high": high * 100, "reliable": e["reliable"], "reasons": "; ".join(e["reasons"])}
+
+
+NO_PROBLEMS = {name: {"enabled": False} for name in ("meta_cpa_doubles", "linkedin_no_results", "google_promo_spike")}
+
+
+def _google_problem(efficiency: float) -> dict:
+    return {**NO_PROBLEMS, "meta_cpa_doubles": {"enabled": True, "channel": "google_search",
+                                                "efficiency": efficiency, "from_day": 60}}
+
+
+# Google's real cost per sale goes up by 1 / efficiency from day 60 of 90.
+COST_CASES = {
+    "Google's real cost doubles": {"planted": _google_problem(0.5)},
+    "Google's real cost rises 54%": {"planted": _google_problem(0.65)},
+    "healthy, AI grows from 5% to 40%": {"planted": NO_PROBLEMS},
+    "healthy, AI grows from 20% to 60%": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.2, "agent_share_end": 0.6}},
+    "healthy, AI steady at 25%": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.25, "agent_share_end": 0.25}},
+    "healthy, almost no AI": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.02, "agent_share_end": 0.05}},
+    "Google fine, Meta and LinkedIn in trouble": {},
+}
+SKIP_SEEDS = range(1040, 1080)  # 40 more. 960 to 999 were used to choose, 1000 to 1039 for the first check
+# Tonishqa's rule for choosing an alarm: "clearly" different means more than this many
+# points of the sales recorded as Google or direct. Chosen on shops 960 to 999.
+CLEARLY = 6
+COST_SEEDS = range(920, 960)  # 40 more. Seeds 900 to 919 were used while building it
+
+
+def grade_cost_seed(case: str, seed: int, ai_skips: bool = False) -> dict:
+    """Does the before-and-now comparison spot Google's real cost rise?
+
+    With `ai_skips`, 4 of 10 people answer the survey, but only 2 of 10 AI buyers,
+    as at the B2B company. Half of the AI buyers' answers are erased at random."""
+    import tempfile
+    from pathlib import Path
+
+    import yaml
+
+    from evals.suite import _merge
+    from sources.demo_generator import generate_history
+    from sources.demo_visits import write_visits
+
+    from .account import google_cost_change, load_account
+    from .correct import corrected_share
+    from .model import fit_and_estimate
+
+    demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
+    demo = _merge({**demo, "seed": seed}, COST_CASES[case])
+    if ai_skips:
+        demo["self_report"] = {"response_rate": 0.40}
+    with tempfile.TemporaryDirectory() as folder:
+        generate_history(demo, Path(folder))
+        if ai_skips:
+            path = Path(folder) / "conversions.csv"
+            sales = pd.read_csv(path)
+            truth = pd.read_csv(Path(folder) / "truth_conversions.csv")
+            erase = (truth["cause"] == "ai_agent") & (np.random.default_rng([seed, 5]).random(len(sales)) < 0.5)
+            sales.loc[erase, "self_reported"] = None
+            sales.to_csv(path, index=False)
+        write_visits(demo, Path(folder))
+        daily = pd.read_csv(Path(folder) / "daily.csv")
+        sales = load_account(folder)
+        c = google_cost_change(sales, daily, seed)
+        # Both overall AI shares, for Tonishqa's rule for choosing between alarms.
+        unclear = unclear_only(sales)
+        survey_share = count_answers(unclear)["with_followup"].mean()
+        model_share = corrected_share(fit_and_estimate(unclear, seed, "with_followup"))
+    google = daily[daily["channel"] == "google_search"].groupby("date")[["spend", "conversions"]].sum()
+    week = pd.to_datetime(google.index) - pd.to_timedelta(pd.to_datetime(google.index).weekday, unit="D")
+    recent = week >= sorted(week.unique())[-3]
+    cost = lambda rows: rows["spend"].sum() / rows["conversions"].sum()
+    return {"case": case, "seed": seed, "reported": cost(google[recent]) / cost(google[~recent]),
+            "survey_share": survey_share, "model_share": model_share, **c}
+
+
+def skips_main() -> None:
+    """The same alarm four ways, when AI buyers answer less often than others."""
+    print("SYNTHETIC DATA. The 40% alarm on Google's real cost. 40 new shops per case.")
+    for ai_skips, label in ((False, "AI buyers answer as often as others"),
+                            (True, "2 of 10 AI buyers answer, 4 of 10 others")):
+        jobs = [(case, seed, ai_skips) for case in COST_CASES for seed in SKIP_SEEDS]
+        with ProcessPoolExecutor() as pool:
+            table = pd.DataFrame(list(pool.map(grade_cost_seed, *zip(*jobs), chunksize=8)))
+        table["model alone"] = table["change"] >= 1.4
+        table["survey alone"] = table["change_using_survey_only"] >= 1.4
+        table["both agree"] = table["model alone"] & table["survey alone"]
+        # Tonishqa's rule. Shares close: use the survey. Model clearly higher: AI buyers
+        # are skipping, so use the model. Model clearly lower: no answer.
+        gap = (table["model_share"] - table["survey_share"]) * 100
+        table["choosing rule"] = np.where(gap > CLEARLY, table["model alone"], table["survey alone"]) & (gap >= -CLEARLY)
+        table["rule used model"] = gap > CLEARLY
+        table["rule: no answer"] = gap < -CLEARLY
+        table["couldn't compare"] = ~table["can_compare"].astype(bool)
+        print(f"\n=== {label}\n" + table.groupby("case", sort=False)[
+            ["model alone", "survey alone", "both agree", "choosing rule", "rule used model",
+             "rule: no answer", "couldn't compare"]].sum().astype(int).to_string())
+
+
+def cost_main() -> None:
+    print("SYNTHETIC DATA. Google's cost per sale, last 3 weeks against before. 40 new shops per case.")
+    jobs = [(case, seed) for case in COST_CASES for seed in COST_SEEDS]
+    with ProcessPoolExecutor() as pool:
+        table = pd.DataFrame(list(pool.map(grade_cost_seed, *zip(*jobs), chunksize=8)))
+    table["alarm_reported"] = table["reported"] >= 1.4
+    table["alarm_ai_left_in"] = table["change_with_ai_left_in"] >= 1.4
+    table["alarm"] = table["change"] >= 1.4
+    table["alarm_survey_only"] = table["change_using_survey_only"] >= 1.4
+    by_case = table.groupby("case", sort=False)
+    print("\nAverage change (1.00 = no change)")
+    print(by_case[["reported", "change_with_ai_left_in", "change", "change_using_survey_only"]].mean().round(2).to_string())
+    print("\nHow many of 40 shops raise the 40% alarm")
+    print(by_case[["can_compare", "alarm_reported", "alarm_ai_left_in", "alarm", "alarm_survey_only"]].sum().to_string())
+
+
+def account_main() -> None:
+    from evals.suite import SCENARIOS
+
+    print("SYNTHETIC DATA. The ad account's estimate, as a percentage of all its sales.")
+    with ProcessPoolExecutor() as pool:
+        fresh = [pool.submit(grade_account_seed, seed) for seed in ACCOUNT_SEEDS]
+        evals = [pool.submit(grade_account_seed, 0, s["demo"], name) for name, s in SCENARIOS.items()]
+        fresh, evals = (pd.DataFrame([job.result() for job in jobs]) for jobs in (fresh, evals))
+    miss = pd.DataFrame({name: (fresh[name] - fresh["true"]).abs() for name in ("survey", "model")})
+    print("\n=== 20 fresh shops")
+    print(fresh.drop(columns=["account", "reasons"]).round(1).to_string(index=False))
+    print(f"Typical miss: survey {miss['survey'].mean():.1f} points, model {miss['model'].mean():.1f}. "
+          f"Model closer in {(miss['model'] < miss['survey']).sum()} of {len(fresh)}. "
+          f"Answered in {fresh['reliable'].sum()} of {len(fresh)}.")
+    print("Reasons for not answering:", fresh.loc[~fresh["reliable"], "reasons"].value_counts().to_dict())
+    print("\n=== The held-out scenarios the agent is tested on")
+    print(evals.drop(columns="seed").round(1).to_string(index=False))
+
+
+def grade_sorter(client, typed: pd.DataFrame, repeats: int = 3) -> tuple[pd.DataFrame, dict]:
+    """Keyword rules against Claude on the same answers. Claude sorts them several
+    times, because it can answer differently. Vague answers should stay unsorted.
+    `typed` has the words and what they meant; only the words go to Claude."""
+    from .sorter import sort_with_claude
+
+    table = typed.assign(right=typed["meaning"].replace("vague", "unsorted"),
+                         rules=typed["typed"].map(sort_answer))
+    tokens = {"input": 0, "output": 0}
+    for n in range(1, repeats + 1):
+        table[f"claude_{n}"], used = sort_with_claude(client, list(typed["typed"]))
+        tokens = {k: tokens[k] + used[k] for k in tokens}
+    return table, tokens
+
+
+def grade_typos_seed(seed: int, shares) -> list[dict]:
+    """How many typed AI answers can the sorting miss before the estimate moves?
+    Every AI answer is made readable first, then a share of them unreadable."""
+    from .correct import corrected_share
+    from .model import fit_and_estimate
+
+    signups, truth = generate("strong", load_config(), seed)
+    unclear = unclear_only(signups)
+    truth = truth.set_index("signup_id").loc[unclear["signup_id"]].set_index(unclear.index)
+    means_ai = truth["answer_meaning"] == "ai"
+    luck = pd.Series(np.random.default_rng([seed, 11]).random(len(unclear)), index=unclear.index)
+    rows = []
+    for share in shares:
+        changed = unclear.copy()
+        changed.loc[means_ai, "survey_answer"] = "ChatGPT"
+        changed.loc[means_ai & (luck < share), "survey_answer"] = "zzz"
+        estimate = corrected_share(fit_and_estimate(changed, seed, "with_followup"))
+        rows.append({"seed": seed, "missed_share": share, "signups": len(unclear), "ai_answers": means_ai.sum(),
+                     "missed": (means_ai & (luck < share)).sum(), "model": estimate * len(unclear),
+                     "true": (truth["true_source"] == "ai").sum(),
+                     "survey": count_answers(changed)["with_followup"].mean() * len(unclear)})
+    return rows
+
+
+def typos_main() -> None:
+    table = on_every_seed(grade_typos_seed, [0, 0.05, 0.1, 0.2, 0.3, 0.5])
+    print("SYNTHETIC DATA. The B2B company, strong clues, 20 histories. Counts of people.")
+    print(table.groupby("missed_share")[["signups", "ai_answers", "missed", "model", "survey", "true"]].mean().round(0).astype(int).to_string())
+
+
+def sorter_main() -> None:
+    import json
+
+    import anthropic
+
+    from .generate import TYPED
+    from .sorter import MODEL
+
+    fresh = pd.read_csv(DATA / "typed" / "answers.csv", keep_default_na=False).merge(
+        pd.read_csv(DATA / "typed" / "truth.csv"), on="answer_id", validate="one_to_one")
+    known = pd.DataFrame([{"typed": t, "meaning": m} for m, texts in TYPED.items() for t in texts])
+    client = anthropic.Anthropic(max_retries=5)
+    print("SYNTHETIC DATA. Typed answers sorted into the right source.")
+    report = {"label": "synthetic data", "model": MODEL}
+    for name, typed in [("answers the rules were written around", known), ("new answers", fresh)]:
+        table, tokens = grade_sorter(client, typed)
+        sorters = [c for c in table if c == "rules" or c.startswith("claude_")]
+        right = {s: int((table[s] == table["right"]).sum()) for s in sorters}
+        # The two mistakes that move the AI estimate.
+        is_ai = table["right"] == "ai"
+        missed = {s: int((is_ai & (table[s] != "ai")).sum()) for s in sorters}
+        false_ai = {s: int((~is_ai & (table[s] == "ai")).sum()) for s in sorters}
+        print(f"\n=== {name}: {len(table)} answers, {is_ai.sum()} mean AI. Tokens: {tokens}")
+        print(pd.DataFrame({"sorted right": right, "AI missed": missed, "wrongly AI": false_ai}).to_string())
+        wrong = table[(table[sorters].ne(table["right"], axis=0)).any(axis=1)]
+        print(wrong[["typed", "right", *sorters]].to_string(index=False))
+        report[name] = {"answers": len(table), "right": right, "ai_missed": missed,
+                        "wrongly_ai": false_ai, "tokens": tokens,
+                        "table": table[["typed", "right", *sorters]].to_dict("records")}
+    (DATA / "typed" / "results.json").write_text(json.dumps(report, indent=1))
+
+
 def stress_main() -> None:
     from .stress import ANSWERS, MISSING, STRENGTHS
 
@@ -487,7 +735,17 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--warning" in sys.argv:
+    if "--typos" in sys.argv:
+        typos_main()
+    elif "--skips" in sys.argv:
+        skips_main()
+    elif "--cost" in sys.argv:
+        cost_main()
+    elif "--sorter" in sys.argv:
+        sorter_main()
+    elif "--account" in sys.argv:
+        account_main()
+    elif "--warning" in sys.argv:
         warning_main()
     elif "--stress" in sys.argv:
         stress_main()

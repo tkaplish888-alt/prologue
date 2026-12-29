@@ -1,0 +1,98 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:21:36+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions jumped 3.7x with flat paid spend, tracking a rise in self-reported AI/ChatGPT answers, so no paid channel should get credit; LinkedIn is trimmed 15% pending a holdout test.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 255.0,
+      "reason": "CPA rose from $174 to $270 (1.55x) since 10/17 on flat spend (~$2,090/wk); last 7d CPA $269 vs $194 prior 4wk avg (+38%), last-touch ROAS 0.73 vs 1.5 target. Counts are small (5-13 conv/wk) and 4 of 5 attribution models put ROAS at or above target (1.51-2.16), so only a 15% trim, not a deep cut, pending a holdout test.",
+      "confidence": "low",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn drives more buyers than its last-click ROAS of 0.73 shows (first-touch 2.16, Markov 2.0), so the CPA rise since 10/17 is either noise or a real decline in a channel that is still profitable.",
+      "design": "Geo holdout: pause LinkedIn in ~30% of matched regions for 4 weeks while the rest run at the trimmed budget. Measure total conversions and revenue across all channels, including direct and self-reported \"LinkedIn\", in held-out vs exposed regions. Decision rule: if held-out regions lose less than about 1.5x spend-equivalent revenue, cut further; otherwise restore the budget."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn CPA $174 to $270 (1.55x) since 10/17 on flat spend; last-7d ROAS 0.73 vs 1.5 target. Models disagree (first-touch 2.16, Markov 2.0, linear 1.72, time-decay 1.51, last-touch 1.01) and counts are small, so a 15% trim ($300 to $255/day) plus a holdout test, not a deep cut."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "act",
+      "reason": "Direct rose from 2.0 to 7.4/day (3.7x) with paid spend 1.01x. Self-reported AI answers (AI assistant plus ChatGPT) rose from about 8% in Aug to about 26% last week; ChatGPT alone went from 0.9% to 19%. Untracked AI referral is the likely driver. No paid budget moved on its back; action is to avoid crediting or cutting paid channels based on it."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-17",
+      "evidence": {
+        "cpa_before": 174.12,
+        "cpa_after": 270.4,
+        "ratio": 1.55,
+        "days_after": 15
+      },
+      "message": "linkedin CPA rose 1.6x, from $174 to $270, starting 2026-10-17.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.0,
+        "direct_per_day_late": 7.4,
+        "ratio": 3.69,
+        "paid_spend_ratio": 1.01,
+        "self_reported_ai_share_early": 0.073,
+        "self_reported_ai_share_late": 0.23
+      },
+      "message": "Direct conversions grew 3.7x (2.0 to 7.4/day) while paid spend moved 1.01x. Self-reported AI answers went from 7% to 23%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 51871,
+    "output": 3412
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 255.0,
+    "email": 40
+  }
+}

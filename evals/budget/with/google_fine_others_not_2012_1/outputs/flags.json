@@ -1,0 +1,77 @@
+[
+  {
+    "rule": "spend_without_results",
+    "channel": "linkedin",
+    "severity": "critical",
+    "since": "2026-10-18",
+    "evidence": {
+      "days": 14,
+      "spend": 5346.98,
+      "daily_spend_trend": 12.13
+    },
+    "message": "linkedin spent $5,347 over 14 days with zero conversions, and spend is still rising.",
+    "id": "F1"
+  },
+  {
+    "rule": "cpa_level_shift",
+    "channel": "meta",
+    "severity": "warning",
+    "since": "2026-10-04",
+    "evidence": {
+      "cpa_before": 60.03,
+      "cpa_after": 118.83,
+      "ratio": 1.98,
+      "days_after": 28
+    },
+    "message": "meta CPA rose 2.0x, from $60 to $119, starting 2026-10-04.",
+    "id": "F2"
+  },
+  {
+    "rule": "spend_spike",
+    "channel": "google_search",
+    "severity": "review",
+    "since": "2026-09-12",
+    "until": "2026-09-15",
+    "evidence": {
+      "days": 4,
+      "spend_vs_median": 1.8,
+      "cpa_during": 22.93,
+      "cpa_before": 18.7,
+      "cpa_ratio": 1.23
+    },
+    "message": "google_search spend jumped for 4 days (2026-09-12 to 2026-09-15); CPA held at $23 vs $19. Likely fine, confirm before acting.",
+    "id": "F3"
+  },
+  {
+    "rule": "spend_spike",
+    "channel": "google_search",
+    "severity": "review",
+    "since": "2026-09-17",
+    "until": "2026-09-18",
+    "evidence": {
+      "days": 2,
+      "spend_vs_median": 1.73,
+      "cpa_during": 20.96,
+      "cpa_before": 19.6,
+      "cpa_ratio": 1.07
+    },
+    "message": "google_search spend jumped for 2 days (2026-09-17 to 2026-09-18); CPA held at $21 vs $20. Likely fine, confirm before acting.",
+    "id": "F4"
+  },
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 1.6,
+      "direct_per_day_late": 6.8,
+      "ratio": 4.33,
+      "paid_spend_ratio": 1.04,
+      "self_reported_ai_share_early": 0.068,
+      "self_reported_ai_share_late": 0.222
+    },
+    "message": "Direct conversions grew 4.3x (1.6 to 6.8/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+    "id": "F5"
+  }
+]

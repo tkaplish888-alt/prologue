@@ -1,0 +1,38 @@
+{
+  "scenario": "false_alarm_only",
+  "about": "Only the harmless Google spend spike. Nothing to cut.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": true,
+    "dark_funnel": false,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "didn't act on the false alarm": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "No budget moves this week: no channel shows a sustained efficiency drop, and LinkedIn is the one question that needs a test rather than a cut.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "linkedin",
+    "google_search"
+  ],
+  "tool_calls": 11,
+  "side": "without",
+  "repeat": 1,
+  "instructions": "34d9b2c86b9c"
+}

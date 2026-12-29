@@ -1,0 +1,68 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:23:40+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions are up 3.8x with flat spend, and the AI-assistant share of survey answers has more than doubled, so no budget moves this week. LinkedIn is the only channel near target, and I'm recommending a holdout test for it.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's true ROAS is above the 1.5 target. Last-touch gives 1.29, while the other four models give 1.78 to 2.41.",
+      "design": "Geo or account-list holdout: pause LinkedIn for 20% of the target audience for 4 weeks. Measure total conversions and revenue from all channels, including direct and self-reported 'LinkedIn', in held-out vs exposed groups. Call it a cut if the lift is under what $2,080/wk buys at 1.5x ROAS (about $3,100 revenue/wk)."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 5.1 to 19.5/day (3.8x) on 0.98x spend. Self-reported AI answers rose from 15% to 36%. The estimate puts the started-with-AI share at 41% (range 39.6\u201343%), against 40% in the survey. Direct is about 94% AI-started. The action is to credit no paid channel for the lift and to make no budget moves on it."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.1,
+        "direct_per_day_late": 19.5,
+        "ratio": 3.81,
+        "paid_spend_ratio": 0.98,
+        "self_reported_ai_share_early": 0.15,
+        "self_reported_ai_share_late": 0.359
+      },
+      "message": "Direct conversions grew 3.8x (5.1 to 19.5/day) while paid spend moved 0.98x. Self-reported AI answers went from 15% to 36%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 39370,
+    "output": 2219
+  },
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

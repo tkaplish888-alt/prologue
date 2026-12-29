@@ -1,0 +1,43 @@
+{
+  "label": "synthetic data",
+  "method": "survey only",
+  "period": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "sales": 4281,
+  "survey_answers": 1104,
+  "reliable": true,
+  "reasons": [],
+  "ai_share": 0.208,
+  "range": [
+    0.191,
+    0.225
+  ],
+  "survey_share": 0.208,
+  "taken_from": {
+    "direct": 0.4,
+    "google_search": 0.6
+  },
+  "part_of_channel": {
+    "direct": 0.93,
+    "google_search": 0.19
+  },
+  "google_cost": {
+    "can_compare": true,
+    "before": {
+      "from": "2026-08-03",
+      "ai_part": 0.3,
+      "cost_per_sale": 54.92
+    },
+    "now": {
+      "from": "2026-10-12",
+      "ai_part": 0.43,
+      "cost_per_sale": 45.38
+    },
+    "change": 0.83,
+    "change_using_survey_only": 0.83,
+    "change_with_ai_left_in": 0.68,
+    "rose_40_percent": false
+  }
+}

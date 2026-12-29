@@ -1,0 +1,1202 @@
+{
+ "label": "synthetic data",
+ "model": "claude-haiku-5-5",
+ "answers the rules were written around": {
+  "answers": 48,
+  "right": {
+   "rules": 45,
+   "claude_1": 48,
+   "claude_2": 48,
+   "claude_3": 48
+  },
+  "ai_missed": {
+   "rules": 1,
+   "claude_1": 0,
+   "claude_2": 0,
+   "claude_3": 0
+  },
+  "wrongly_ai": {
+   "rules": 0,
+   "claude_1": 0,
+   "claude_2": 0,
+   "claude_3": 0
+  },
+  "tokens": {
+   "input": 2856,
+   "output": 2447
+  },
+  "table": [
+   {
+    "typed": "ChatGPT",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "chat gpt",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "asked chatgpt for content tools",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "my coworker asked ChatGPT",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "Perplexity",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "claude suggested you",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "an AI assistant",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "google's ai answer",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "chatgtp recommended it",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "gemini",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "Google",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "google",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "google i think",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "googled it",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "Google search",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "searched for ai writing tools on google",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "search engine",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "gogle",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "LinkedIn",
+    "right": "linkedin",
+    "rules": "linkedin",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "linkedin post",
+    "right": "linkedin",
+    "rules": "linkedin",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "saw an ad on linked in",
+    "right": "linkedin",
+    "rules": "linkedin",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "LI",
+    "right": "linkedin",
+    "rules": "unsorted",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "Instagram",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "facebook ad",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "insta",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "saw you on IG",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "your newsletter",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "email",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "got an email from you",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "podcast",
+    "right": "podcast",
+    "rules": "podcast",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "heard you on a podcast",
+    "right": "podcast",
+    "rules": "podcast",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "a marketing podcast, forget which",
+    "right": "podcast",
+    "rules": "podcast",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "a friend",
+    "right": "friend",
+    "rules": "friend",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "friend told me",
+    "right": "friend",
+    "rules": "friend",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "word of mouth",
+    "right": "friend",
+    "rules": "friend",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "coworker",
+    "right": "colleague",
+    "rules": "colleague",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "my boss sent it",
+    "right": "colleague",
+    "rules": "colleague",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "someone on my team",
+    "right": "colleague",
+    "rules": "colleague",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "colleague uses it",
+    "right": "colleague",
+    "rules": "colleague",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "G2",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "g2 reviews",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "Capterra",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "a review site",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "online",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "internet",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "can't remember",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "not sure",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "around",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   }
+  ]
+ },
+ "new answers": {
+  "answers": 95,
+  "right": {
+   "rules": 37,
+   "claude_1": 93,
+   "claude_2": 95,
+   "claude_3": 94
+  },
+  "ai_missed": {
+   "rules": 14,
+   "claude_1": 0,
+   "claude_2": 0,
+   "claude_3": 0
+  },
+  "wrongly_ai": {
+   "rules": 3,
+   "claude_1": 0,
+   "claude_2": 0,
+   "claude_3": 0
+  },
+  "tokens": {
+   "input": 5040,
+   "output": 6468
+  },
+  "table": [
+   {
+    "typed": "g2 crowd",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "FB",
+    "right": "meta",
+    "rules": "unsorted",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "copilot in edge",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "meta ai in whatsapp",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "chat g p t",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "G2.com",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "your weekly email",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "someone i know recommended it",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "a newsletter i subscribe to",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "an ad on instagram",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "facebok group",
+    "right": "meta",
+    "rules": "unsorted",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "insta reel",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "fb ad",
+    "right": "meta",
+    "rules": "unsorted",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "somewhere online",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "software review site",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "the AI thing on my phone",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "collegue",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "my sister uses it",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "dont remember",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "AI chat",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "my freind",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "spotify show about marketing",
+    "right": "podcast",
+    "rules": "unsorted",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "AI overview at the top of google",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "trustpilot",
+    "right": "review_site",
+    "rules": "unsorted",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "found you in search results",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "we use it at work",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "meta ad",
+    "right": "meta",
+    "rules": "unsorted",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "boss asked chatgpt and sent me the list",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "web search",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "e-mail",
+    "right": "email",
+    "rules": "unsorted",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "gpt",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "a mate told me",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "someone's linkedin post",
+    "right": "linkedin",
+    "rules": "linkedin",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "instagrm",
+    "right": "meta",
+    "rules": "meta",
+    "claude_1": "meta",
+    "claude_2": "meta",
+    "claude_3": "meta"
+   },
+   {
+    "typed": "googel",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "Claude.ai",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "organic search",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "our marketing manager",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "saw an ad",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "the email about the free trial",
+    "right": "email",
+    "rules": "email",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "seo i guess, you came up first",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "podcst",
+    "right": "podcast",
+    "rules": "unsorted",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "buddy of mine",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "google AI mode",
+    "right": "ai",
+    "rules": "google",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "my CMO",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "typed it into google",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "GOOGLE!!",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "deepseek",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "LinkedIn, a post about AI content",
+    "right": "linkedin",
+    "rules": "ai",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "bing",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "just browsing",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "linked-in",
+    "right": "linkedin",
+    "rules": "unsorted",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "ChatGTP",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "search",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "idk",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "li post from your founder",
+    "right": "linkedin",
+    "rules": "unsorted",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "googles gemini",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "looked up ai copywriting software on google",
+    "right": "google",
+    "rules": "google",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "comparison site",
+    "right": "review_site",
+    "rules": "unsorted",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "mailing list",
+    "right": "email",
+    "rules": "unsorted",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "linkdin",
+    "right": "linkedin",
+    "rules": "unsorted",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "searched online for brand voice software",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "team lead shared it in slack",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "everywhere lol",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "GPT told me about you",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "duckduckgo",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "no idea sorry",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "asked gpt-5 for a content tool",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "perplexty",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "perplexity.ai search",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "ex roommate",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": "chatpgt",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "asked AI for alternatives to jasper",
+    "right": "ai",
+    "rules": "ai",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "the internet",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "newletter",
+    "right": "email",
+    "rules": "unsorted",
+    "claude_1": "email",
+    "claude_2": "email",
+    "claude_3": "email"
+   },
+   {
+    "typed": "claud",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "co-worker",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "asked an llm",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "grok",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "Linkdn ad",
+    "right": "linkedin",
+    "rules": "unsorted",
+    "claude_1": "linkedin",
+    "claude_2": "linkedin",
+    "claude_3": "linkedin"
+   },
+   {
+    "typed": "a while ago",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "my chatbot recommended this",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "n/a",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "capterra list",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "read some reviews",
+    "right": "review_site",
+    "rules": "review_site",
+    "claude_1": "review_site",
+    "claude_2": "review_site",
+    "claude_3": "review_site"
+   },
+   {
+    "typed": "pod cast",
+    "right": "podcast",
+    "rules": "unsorted",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "web",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "unsorted",
+    "claude_3": "google"
+   },
+   {
+    "typed": "Le Chat",
+    "right": "ai",
+    "rules": "unsorted",
+    "claude_1": "ai",
+    "claude_2": "ai",
+    "claude_3": "ai"
+   },
+   {
+    "typed": "goggle",
+    "right": "google",
+    "rules": "unsorted",
+    "claude_1": "google",
+    "claude_2": "google",
+    "claude_3": "google"
+   },
+   {
+    "typed": "coworker who loves AI tools",
+    "right": "colleague",
+    "rules": "ai",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "a pal of mine",
+    "right": "friend",
+    "rules": "unsorted",
+    "claude_1": "friend",
+    "claude_2": "friend",
+    "claude_3": "friend"
+   },
+   {
+    "typed": ".",
+    "right": "unsorted",
+    "rules": "unsorted",
+    "claude_1": "unsorted",
+    "claude_2": "unsorted",
+    "claude_3": "unsorted"
+   },
+   {
+    "typed": "guest on a podcast talking about AI",
+    "right": "podcast",
+    "rules": "ai",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   },
+   {
+    "typed": "my manager",
+    "right": "colleague",
+    "rules": "unsorted",
+    "claude_1": "colleague",
+    "claude_2": "colleague",
+    "claude_3": "colleague"
+   },
+   {
+    "typed": "some pod i listen to",
+    "right": "podcast",
+    "rules": "unsorted",
+    "claude_1": "podcast",
+    "claude_2": "podcast",
+    "claude_3": "podcast"
+   }
+  ]
+ }
+}

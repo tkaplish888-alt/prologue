@@ -1,0 +1,44 @@
+{
+  "scenario": "healthy_ai_grows_2008",
+  "about": "Nothing is wrong. AI-started buyers grow from 5% to 40%.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Direct conversions are up 5x from untracked AI-assistant referrals, not paid media, so I made no budget moves and recommended two tests.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "linkedin",
+    "google_search"
+  ],
+  "tool_calls": 10,
+  "tokens": {
+    "input": 27646,
+    "output": 2351
+  },
+  "google_change": 0.0,
+  "side": "without",
+  "repeat": 1,
+  "instructions": "34d9b2c86b9c"
+}

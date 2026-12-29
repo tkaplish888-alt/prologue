@@ -1,0 +1,84 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:21:11+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct sales are up 3.6x and the survey points to AI assistants, not paid; Google's true cost per sale is up ~61%, so I trimmed Google 20% and queued a holdout test.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "estimate_hidden_sources google_cost.rose_40_percent=true: cost per real Google sale $55.31 -> $89.14 (+61%) since 2026-10-12, with AI-started share of Google sales 33% -> 60%, while reported CPA looks flat ($18.59 -> $20.66, +11%). Trim 20% (600->480/day); ROAS stays above the 1.5 target, so not a deep cut. Confirm with holdout test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "A large part of Google's reported sales (about 20% overall, 60% of recent real sales per the estimate) started with an AI assistant, so Google's incremental value is below its 9.6 reported ROAS and the true cost per sale rose ~61%.",
+      "design": "Geo split holdout for 3-4 weeks: cut Google non-brand spend ~50% in matched regions, keep the rest unchanged. Measure total sales (Google + direct + email) per region, and the self-reported 'Google' vs 'Asked ChatGPT/AI' answers. Judge by total sales drop vs spend saved, not Google's reported conversions."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's last-click ROAS (1.06 last week, below 1.5 target) understates value; other models put it at 1.7-2.3, above target.",
+      "design": "Pause LinkedIn for 3 weeks in a random half of target accounts/regions; measure total sales and pipeline in held-out vs exposed groups. Decide on incremental revenue per $ against the 1.5 target."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose 2.1 to 7.8/day from 2026-10-11 with paid spend flat (1.00x). Self-reported AI answers went 6% to 29%. The hidden-source estimate says 93% of direct is AI-started. No paid channel should get credit. Acted via the Google trim and test."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.1,
+        "direct_per_day_late": 7.8,
+        "ratio": 3.64,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.059,
+        "self_reported_ai_share_late": 0.294
+      },
+      "message": "Direct conversions grew 3.6x (2.1 to 7.8/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 29%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 31725,
+    "output": 2620
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

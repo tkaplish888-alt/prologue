@@ -1,0 +1,74 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:21:07+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions are up 3.3x with flat paid spend, and self-reported AI answers have roughly tripled, so I made no budget moves and no paid channel should claim the lift.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's 65% last-touch credit is capturing demand created elsewhere (AI assistants, newsletter). Its true incremental ROAS is nearer the first-touch 5.3 than the last-touch 10.3.",
+      "design": "Geo holdout: pause Google Search in about 20% of matched regions for 3 weeks. Measure total conversions (all channels plus direct) in held-out vs. control regions. Run non-brand and brand separately if possible. Read out incremental CPA against the 1.5 ROAS target."
+    },
+    {
+      "channel": "email",
+      "hypothesis": "Email gets 4.4% of last-touch credit but 25.9% of first-touch, so its value is unknown. A holdout will show whether it drives conversions elsewhere.",
+      "design": "Randomly hold out 10% of the subscriber list from campaigns for 4 weeks. Compare total conversions per subscriber, across all channels and direct, between holdout and sent groups."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 2.2 to 7.2 conversions/day since 10-11 while paid spend was 0.99x. Self-reported 'AI assistant' plus 'Asked ChatGPT' went from about 6% (Aug) to about 16-27% in the last 3 weeks. The lift is real and untracked. Action: no budget moved toward or away from any paid channel on its account. Monitor and test."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 7.2,
+        "ratio": 3.32,
+        "paid_spend_ratio": 0.99,
+        "self_reported_ai_share_early": 0.091,
+        "self_reported_ai_share_late": 0.225
+      },
+      "message": "Direct conversions grew 3.3x (2.2 to 7.2/day) while paid spend moved 0.99x. Self-reported AI answers went from 9% to 23%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 36200,
+    "output": 2443
+  },
+  "tool_calls": 11,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

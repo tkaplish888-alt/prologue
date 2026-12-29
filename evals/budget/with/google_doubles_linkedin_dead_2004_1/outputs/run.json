@@ -1,0 +1,131 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:22:02+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Pause LinkedIn (14 days, $5,379, zero conversions) and trim Google 20% because its true cost per sale rose 45% even though reported CPA looks flat.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "14 days, $5,379 spend, 0 conversions since 10-18 while daily spend rose from ~$300 to ~$433 (above the $450 budget trend). Prior 11 weeks CPA ~$154 / ROAS ~1.3. Pause; could be a tracking break, but spend with zero results is waste and a pause is cheap to reverse.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "estimate_hidden_sources google_cost.rose_40_percent=true: cost per real Google sale $56.75 -> $82.30 (+45%) since 10-12, even though reported CPA looks flat ($19.31 -> $20.55, +6%). Trim 20% (600->480) pending a test; ROAS still 8.6 vs 1.5 target so not a deep cut.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's reported sales include buyers who were persuaded elsewhere (AI assistants, email, Meta); true incremental cost per Google sale has risen ~45%.",
+      "design": "Geo holdout: pause Google brand + non-brand in ~20% of matched regions for 3 weeks. Measure total conversions (all channels incl. direct) in held-out vs control regions, plus self-reported 'Google' and 'AI' answers. Compare incremental cost per sale with the $56.75 and $82.30 figures."
+    },
+    {
+      "channel": "direct",
+      "hypothesis": "The rise in direct (1.9 to 6.8/day) and AI-related survey answers (Asked ChatGPT up to 23% last week) reflects sales that started with AI assistants, not paid channels.",
+      "design": "Add a required post-purchase 'AI assistant' answer with follow-up (which assistant, what prompt), tag landing pages that AI assistants link to with UTMs, and track direct sessions by landing page for 4 weeks. Measure the share of direct buyers who say they started with AI."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn: 0 conversions since 10-18, $5,379 spent, daily spend up from ~$300 to ~$433. Paused. Prior 11 weeks CPA ~$154."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Email CPA $18.25 -> $25.02 (+37%) over the last 3 weeks, under the 40% rule; weekly conversions are noisy (8-21). Spend is only $281/week. Implied ROAS is 9.7 to 57 under every model, far above the 1.5 target."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "watch",
+      "reason": "Direct rose 1.9 to 6.8/day on flat spend. Self-reported AI answers rose (Asked ChatGPT 5% to 23%), which fits something untracked. The AI estimate is unreliable, so no budget move; test recommended."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 5378.68,
+        "daily_spend_trend": 8.24
+      },
+      "message": "linkedin spent $5,379 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-09-16",
+      "evidence": {
+        "cpa_before": 15.8,
+        "cpa_after": 24.89,
+        "ratio": 1.58,
+        "days_after": 46
+      },
+      "message": "email CPA rose 1.6x, from $16 to $25, starting 2026-09-16.",
+      "id": "F2"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.9,
+        "direct_per_day_late": 6.8,
+        "ratio": 3.51,
+        "paid_spend_ratio": 1.03,
+        "self_reported_ai_share_early": 0.081,
+        "self_reported_ai_share_late": 0.25
+      },
+      "message": "Direct conversions grew 3.5x (1.9 to 6.8/day) while paid spend moved 1.03x. Self-reported AI answers went from 8% to 25%. Something untracked is driving buyers.",
+      "id": "F3"
+    }
+  ],
+  "tokens": {
+    "input": 46762,
+    "output": 3048
+  },
+  "tool_calls": 14,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:28+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions rose 3.6x with no spend change, and self-reported AI answers doubled, so an untracked AI-driven source is the likely cause. I'm making no budget moves and recommending a Google Search holdout test.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google Search's reported gain (CPA 14.41 to 10.15, conversions 240 to ~400/week on flat spend) is partly branded demand created by AI assistants, not paid search. Holding out branded terms will drop far fewer conversions than reported.",
+      "design": "Geo holdout: pause branded campaigns in ~20% of matched regions for 3 weeks, with the rest unchanged. Measure total conversions (paid, direct and organic) per region against control. Track direct conversions and the self-reported 'Google' and 'AI' shares by region. Read incremental CPA and ROAS against the 1.5 target."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 5.7 to 20.7/day (3.6x) from 10-11 while spend was flat (1.00x). Self-reported AI answers (AI assistant plus ChatGPT) rose from about 16% in early August to about 41% in the week of 10-26. No paid channel's efficiency fell, so I'm not shifting budget. I'm testing instead."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.7,
+        "direct_per_day_late": 20.7,
+        "ratio": 3.62,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.18,
+        "self_reported_ai_share_late": 0.371
+      },
+      "message": "Direct conversions grew 3.6x (5.7 to 20.7/day) while paid spend moved 1.00x. Self-reported AI answers went from 18% to 37%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

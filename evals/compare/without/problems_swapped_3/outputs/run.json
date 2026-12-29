@@ -1,0 +1,99 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:31:34+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Google Search CPA is up 30% and direct and AI-assistant mentions are rising, so I recommended tests rather than cuts.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 14 days (since 10/18) on $8,082 spend while daily spend rose from ~$510 to ~$644. Self-reported 'Instagram or Facebook ad' also fell to 0% in the last 2 weeks, so this is not just a tracking gap. Pausing is cheap to reverse.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target on 4 of 5 models (1.88-2.49) but 1.41 on last-touch, and last-touch ROAS is 0.96 this week. A holdout will show whether it drives sales that last-click misses.",
+      "design": "Geo or audience holdout: suppress LinkedIn for 15-20% of target accounts for 4 weeks. Measure total conversions and revenue (all channels, including direct) in held-out vs exposed groups. Pre-commit to trim LinkedIn if lift-based ROAS is below 1.5."
+    },
+    {
+      "channel": "google_search",
+      "hypothesis": "Google conversions fell from ~233-261/wk to ~175/wk since 10/5 at flat spend while direct rose 2.4x and AI-assistant answers rose from 7% to 22%. Some demand may be shifting to AI-assistant discovery and arriving via direct. Last-touch credit is 66% for Google vs 33% first-touch, so its true value is unclear.",
+      "design": "Geo holdout: pause branded and generic search in matched regions for 3-4 weeks. Measure total conversions (Google + direct) in the held-out vs control regions, and add AI-assistant options to the survey. This shows how much of Google's reported volume is incremental."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta had 0 conversions from 10/18 to 10/31 on $8,082 spend, and daily spend rose from ~$510 to ~$644. Self-reported Instagram/Facebook share fell to 0% in the last 2 weeks, which backs this up. Paused (budget $650 to $0)."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct was 2.2/day early and 5.4/day late per the rule, while paid spend was flat (1.02x). Self-reported AI answers (AI assistant plus ChatGPT) rose from 7% to 22%. That points to untracked AI discovery, not paid. I credited no paid channel. Caveat: direct was 33 conversions in the last 7 days against a 40 prior average, so the lift is not clearly continuing. The Google holdout test is meant to settle this."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "drill_down",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}

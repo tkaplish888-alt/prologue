@@ -1,0 +1,98 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:07+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it; the untracked direct lift looks AI-driven, not paid.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "14 straight days (Oct 18-31) of zero conversions on $8,082 spend, daily spend rising $512 to $644. Prior 4-wk avg was 44.75 conv/wk at CPA $80. Self-reported Instagram/Facebook answers also fell to 0% in the last two weeks (from ~20%), so this looks like a real delivery or creative failure, not only a broken pixel. Pause is cheap to reverse; restart after checking pixel/ads.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's last-click credit (66% of conversions, ROAS 9.7) overstates its incremental value, since first-touch credits it only 33% (ROAS 4.9). Its conversions fell from ~233/wk to ~176/wk since Oct 5 on flat spend while direct and AI referrals rose.",
+      "design": "Geo split holdout: pause or cut brand and generic search by 50% in a matched 20% of regions for 3 weeks. Measure total conversions (all channels including direct) in test and control regions, plus self-reported 'Google' share. Compare incremental CPA to the 1.5 ROAS target."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's last-click ROAS is 0.96 to 1.41, below the 1.5 target, but other models give 1.9 to 2.5. Its true value is unresolved, and CPA is up 31% over 3 weeks ($128 to $168).",
+      "design": "Hold out LinkedIn in a random 25% of target accounts or matched regions for 4 weeks. Measure pipeline and conversions from those accounts across all channels, plus self-reported 'LinkedIn' share. Continue only if incremental ROAS is at least 1.5."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta had 0 conversions from Oct 18 to Oct 31 on $8,082, with daily spend rising from $512 to $644. Self-reported Instagram/Facebook share also hit 0% in the last two weeks. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.2 to 5.4/day while paid spend was flat (1.02x). Self-reported AI answers rose from 7% to 22%, and 'Asked ChatGPT' rose to 21%. This points to AI-assistant discovery, which no paid channel should get credit for. No budget move. Check whether Google's decline is linked."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}

@@ -1,0 +1,156 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 55, \"revenue\": 10567.85, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 46.75, \"revenue_prior4wk_avg\": 8626.17, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 278.54, ",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"spend_without_results\", \"channel\": \"linkedin\", \"severity\": \"critical\", \"since\": \"2026-10-18\", \"evidence\": {\"days\": 14, \"spend\": 5416.83, \"daily_spend_trend\": 9.92}, \"message\": \"linkedin spent $5,417 over 14 days with zero conversions, and spend is still rising.\", \"id\": \"F1\"}, {\"rule\": \"cpa_level_shift\", \"channel\": \"meta\", \"severity\": \"warning\", \"since\": \"2026-09-28\", \"evidence\": {\"cpa_before\": 59.76, \"cpa_after\": 90.77, \"ratio\": 1.52, \"days_after\": 34}, \"message\": \"meta CPA ",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 282.9, \"conversions\": 10, \"cpa\": 28.29, \"roas\": 7.11}, {\"week_start\": \"2026-08-10\", \"spend\": 281.61, \"conversions\": 12, \"cpa\": 23.47, \"roas\": 7.14}, {\"week_start\": \"2026-08-17\", \"spend\": 277.99, \"conversions\": 17, \"cpa\": 16.35, \"roas\": 12.11}, {\"week_start\": \"2026-08-24\", \"spend\": 283.24, \"conversions\": 10, \"cpa\": 28.32, \"roas\": 5.74}, {\"week_start\": \"2026-08-31\", \"spend\": 279.88, \"conversions\": 18, \"cpa\": 15.55, \"roas\": 12",
+    "ok": true,
+    "ms": 11
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 450, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.093, \"last_touch\": 0.093, \"linear\": 0.0",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 7,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.344, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.021, \"Asked ChatGPT\": 0.021, \"Google\": 0.479, \"Instagram or Facebook ad\": 0.177, \"LinkedIn\": 0.021, \"Word of mouth\": 0.146, \"Your newsletter\": 0.135, \"responses\": 96}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.011, \"Asked ChatGPT\": 0.034, \"Google\": 0.404, \"Instagram or Facebook ad\": 0.247, \"LinkedIn\": 0.056, \"Word of ",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 8,
+    "tool": "drill_down",
+    "input": {
+      "channel": "linkedin",
+      "granularity": "day",
+      "periods": 21
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"linkedin\", \"granularity\": \"day\", \"rows\": [{\"date\": \"2026-10-11\", \"spend\": 274.96, \"conversions\": 2, \"revenue\": 301.84, \"cpa\": 137.48, \"roas\": 1.1}, {\"date\": \"2026-10-12\", \"spend\": 320.97, \"conversions\": 1, \"revenue\": 141.03, \"cpa\": 320.97, \"roas\": 0.44}, {\"date\": \"2026-10-13\", \"spend\": 281.06, \"conversions\": 0, \"revenue\": 0.0, \"cpa\": null, \"roas\": 0.0}, {\"date\": \"2026-10-14\", \"spend\": 291.36, \"conversions\": 1, \"revenue\": 290.82, \"cpa\": 291.36, \"roas\": 1.0}, {\"date\": \"2026-10-15\", \"s",
+    "ok": true,
+    "ms": 3
+  },
+  {
+    "step": 9,
+    "tool": "set_budget",
+    "input": {
+      "channel": "linkedin",
+      "daily_budget": 0,
+      "reason": "Zero conversions for 14 days (since 10/18) on $5,417 spend, with daily spend rising from ~$307 to $477. Prior 4-wk avg already weak (ROAS 0.77, CPA $238). Last-touch ROAS 0.98 is below the 1.5 target. Pause; cheap to reverse. Check pixel/tracking before restarting.",
+      "confidence": "high"
+    },
+    "thought": "",
+    "result_preview": "{\"staged\": {\"channel\": \"linkedin\", \"from\": 450.0, \"to\": 0.0, \"reason\": \"Zero conversions for 14 days (since 10/18) on $5,417 spend, with daily spend rising from ~$307 to $477. Prior 4-wk avg already weak (ROAS 0.77, CPA $238). Last-touch ROAS 0.98 is below the 1.5 target. Pause; cheap to reverse. Check pixel/tracking before restarting.\", \"confidence\": \"high\"}, \"applies\": \"after this run\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 10,
+    "tool": "set_budget",
+    "input": {
+      "channel": "meta",
+      "daily_budget": 400,
+      "reason": "CPA rose from ~$60 to ~$91 (1.5x) since 9/28 on flat spend (~$3.5k/wk); last 3 wks $87 vs $65 earlier (+35%). Self-reported Instagram/Facebook share fell from ~17% to ~10%, corroborating a real decline. Trim 20% (500 to 400), not a pause: implied ROAS 2.7-4.1 across models is still above the 1.5 target.",
+      "confidence": "medium"
+    },
+    "thought": "",
+    "result_preview": "{\"staged\": {\"channel\": \"meta\", \"from\": 500.0, \"to\": 400.0, \"reason\": \"CPA rose from ~$60 to ~$91 (1.5x) since 9/28 on flat spend (~$3.5k/wk); last 3 wks $87 vs $65 earlier (+35%). Self-reported Instagram/Facebook share fell from ~17% to ~10%, corroborating a real decline. Trim 20% (500 to 400), not a pause: implied ROAS 2.7-4.1 across models is still above the 1.5 target.\", \"confidence\": \"medium\"}, \"applies\": \"after this run\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "meta",
+      "hypothesis": "Meta's true incremental CPA is below the ~$91 last-click CPA, since first-touch/Markov credit it at $46-50 CPA; the CPA rise since 9/28 is ad fatigue or audience saturation, not lost value.",
+      "design": "Geo holdout: pause Meta in ~20% of matched regions for 4 weeks, keep the rest at the reduced $400/day. Measure total conversions (tracked + direct) and the self-reported Instagram/Facebook share in held-out vs exposed regions. Run alongside a creative refresh in the exposed regions."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"meta\", \"hypothesis\": \"Meta's true incremental CPA is below the ~$91 last-click CPA, since first-touch/Markov credit it at $46-50 CPA; the CPA rise since 9/28 is ad fatigue or audience saturation, not lost value.\", \"design\": \"Geo holdout: pause Meta in ~20% of matched regions for 4 weeks, keep the rest at the reduced $400/day. Measure total conversions (tracked + direct) and the self-reported Instagram/Facebook share in held-out vs exposed regions. Run alongside a creati",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 12,
+    "tool": "write_memo",
+    "input": {
+      "headline": "LinkedIn spent $5,417 over 14 days with zero conversions and is paused; Meta is trimmed 20% after its CPA rose about 50%, and the direct surge looks AI-driven, not paid.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "14 days, $5,417, zero conversions, daily spend up from $307 to $477. Paused. Last-touch ROAS was 0.98 against a 1.5 target before the stall."
+        },
+        {
+          "flag_id": "F2",
+          "verdict": "act",
+          "reason": "Meta CPA went from $60 to $91 (1.5x) on flat spend. Self-reported Instagram/Facebook share fell from about 17% to 10%. Trimmed 20% and a geo holdout recommended."
+        },
+        {
+          "flag_id": "F3",
+          "verdict": "dismiss",
+          "reason": "Google spend spike of 9/12-9/18 (peak week $6,747) had CPA $21.84 vs $19.10 (+14%) and returned to normal. Last 3-week CPA is $16.08, better than earlier. Planned-looking spike, no efficiency loss."
+        },
+        {
+          "flag_id": "F4",
+          "verdict": "watch",
+          "reason": "Direct rose from 2.0 to 7.7/day on paid spend 1.04x. Self-reported AI answers (assistant + ChatGPT) rose from about 8% to 22%. This points to an untracked AI-referral source. No paid channel should get the credit; no budget move."
+        }
+      ],
+      "memo_markdown": "*Synthetic data throughout.*\n\n## Last week's moves\nFirst run, so there is nothing to review.\n\n## What's happening\n- **LinkedIn:** $5,417 spent over 14 days with 0 conversions (since 10/18). Daily spend rose from $307 to $477. Before the stall it was already weak, at 4-week ROAS 0.77 and CPA $238.\n- **Meta:** CPA rose from $60 to $91 (1.5x) since 9/28 on flat spend of about $3.5k/week. Last 3 weeks CPA is $87 vs $65 earlier. ROAS was 3.4 in early August and is now 2.0. Self-reported Instagram/Facebook share fell from about 17% to 10%.\n- **Google Search:** CPA is $16.08 over the last 3 weeks vs $19.23 earlier, and ROAS is 11.6. The 9/12-9/18 spike (peak week $6,747) held CPA at $21.84 vs $19.10. Healthy.\n- **Email:** CPA is $18.61 vs $20.64 earlier. Healthy.\n- **Direct:** Conversions rose from 2.0 to 7.7/day while paid spend was flat (1.04x). Self-reported \"AI assistant\" plus \"Asked ChatGPT\" answers rose from about 8% to 22%. An untracked AI-referral source is the likely driver.\n\n## Moves\n- **LinkedIn:** $450/day to $0. This is waste. Check the pixel and tracking before any restart.\n- **Meta:** $500/day to $400/day (-20%). CPA is up about 50%, but implied ROAS of 2.7-4.1 under every model is still above the 1.5 target, so this is a trim and not a pause.\n- **Google Search and Email:** no change.\n\n## Where the models disagree\n- **Google Search:** credit share runs from 40% (first-touch) to 69% (last-touch). Implied ROAS is 5.9-10.2, above target under every model, so no move.\n- **Email:** credit share runs from 4% (last-touch) to 23% (first-touch). Implied ROAS is 9.3-53, so it is likely undervalued by last-click. Its spend is only $40/day, so I'm not scaling it on one model.\n- **LinkedIn:** implied ROAS is 0.98-1.97. Models put it above target only under first-touch (1.97), linear (1.61) and Markov (1.90). The pause rests on 14 days of zero results, not on efficiency.\n\n## Test to run\nMeta geo holdout. Pause Meta in about 20% of matched regions for 4 weeks. Measure total conversions (tracked plus direct) and the self-reported Instagram/Facebook share. Run a creative refresh in the exposed regions. This tests whether the CPA rise is fatigue or lost value.\n\n## Confidence\nMedium overall. High on the LinkedIn pause, medium on the Meta trim. Evidence that would change my mind:\n- LinkedIn conversions reappearing after a tracking fix would suggest the zeros were a measurement break and not a real loss.\n- A Meta holdout showing little drop in total conversions would justify a deeper cut.\n- Direct staying elevated while the AI share stays high confirms the AI-referral explanation.\n"
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

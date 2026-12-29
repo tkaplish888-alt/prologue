@@ -1,0 +1,44 @@
+{
+  "scenario": "healthy_ai_heavy_2009",
+  "about": "Nothing is wrong. AI-started buyers grow from 20% to 60%.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": false,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": false,
+    "reviewed last week first": true
+  },
+  "headline": "No budget changes: direct sales tripled with flat spend, and the survey points to AI assistants, not any paid channel. Every channel clears the 1.5 ROAS target under at least one model, and none is wasting spend.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "linkedin",
+    "google_search"
+  ],
+  "tool_calls": 11,
+  "tokens": {
+    "input": 39590,
+    "output": 2591
+  },
+  "google_change": 0.0,
+  "side": "with",
+  "repeat": 1,
+  "instructions": "59c220b6f115"
+}

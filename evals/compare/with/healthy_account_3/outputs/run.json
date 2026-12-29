@@ -1,0 +1,64 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:32:03+00:00",
+  "data_end": "2026-10-31",
+  "headline": "No budget moves this week: LinkedIn CPA is up 52% since 10-18, but it clears the 1.5 ROAS target under 4 of 5 attribution models, so I'm recommending a holdout test instead of a cut.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's true ROAS is above the 1.5 target (first-touch/Markov 2.11, time-decay 1.60) and last-click understates it. The alternative is that the CPA rise from $156 to $238 since 10-18 is real decay, with true ROAS near the last-touch 1.13.",
+      "design": "Geo or audience holdout. Pause LinkedIn for a random 20-30% of target accounts or regions for 4 weeks, with the rest unchanged. Measure total conversions and revenue from all sources in held-out and exposed groups, including direct and Google. Also read the survey 'LinkedIn' answer share (about 5%). Call it a loss if held-out revenue falls by less than about 1.5x the saved spend. If the holdout is run, also hold back the same 4 weeks of daily CPA so the 10-18 shift can be checked."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "LinkedIn CPA rose from $156 to $238 (1.52x) after 10-18. Over the last 3 weeks CPA is $189 vs $159 earlier (+18%), below the 40% trim trigger. Weekly conversions are only 7-20, so this is noisy. Implied ROAS is 1.13 under last-touch but 1.60-2.11 under the other four models. The cut rule isn't met, so I'm holding spend and recommending a holdout test."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-18",
+      "evidence": {
+        "cpa_before": 156.24,
+        "cpa_after": 237.6,
+        "ratio": 1.52,
+        "days_after": 14
+      },
+      "message": "linkedin CPA rose 1.5x, from $156 to $238, starting 2026-10-18.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}
