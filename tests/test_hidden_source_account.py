@@ -116,8 +116,8 @@ def test_switch_controls_tool_instructions_and_files(cfg, tmp_path, on):
     assert all(t["ok"] for t in json.loads((tmp_path / "outputs" / "trace.json").read_text()))
 
 
-def test_it_is_off_in_the_live_config(cfg):
-    assert cfg["agent"]["ai_estimate"] is False
+def test_it_is_on_in_the_live_config(cfg):
+    assert cfg["agent"]["ai_estimate"] is True
 
 
 def test_compare_runs_both_sides_and_resumes(cfg, tmp_path, monkeypatch):

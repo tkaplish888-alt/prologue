@@ -57,7 +57,7 @@ targets:
 agent:
   model: claude-sonnet-5-5
   max_tool_calls: 15
-  # Version 6: give the agent the estimate of sales that started with AI. Off until
-  # the with-and-without test is done. Needs hidden_source/requirements.txt installed.
+  # Version 6: give the agent the estimate of sales that started with AI, and the
+  # alarm for Google's real cost. false turns both off. Needs hidden_source/requirements.txt.
   # "survey_only" is the same tool without the model, for the budget test.
-  ai_estimate: false
+  ai_estimate: true

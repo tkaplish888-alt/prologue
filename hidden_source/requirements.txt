@@ -1,2 +1,2 @@
-# Extra package for the hidden source model only. The weekly run doesn't need it.
+# Extra package for the hidden source model. The weekly run needs it while ai_estimate is on.
 scikit-learn>=1.5
