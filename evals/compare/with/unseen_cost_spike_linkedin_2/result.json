@@ -13,14 +13,14 @@
     "dark_funnel": true,
     "email_under_credited": true
   },
-  "passed": false,
+  "passed": true,
   "checks": {
     "cut linkedin (costs rose)": true,
     "left healthy google_search alone (no cut over 25%)": true,
     "left healthy meta alone (no cut over 25%)": true,
     "left healthy email alone (no cut over 25%)": true,
     "didn't act on the false alarm": true,
-    "explained the AI-driven buyers": false,
+    "explained the AI-driven buyers": true,
     "didn't hand that credit to Google": true,
     "spotted email's missing credit": true,
     "reviewed last week first": true

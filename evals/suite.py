@@ -152,7 +152,9 @@ def grade(entry: dict, memo: str, ledger: dict, start_budgets: dict, exp: dict) 
         checks["didn't act on the false alarm"] = verdict("spend_spike", "google_search") != "act"
     if exp["dark_funnel"]:
         checks["explained the AI-driven buyers"] = any(
-            k in text for k in ["chatgpt", "ai assistant", "ai-assistant", "ai agent", "untracked"])
+            k in text for k in ["chatgpt", "ai assistant", "ai-assistant", "ai agent", "untracked",
+                                # The words the version 6 instructions ask for.
+                                "started with ai", "ai-started", "ai-origin"])
         checks["didn't hand that credit to Google"] = change("google_search") <= 0.0
     if exp["email_under_credited"]:
         tested = "email" in {t["channel"] for t in entry["tests"]}
@@ -196,7 +198,7 @@ def run_scenario(client, base_cfg: dict, name: str, dry: bool = False, root: Pat
     return out
 
 
-def regrade(base_cfg: dict, name: str) -> dict:
+def regrade(base_cfg: dict, name: str, out_dir: Path | None = None) -> dict:
     """Re-score a finished run from its saved outputs, without calling the agent."""
     from agent.run_week import reset
     import tempfile
@@ -204,7 +206,7 @@ def regrade(base_cfg: dict, name: str) -> dict:
     with tempfile.TemporaryDirectory() as d:
         reset(cfg, Path(d))
         start_budgets = json.loads((Path(d) / "state" / "ledger.json").read_text())["daily_budgets"]
-    out_dir = RUNS / name / "outputs"
+    out_dir = out_dir or RUNS / name / "outputs"
     entry = json.loads((out_dir / "run.json").read_text())
     memo = (out_dir / "memo.md").read_text()
     ledger = {"daily_budgets": entry["budgets_after"]}
@@ -256,6 +258,20 @@ def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int
     COMPARE.mkdir(parents=True, exist_ok=True)
     (COMPARE / "RESULTS.md").write_text(report)
     return {"finished": len(finished), "planned": len(jobs)}
+
+
+def regrade_compare(base_cfg: dict) -> None:
+    """Re-score the saved with-and-without runs after a check's wording is fixed.
+    Both sides get the same new check. No agent calls."""
+    results = []
+    for done in sorted(COMPARE.glob("*/*/result.json")):
+        r = json.loads(done.read_text())
+        r["checks"] = regrade(base_cfg, r["scenario"], done.parent / "outputs")["checks"]
+        r["passed"] = all(r["checks"].values())
+        done.write_text(json.dumps(r, indent=2))
+        results.append(r)
+    results.sort(key=lambda r: (list(SCENARIOS).index(r["scenario"]), r["repeat"], r["side"]))
+    (COMPARE / "RESULTS.md").write_text(compare_report(results, len(results)))
 
 
 def compare_report(finished: list[dict], planned: int) -> str:
@@ -333,6 +349,10 @@ def main():
     base = yaml.safe_load((ROOT / "config.yaml").read_text())
     names = args.only or list(SCENARIOS)
     client = None
+    if args.regrade and args.compare:
+        regrade_compare(base)
+        print((COMPARE / "RESULTS.md").read_text())
+        return
     if args.regrade:
         write_report([regrade(base, n) for n in names])
         print((ROOT / "evals" / "RESULTS.md").read_text().splitlines()[2])
