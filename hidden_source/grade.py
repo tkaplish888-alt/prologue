@@ -14,6 +14,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --model    (version 3)
      python -m hidden_source.grade --correct  (version 4)
      python -m hidden_source.grade --stress   (version 5, slow)
+     python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
 STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
 RULE_SEEDS = range(500, 510)  # 10 more, for checking when the tool should refuse
+WARNING_SEEDS = range(600, 620)  # 20 more, for the "below the survey" warning
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
 
@@ -293,18 +295,24 @@ def grade_stress(strengths, answers, missing, seeds=STRESS_SEEDS) -> pd.DataFram
     return table
 
 
-def grade_split_seed(seed: int, skipper_strengths) -> list[dict]:
+def grade_split_seed(seed: int, skipper_strengths, ai_answer_rate=None) -> list[dict]:
     """One company history. AI buyers who skip act less and less like AI buyers
-    who answer, which breaks the assumption behind the skipping adjustment."""
+    who answer, which breaks the assumption behind the skipping adjustment.
+    `ai_answer_rate` changes how often AI buyers answer (normally 0.20, against
+    about 0.40 for everyone else)."""
     from .stress import estimates
 
+    cfg = load_config()
+    if ai_answer_rate is not None:
+        cfg["survey"]["answer_rate"]["ai"] = ai_answer_rate
     rows = []
     for strength in skipper_strengths:
-        signups, truth = generate_split(load_config(), strength, seed)
+        signups, truth = generate_split(cfg, strength, seed)
         unclear = unclear_only(signups)
         is_ai = truth.set_index("signup_id")["true_source"] == "ai"
         result = estimates(unclear, seed)  # the truth is never passed in
         rows.append({"seed": seed, "skipper_strength": strength, "signups": len(unclear),
+                     "answers": int((unclear["survey_answer"] != "").sum()),
                      "true": unclear["signup_id"].map(is_ai).mean() * 100,
                      **{name: value * 100 for name, value in result.items()}})
     return rows
@@ -375,10 +383,10 @@ def grade_models_seed(seed: int, answers) -> list[dict]:
     return rows
 
 
-def on_every_seed(grade_one, *args) -> pd.DataFrame:
-    """Run one of the tests above on all 20 histories."""
+def on_every_seed(grade_one, *args, seeds=STRESS_SEEDS) -> pd.DataFrame:
+    """Run one of the tests above on 20 histories."""
     with ProcessPoolExecutor() as pool:
-        jobs = [pool.submit(grade_one, seed, *args) for seed in STRESS_SEEDS]
+        jobs = [pool.submit(grade_one, seed, *args) for seed in seeds]
         table = pd.DataFrame([row for job in jobs for row in job.result()])
     estimate = "share" if "share" in table else "model"
     table[f"{estimate}_miss"] = (table[estimate] - table["true"]).abs()
@@ -397,6 +405,37 @@ def grade_rule(table: pd.DataFrame) -> pd.Series:
     return pd.Series({"estimates": len(table), "bad": bad.sum(),
                       "bad_blocked": (bad & refused).sum(), "usable": (~bad).sum(),
                       "usable_blocked": (~bad & refused).sum()})
+
+
+def grade_warning(table: pd.DataFrame) -> pd.Series:
+    """How often the "below the survey" warning fires, among estimates the current
+    rule lets through. On a bad estimate that's a catch, on a usable one a false alarm."""
+    from .stress import below_survey, reasons_not_to_answer
+
+    shown = table[[not reasons_not_to_answer(r.answers, r.low / 100, r.high / 100)
+                   for r in table.itertuples()]]
+    warned = pd.Series([below_survey(r.survey, r.model) for r in shown.itertuples()],
+                       index=shown.index, dtype=bool)
+    bad = shown["model_miss"] > 10
+    return pd.Series({"estimates": len(table), "shown": len(shown), "bad": bad.sum(),
+                      "bad_warned": (bad & warned).sum(), "usable": (~bad).sum(),
+                      "usable_warned": (~bad & warned).sum()})
+
+
+def warning_main() -> None:
+    """The warning on companies not used to choose the rule or the warning."""
+    from .stress import ANSWERS, STRENGTHS
+
+    print("SYNTHETIC DATA. Does \"below the survey\" catch what the rule misses?")
+    for name, rate in [("AI buyers answer half as often (normal)", None),
+                       ("AI buyers answer twice as often as others", 0.80)]:
+        table = on_every_seed(grade_split_seed, [1.0, 0.5, 0.0], rate, seeds=WARNING_SEEDS)
+        print(f"\n=== {name}, by how much AI buyers who skip act like those who answer")
+        results = {s: grade_warning(rows) for s, rows in table.groupby("skipper_strength")}
+        print(pd.DataFrame(results).T.to_string())
+        print(table.groupby("skipper_strength")[["true", "survey", "model"]].mean().round(1).to_string())
+    print("\n=== Every clue strength and number of answers")
+    print(grade_warning(grade_stress(STRENGTHS, ANSWERS, [0.0], WARNING_SEEDS)).to_string())
 
 
 def stress_main() -> None:
@@ -443,7 +482,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--stress" in sys.argv:
+    if "--warning" in sys.argv:
+        warning_main()
+    elif "--stress" in sys.argv:
         stress_main()
     elif "--correct" in sys.argv:
         correct_main()

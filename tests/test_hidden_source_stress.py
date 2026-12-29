@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
 from hidden_source.correct import compare_models
+from hidden_source.grade import grade_warning
 from hidden_source.generate import add_combinations, generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
 from hidden_source.stress import (VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
@@ -114,3 +116,14 @@ def test_tool_refuses_few_answers_and_wide_ranges():
 def test_tool_cannot_catch_a_narrow_wrong_range():
     """The known blind spot: the truth is 35%, but nothing visible says so."""
     assert reasons_not_to_answer(1700, 0.048, 0.059) == []
+
+
+def test_warning_counts_only_estimates_the_rule_lets_through():
+    table = pd.DataFrame([
+        # answers, low, high, survey, model, miss
+        (1700, 5, 6, 16, 5, 30),    # shown, bad, below the survey: a catch
+        (1700, 28, 34, 16, 31, 4),  # shown, usable, above the survey: quiet
+        (1700, 20, 26, 25, 23, 2),  # shown, usable, below the survey: false alarm
+        (100, 5, 6, 16, 5, 30),     # refused already, so not counted
+    ], columns=["answers", "low", "high", "survey", "model", "model_miss"])
+    assert grade_warning(table).tolist() == [4, 3, 1, 1, 2, 1]

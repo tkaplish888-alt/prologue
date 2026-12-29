@@ -121,3 +121,10 @@ def reasons_not_to_answer(answers: int, low: float, high: float) -> list[str]:
     if high - low > MAX_RANGE_WIDTH:
         reasons.append("the range is too wide to act on")
     return reasons
+
+
+def below_survey(survey: float, model: float) -> bool:
+    """A possible extra warning, not part of the rule yet: the model finds fewer
+    AI buyers than the survey with its follow-up. AI buyers usually answer less
+    often than others, so the adjustment for skipping should raise the count."""
+    return model < survey
