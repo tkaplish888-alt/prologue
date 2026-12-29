@@ -135,4 +135,13 @@ python -m evals.suite --budget         # does it lead to better budget decisions
 - **The survey alone does slightly better here.** The same alarm without the model rings in 34 of 40 and 9 of 40, also with no false alarms. AI buyers in this shop answer as often as everyone else, so the survey has little to correct.
 - **Limits:** each period covers fewer people than the whole. It assumes AI buyers behave the same over time. The demo shop always records an earlier click for someone who came from an email or another ad first, and real tracking would miss some.
 - **When the overall share isn't reliable, the agent still sees the cost comparison,** because two methods must agree before the alarm rings. The share itself stays hidden.
-- **The budget test isn't run yet.** Its 12 shops are new, its instructions are frozen, and what counts as a pass was fixed first (`PASS_RULES` in `evals/suite.py`). It has three sides: no alarm, the alarm with the model, and the survey-only alarm.
+- **With the alarm, the agent made better budget decisions.** On 12 new shops ([results](../evals/budget/RESULTS.md)), with the instructions frozen and what counts as a pass fixed first:
+
+| Right calls on Google | No alarm | Alarm with the model | Survey-only alarm |
+| --- | --- | --- | --- |
+| Real cost doubled (6 shops): trim it | 0 | 6 | 6 |
+| Google is fine (6 shops): don't cut it | 6 | 6 | 6 |
+
+- **It passed, and the model didn't earn its place in this shop.** The survey-only alarm made the same 12 right calls.
+- **Read 6 of 6 with care.** The alarm rang in all six expensive shops, but in the larger check it rang in 30 of 40, so some shops like these would be missed. The agent is told to trim when it rings, so this shows that the alarm works and that the agent follows it, not that the agent found the problem by itself. Smaller cost rises weren't tested here.
+- The 36 runs used about $3.79 of credits, worked out from the tokens.
