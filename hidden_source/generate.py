@@ -38,8 +38,8 @@ TYPED = {
 }
 
 
-def load_config() -> dict:
-    return yaml.safe_load((HERE / "config.yaml").read_text())
+def load_config(name: str = "config.yaml") -> dict:
+    return yaml.safe_load((HERE / name).read_text())
 
 
 def blend(everyone, ai, strength: float):
@@ -164,6 +164,41 @@ def generate(level: str, cfg: dict, seed: int | None = None) -> tuple[pd.DataFra
 
     hidden = ["true_source", "answer_meaning"]
     return table.drop(columns=hidden), table[["signup_id"] + hidden]
+
+
+def generate_split(cfg: dict, skipper_strength: float, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Version 5: AI buyers who skip the survey behave differently from those who
+    answer. Answerers keep the strong clues. Skippers get `skipper_strength`,
+    where 1 means the same as answerers and 0 means like everyone else.
+    """
+    signups, truth = generate("a", {**cfg, "strength": {"a": 1.0}}, seed)
+    other, same_truth = generate("a", {**cfg, "strength": {"a": skipper_strength}}, seed)
+    assert truth.equals(same_truth)  # same people, same answers, only clues differ
+    clues = [c for c in signups if c not in ("signup_id", "date", "survey_answer", "followup_answer")]
+    change = (truth["true_source"] == "ai") & (signups["survey_answer"] == "")
+    signups.loc[change, clues] = other.loc[change, clues]
+    return signups, truth
+
+
+def add_combinations(signups: pd.DataFrame, truth: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Version 5: make AI buyers stand out by pairs of clues, not single clues.
+
+    Start from the None level, where AI buyers copy everyone else. Then change
+    which AI buyers have each clue, without changing how many do:
+      comparison page   moved to AI buyers on their first visit
+      review-site visit moved to AI buyers who landed on product or pricing
+    """
+    rng = np.random.default_rng([seed, 9])
+    signups = signups.copy()
+    ai = truth["true_source"] == "ai"
+    for clue, partner in [("viewed_comparison", signups["first_visit"]),
+                          ("review_site_visit", signups["landing_page"].isin(["product", "pricing"]))]:
+        # Partner first, then random order within each group.
+        order = np.lexsort((rng.random(ai.sum()), ~partner[ai]))
+        has_clue = np.zeros(ai.sum(), dtype=bool)
+        has_clue[order[:signups.loc[ai, clue].sum()]] = True
+        signups.loc[ai, clue] = has_clue
+    return signups
 
 
 def main() -> None:

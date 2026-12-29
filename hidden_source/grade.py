@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 5 (add --stress) finds where the corrected model stops being reliable.
 Version 4 (add --correct) checks each correction to the model, one at a time.
 Version 3 (add --model) checks how well the first model scores unseen sign-ups.
 Version 2 (add --survey) checks how far off the survey counts are.
@@ -12,21 +13,28 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --survey   (version 2)
      python -m hidden_source.grade --model    (version 3)
      python -m hidden_source.grade --correct  (version 4)
+     python -m hidden_source.grade --stress   (version 5, slow)
+     python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
 """
 
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import product
 
 import numpy as np
 import pandas as pd
 
-from .generate import DATA, generate, load_config
+from .generate import DATA, add_combinations, generate, generate_split, load_config
 from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
 
 CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
 SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
+STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
+RULE_SEEDS = range(500, 510)  # 10 more, for checking when the tool should refuse
+WARNING_SEEDS = range(600, 620)  # 20 more, for the "below the survey" warning
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
 
@@ -251,6 +259,220 @@ def correct_main() -> None:
             print(f"{name}:\n{table.round(1).to_string()}")
 
 
+def grade_stress_seed(seed: int, strengths, answers, missing) -> list[dict]:
+    """One company history, made harder in every combination asked for. One row
+    each: the true AI share, the estimates and the range, in percent."""
+    from .stress import estimates, hide_visits, keep_answers, stress_config
+
+    rows = []
+    for strength in strengths:
+        signups, truth = generate("stress", stress_config(load_config(), strength), seed)
+        unclear = unclear_only(signups)
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        true_share = unclear["signup_id"].map(is_ai).mean()
+        for how_many, share in product(answers, missing):
+            # The same random picks at every strength, so only the clues differ.
+            rng = np.random.default_rng([seed, how_many, round(share * 100)])
+            harder = hide_visits(keep_answers(unclear, how_many, rng), share, rng)
+            result = estimates(harder, seed)  # the truth is never passed in
+            rows.append({"seed": seed, "strength": strength, "answers": how_many,
+                         "missing": share, "signups": len(unclear), "true": true_share * 100,
+                         **{name: value * 100 for name, value in result.items()}})
+    return rows
+
+
+def grade_stress(strengths, answers, missing, seeds=STRESS_SEEDS) -> pd.DataFrame:
+    """Every combination on every history, sharing the work across processors."""
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(grade_stress_seed, seed, strengths, answers, missing)
+                for seed in seeds]
+        table = pd.DataFrame([row for job in jobs for row in job.result()])
+    table["model_miss"] = (table["model"] - table["true"]).abs()
+    table["survey_miss"] = (table["survey"] - table["true"]).abs()
+    table["model_closer"] = table["model_miss"] < table["survey_miss"]
+    table["truth_in_range"] = table["true"].between(table["low"], table["high"])
+    table["range_width"] = table["high"] - table["low"]
+    return table
+
+
+def grade_split_seed(seed: int, skipper_strengths, ai_answer_rate=None) -> list[dict]:
+    """One company history. AI buyers who skip act less and less like AI buyers
+    who answer, which breaks the assumption behind the skipping adjustment.
+    `ai_answer_rate` changes how often AI buyers answer (normally 0.20, against
+    about 0.40 for everyone else)."""
+    from .stress import estimates
+
+    cfg = load_config()
+    if ai_answer_rate is not None:
+        cfg["survey"]["answer_rate"]["ai"] = ai_answer_rate
+    rows = []
+    for strength in skipper_strengths:
+        signups, truth = generate_split(cfg, strength, seed)
+        unclear = unclear_only(signups)
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        result = estimates(unclear, seed)  # the truth is never passed in
+        rows.append({"seed": seed, "skipper_strength": strength, "signups": len(unclear),
+                     "answers": int((unclear["survey_answer"] != "").sum()),
+                     "true": unclear["signup_id"].map(is_ai).mean() * 100,
+                     **{name: value * 100 for name, value in result.items()}})
+    return rows
+
+
+def grade_companies_seed(seed: int) -> list[dict]:
+    """Train on each company, test on each company. One row per pair."""
+    from .correct import corrected_share
+    from .model import clue_columns, fit_and_estimate
+    from .stress import company_config, mark_unknown_clues, transfer_share
+
+    people, trained, is_ai = {}, {}, {}
+    for name in ("b2b", "shop"):
+        signups, truth = generate("stress", company_config(name), seed)
+        people[name] = unclear_only(mark_unknown_clues(name, signups))
+        trained[name] = fit_and_estimate(people[name], seed, "with_followup")
+        is_ai[name] = people[name]["signup_id"].map(
+            truth.set_index("signup_id")["true_source"] == "ai")
+
+    rows = []
+    for train, test in product(people, people):
+        same = train == test
+        skipped = people[test]["survey_answer"] == ""
+        p = trained[train].model.predict_proba(clue_columns(people[test]))[:, 1]
+        rows.append({
+            "seed": seed, "train": train, "test": test, "signups": len(people[test]),
+            "true": is_ai[test].mean() * 100,
+            "survey": count_answers(people[test])["with_followup"].mean() * 100,
+            "model": 100 * (corrected_share(trained[test]) if same
+                            else transfer_share(trained[train], people[test])),
+            # Ranking, on people who skipped, so no model has seen their answer.
+            "auc": auc(pd.Series(p)[skipped], is_ai[test][skipped]),
+        })
+    return rows
+
+
+def grade_models_seed(seed: int, answers) -> list[dict]:
+    """Logistic regression against gradient boosting, on the usual strong clues
+    and on clues that only work in pairs. `auc` is ranking on people who skipped,
+    and `share` is the total. Both are graded against the truth."""
+    from .correct import new_gradient_boosting, share_from
+    from .model import clue_columns, new_logistic_regression
+    from .stress import keep_answers, stress_config
+
+    rows = []
+    for data in ("usual", "combinations"):
+        strength = 1.0 if data == "usual" else 0.0
+        cfg = stress_config(load_config(), strength)
+        # 90 days gives about 2,000 answers. Asking for more needs more days.
+        cfg["days"] *= max(1, -(-max(answers) // 2000))
+        signups, truth = generate("stress", cfg, seed)
+        if data == "combinations":
+            signups = add_combinations(signups, truth, seed)
+        everyone = unclear_only(signups)
+        is_ai = everyone["signup_id"].map(truth.set_index("signup_id")["true_source"] == "ai")
+        for how_many in answers:
+            unclear = keep_answers(everyone, how_many, np.random.default_rng([seed, how_many]))
+            skipped = unclear["survey_answer"] == ""
+            for name, model in [("logistic", new_logistic_regression()),
+                                ("boosting", new_gradient_boosting(seed))]:
+                share = share_from(model, unclear)
+                p = pd.Series(model.predict_proba(clue_columns(unclear[skipped]))[:, 1],
+                              index=unclear.index[skipped])
+                rows.append({"seed": seed, "data": data, "answers": how_many, "model": name,
+                             "signups": len(unclear), "true": is_ai.mean() * 100,
+                             "share": share * 100, "auc": auc(p, is_ai[skipped]),
+                             "survey": count_answers(unclear)["with_followup"].mean() * 100})
+    return rows
+
+
+def on_every_seed(grade_one, *args, seeds=STRESS_SEEDS) -> pd.DataFrame:
+    """Run one of the tests above on 20 histories."""
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(grade_one, seed, *args) for seed in seeds]
+        table = pd.DataFrame([row for job in jobs for row in job.result()])
+    estimate = "share" if "share" in table else "model"
+    table[f"{estimate}_miss"] = (table[estimate] - table["true"]).abs()
+    table["survey_miss"] = (table["survey"] - table["true"]).abs()
+    return table
+
+
+def reasons_for(row) -> list[str]:
+    """The rule's reasons for one graded estimate. The table holds percentages."""
+    from .stress import reasons_not_to_answer
+
+    return reasons_not_to_answer(row.answers, row.low / 100, row.high / 100,
+                                 row.survey / 100, row.model / 100)
+
+
+def grade_rule(table: pd.DataFrame) -> pd.Series:
+    """How often "I can't answer" is right. A bad estimate is off by more than
+    10 points, about 500 people out of 5,100."""
+    refused = pd.Series([bool(reasons_for(row)) for row in table.itertuples()], index=table.index)
+    bad = table["model_miss"] > 10
+    return pd.Series({"estimates": len(table), "bad": bad.sum(),
+                      "bad_blocked": (bad & refused).sum(), "usable": (~bad).sum(),
+                      "usable_blocked": (~bad & refused).sum()})
+
+
+def grade_warning(table: pd.DataFrame) -> pd.Series:
+    """What the "below the survey" check adds to the other two. On a bad estimate
+    it's a catch, on a usable one a false alarm."""
+    from .stress import BELOW_SURVEY
+
+    reasons = pd.Series([reasons_for(row) for row in table.itertuples()], index=table.index)
+    passes_the_others = reasons.map(lambda r: not set(r) - {BELOW_SURVEY})
+    shown = table[passes_the_others]
+    warned = reasons[passes_the_others].map(lambda r: BELOW_SURVEY in r).astype(bool)
+    bad = shown["model_miss"] > 10
+    return pd.Series({"estimates": len(table), "shown": len(shown), "bad": bad.sum(),
+                      "bad_warned": (bad & warned).sum(), "usable": (~bad).sum(),
+                      "usable_warned": (~bad & warned).sum()})
+
+
+def warning_main() -> None:
+    """The warning on companies not used to choose the rule or the warning."""
+    from .stress import ANSWERS, STRENGTHS
+
+    print("SYNTHETIC DATA. Does \"below the survey\" catch what the rule misses?")
+    for name, rate in [("AI buyers answer half as often (normal)", None),
+                       ("AI buyers answer twice as often as others", 0.80)]:
+        table = on_every_seed(grade_split_seed, [1.0, 0.5, 0.0], rate, seeds=WARNING_SEEDS)
+        print(f"\n=== {name}, by how much AI buyers who skip act like those who answer")
+        results = {s: grade_warning(rows) for s, rows in table.groupby("skipper_strength")}
+        print(pd.DataFrame(results).T.to_string())
+        print(table.groupby("skipper_strength")[["true", "survey", "model"]].mean().round(1).to_string())
+    print("\n=== Every clue strength and number of answers")
+    print(grade_warning(grade_stress(STRENGTHS, ANSWERS, [0.0], WARNING_SEEDS)).to_string())
+
+
+def stress_main() -> None:
+    from .stress import ANSWERS, MISSING, STRENGTHS
+
+    print("SYNTHETIC DATA. The corrected model under stress, 20 fresh histories each.")
+    print("All numbers are percentages of the unclear sign-ups. The full grid takes a while.")
+
+    print("\n=== AI buyers who skip act less and less like those who answer")
+    split = on_every_seed(grade_split_seed, [1.0, 0.5, 0.25, 0.0])
+    print(split.groupby("skipper_strength").mean().drop(columns=["seed", "signups"]).round(1).to_string())
+
+    print("\n=== Train on one company, test on another")
+    pairs = on_every_seed(grade_companies_seed).groupby(["test", "train"])
+    print(pairs[["true", "survey", "model", "model_miss"]].mean().round(1).to_string())
+    print(pairs["model"].agg(["min", "max"]).round(1).to_string())
+
+    print("\n=== Logistic regression against gradient boosting")
+    models = pd.concat([on_every_seed(grade_models_seed, ANSWERS), on_every_seed(grade_models_seed, [8000])])
+    print(models.pivot_table(index=["data", "answers"], columns="model",
+                             values=["auc", "share_miss"]).round(2).to_string())
+
+    print("\n=== Every combination of clue strength, answers and missing visits")
+    table = grade_stress(STRENGTHS, ANSWERS, MISSING)
+    summary = table.groupby(["missing", "answers", "strength"])[
+        ["model_miss", "survey_miss", "model_closer", "truth_in_range", "range_width"]].mean()
+    print(summary.round(2).to_string())
+
+    print("\n=== Does \"I can't answer\" block the bad estimates? On 10 histories not used to choose it")
+    print(grade_rule(grade_stress(STRENGTHS, ANSWERS, [0.0], RULE_SEEDS)).to_string())
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -265,7 +487,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--correct" in sys.argv:
+    if "--warning" in sys.argv:
+        warning_main()
+    elif "--stress" in sys.argv:
+        stress_main()
+    elif "--correct" in sys.argv:
         correct_main()
     elif "--model" in sys.argv:
         model_main()

@@ -1,0 +1,37 @@
+# The never-seen company: the $180 online shop in Ad Spend Agent. SYNTHETIC DATA.
+# Its channels, how sales get recorded and how AI buyers answer follow the demo
+# account in the main config.yaml. The clues are assumptions, because that
+# account has none: a simpler, faster purchase than a B2B free trial.
+company: "$180 online shop"
+seed: 42
+start_date: "2026-09-01"
+days: 90
+
+signups_per_day: {ai: 11, google: 16, meta: 12, linkedin: 3, email: 8}
+
+recorded_as:
+  ai:       {google: 0.60, direct: 0.40}
+  google:   {google: 1.00, direct: 0.00}
+  meta:     {google: 0.30, direct: 0.00}
+  linkedin: {google: 0.40, direct: 0.00}
+  email:    {google: 0.75, direct: 0.00}
+
+# The shop has no comparison pages and no review-site visits. Those are set to 0
+# here and turned into "unknown" by stress.py.
+clues:
+  ai:       {brand_search: 0.65, landing: {product: 0.60, pricing: 0.05, blog: 0.05}, first_visit: 0.75, earlier_touches: 0.2, typical_days: 1, comparison: 0, review_visit: 0}
+  google:   {brand_search: 0.15, landing: {product: 0.45, pricing: 0.02, blog: 0.20}, first_visit: 0.55, earlier_touches: 0.6, typical_days: 3, comparison: 0, review_visit: 0}
+  meta:     {brand_search: 0.65, landing: {product: 0.50, pricing: 0.02, blog: 0.08}, first_visit: 0.45, earlier_touches: 1.4, typical_days: 3, comparison: 0, review_visit: 0}
+  linkedin: {brand_search: 0.65, landing: {product: 0.40, pricing: 0.05, blog: 0.15}, first_visit: 0.35, earlier_touches: 1.6, typical_days: 5, comparison: 0, review_visit: 0}
+  email:    {brand_search: 0.80, landing: {product: 0.45, pricing: 0.02, blog: 0.10}, first_visit: 0.15, earlier_touches: 2.5, typical_days: 6, comparison: 0, review_visit: 0}
+
+broken_tracking: {search_type_hidden: 0.70, cookie_lost: 0.15}
+
+survey:
+  # AI buyers answer half as often, as at the B2B company, so the two companies
+  # differ in their buyers and not in who skips.
+  answer_rate: {ai: 0.20, google: 0.40, meta: 0.40, linkedin: 0.40, email: 0.40}
+  says_google: {ai: 0.35, google: 0.0, meta: 0.20, linkedin: 0.20, email: 0.20}
+  says_vague: 0.08
+  followup_skipped: 0.10
+  followup_yes: {ai: 0.85, everyone_else: 0.04}
