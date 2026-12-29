@@ -177,3 +177,22 @@ python -m hidden_source.grade --skips   # under a minute
 - No version raised a false alarm in 400 healthy shops, and every shop could be compared.
 - **The rule picked the better alarm in all four rows, but it doesn't clearly beat the model alone.** 107 against 103 can be luck. The agent keeps using the model alone, because it's simpler.
 - The "no answer" part never came into play, so it's untested here. It's meant for skippers who behave like everyone else (Sam, version 5).
+
+**Claude against the keyword rules.** Claude Haiku 5.5 and the rules sorted the same typed answers. Claude did it three times.
+
+```bash
+python -m hidden_source.grade --sorter   # needs an API key, costs under a cent
+python -m hidden_source.grade --typos    # free: when do unreadable AI answers matter?
+```
+
+| Sorted right | Keyword rules | Claude |
+| --- | --- | --- |
+| The 48 phrases this data uses | 45 | 48, 48, 48 |
+| 95 new messy answers | 37 | 93, 95, 94 |
+
+- Of the 24 new answers that meant AI, the rules missed 14 and Claude missed none. The rules also called 3 other answers AI, such as "coworker who loves AI tools".
+- **Cost:** about 1 cent per 1,000 answers, worked out from the tokens used.
+- **When it matters:** at the B2B company, with 5,126 Google and direct sign-ups and 1,787 true AI buyers, the model finds 1,672 if every AI answer is readable. It finds 1,603 if 1 in 10 can't be read, 1,542 if 3 in 10 can't, and 1,464 if half can't.
+- **So for this data it barely matters.** "chatgtp" is the only AI phrase here that the rules miss, about 1 answer in 10. If real answers were as messy as the new list, the rules would miss more than half and it would matter.
+- **Limits:** Claude wrote the 95 answers and their key, and made them messy on purpose, so they don't show how often real people make typos. The rules could also be improved with more keywords.
+- The project keeps the keyword rules for now.

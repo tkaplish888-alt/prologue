@@ -19,6 +19,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --account  (version 6)
      python -m hidden_source.grade --cost     (version 6, does it spot Google's hidden cost rise?)
      python -m hidden_source.grade --skips    (version 6, the same when AI buyers skip the survey)
+     python -m hidden_source.grade --typos    (version 6, how much unreadable AI answers move the estimate)
      python -m hidden_source.grade --sorter   (version 6, keyword rules against Claude. Needs an API key)
 """
 
@@ -628,6 +629,36 @@ def grade_sorter(client, typed: pd.DataFrame, repeats: int = 3) -> tuple[pd.Data
     return table, tokens
 
 
+def grade_typos_seed(seed: int, shares) -> list[dict]:
+    """How many typed AI answers can the sorting miss before the estimate moves?
+    Every AI answer is made readable first, then a share of them unreadable."""
+    from .correct import corrected_share
+    from .model import fit_and_estimate
+
+    signups, truth = generate("strong", load_config(), seed)
+    unclear = unclear_only(signups)
+    truth = truth.set_index("signup_id").loc[unclear["signup_id"]].set_index(unclear.index)
+    means_ai = truth["answer_meaning"] == "ai"
+    luck = pd.Series(np.random.default_rng([seed, 11]).random(len(unclear)), index=unclear.index)
+    rows = []
+    for share in shares:
+        changed = unclear.copy()
+        changed.loc[means_ai, "survey_answer"] = "ChatGPT"
+        changed.loc[means_ai & (luck < share), "survey_answer"] = "zzz"
+        estimate = corrected_share(fit_and_estimate(changed, seed, "with_followup"))
+        rows.append({"seed": seed, "missed_share": share, "signups": len(unclear), "ai_answers": means_ai.sum(),
+                     "missed": (means_ai & (luck < share)).sum(), "model": estimate * len(unclear),
+                     "true": (truth["true_source"] == "ai").sum(),
+                     "survey": count_answers(changed)["with_followup"].mean() * len(unclear)})
+    return rows
+
+
+def typos_main() -> None:
+    table = on_every_seed(grade_typos_seed, [0, 0.05, 0.1, 0.2, 0.3, 0.5])
+    print("SYNTHETIC DATA. The B2B company, strong clues, 20 histories. Counts of people.")
+    print(table.groupby("missed_share")[["signups", "ai_answers", "missed", "model", "survey", "true"]].mean().round(0).astype(int).to_string())
+
+
 def sorter_main() -> None:
     import json
 
@@ -704,7 +735,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--skips" in sys.argv:
+    if "--typos" in sys.argv:
+        typos_main()
+    elif "--skips" in sys.argv:
         skips_main()
     elif "--cost" in sys.argv:
         cost_main()
