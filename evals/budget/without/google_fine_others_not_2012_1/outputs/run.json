@@ -1,0 +1,171 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:24:06+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn spent $5,347 over 14 days with zero conversions, so I paused it. Meta CPA is up 81%, so I trimmed it 20%.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "0 conversions for 14 days on $5,347 spend (last 2 weeks $2,502 and $2,550 vs ~$2,090/wk before), spend rising. Prior 3-week CPA was ~$130, so this is a break, not low efficiency. Pause pending tracking check. Easy to reverse.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "meta",
+      "from": 500.0,
+      "to": 400.0,
+      "reason": "CPA up 81% over last 3 weeks ($115.55 vs $63.80) on flat spend (~$3.4k/wk); level shift from 2026-10-04 ($60 to $119). Reported ROAS 1.67 last week, near the 1.5 target. Attribution models still put it at 2.65-4.08, above target, so trim 20% rather than cut, and test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "meta",
+      "hypothesis": "Meta's true incremental CPA is well below the reported $111 because it seeds demand that Google and direct later capture. The October CPA jump may be a tracking or creative problem and not a real loss of buyers.",
+      "design": "Geo holdout: pause Meta in about 20% of matched regions for 3 weeks. Compare total conversions (all channels including direct) and Google branded search volume against control regions. Read out incremental CPA against the 1.5 ROAS target. Check pixel and CAPI event health in parallel."
+    },
+    {
+      "channel": "direct",
+      "hypothesis": "The direct lift (1.6 to 6.8 conversions/day since 2026-10-11) comes from AI assistant and ChatGPT referrals (self-reported 7% to 22%). It does not come from paid channels, so it isn't a reason to move paid budget.",
+      "design": "Add a required \"AI assistant / ChatGPT\" option with a follow-up field on the checkout survey. Tag any AI referrer traffic by UTM or referrer. Track weekly direct conversions against AI-reported share for 4 weeks. Don't change paid budgets on this signal until it's confirmed."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "0 conversions in 14 days on $5,347, with spend up from ~$2.09k to ~$2.5k/wk. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "act",
+      "reason": "Meta CPA went from $60 to $119 on 2026-10-04 on flat spend. The 3-week CPA is $115.55 vs $63.80 (+81%). Trimmed budget 20% and recommended a holdout test."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "dismiss",
+      "reason": "The 2026-09-12 to 09-15 Google spike held CPA at $23 vs $19, and weekly ROAS stayed at 9.26. Efficiency did not fall."
+    },
+    {
+      "flag_id": "F4",
+      "verdict": "dismiss",
+      "reason": "The 2026-09-17 to 09-18 spike held CPA at $21 vs $20. Google's last 3 weeks CPA is $17.39, which is better than earlier."
+    },
+    {
+      "flag_id": "F5",
+      "verdict": "watch",
+      "reason": "Direct went from 1.6 to 6.8/day while paid spend moved 1.04x. Self-reported 'Asked ChatGPT' rose from 3% to 20% and 'AI assistant' answers also rose. This points to AI referral, not paid. No paid budget change; I recommended a survey and tagging test."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 5346.98,
+        "daily_spend_trend": 12.13
+      },
+      "message": "linkedin spent $5,347 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "meta",
+      "severity": "warning",
+      "since": "2026-10-04",
+      "evidence": {
+        "cpa_before": 60.03,
+        "cpa_after": 118.83,
+        "ratio": 1.98,
+        "days_after": 28
+      },
+      "message": "meta CPA rose 2.0x, from $60 to $119, starting 2026-10-04.",
+      "id": "F2"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "review",
+      "since": "2026-09-12",
+      "until": "2026-09-15",
+      "evidence": {
+        "days": 4,
+        "spend_vs_median": 1.8,
+        "cpa_during": 22.93,
+        "cpa_before": 18.7,
+        "cpa_ratio": 1.23
+      },
+      "message": "google_search spend jumped for 4 days (2026-09-12 to 2026-09-15); CPA held at $23 vs $19. Likely fine, confirm before acting.",
+      "id": "F3"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "review",
+      "since": "2026-09-17",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 2,
+        "spend_vs_median": 1.73,
+        "cpa_during": 20.96,
+        "cpa_before": 19.6,
+        "cpa_ratio": 1.07
+      },
+      "message": "google_search spend jumped for 2 days (2026-09-17 to 2026-09-18); CPA held at $21 vs $20. Likely fine, confirm before acting.",
+      "id": "F4"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.6,
+        "direct_per_day_late": 6.8,
+        "ratio": 4.33,
+        "paid_spend_ratio": 1.04,
+        "self_reported_ai_share_early": 0.068,
+        "self_reported_ai_share_late": 0.222
+      },
+      "message": "Direct conversions grew 4.3x (1.6 to 6.8/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F5"
+    }
+  ],
+  "tokens": {
+    "input": 29772,
+    "output": 3290
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 400.0,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

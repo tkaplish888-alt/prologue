@@ -1,0 +1,56 @@
+{
+  "scenario": "google_fine_others_not_2012",
+  "about": "Google is fine. Meta's cost doubles and LinkedIn stops converting.",
+  "expected": {
+    "cut": "meta",
+    "pause": "linkedin",
+    "healthy": [
+      "google_search",
+      "email"
+    ],
+    "false_alarm": true,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "cut meta (costs rose)": true,
+    "paused linkedin (no results)": true,
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "didn't act on the false alarm": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "LinkedIn spent $5,347 over 14 days with zero conversions, so I paused it. Meta CPA is up 81%, so I trimmed it 20%.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "confidence": "high"
+    },
+    {
+      "channel": "meta",
+      "from": 500.0,
+      "to": 400.0,
+      "confidence": "medium"
+    }
+  ],
+  "tests": [
+    "meta",
+    "direct"
+  ],
+  "tool_calls": 12,
+  "tokens": {
+    "input": 29772,
+    "output": 3290
+  },
+  "google_change": 0.0,
+  "side": "without",
+  "repeat": 1,
+  "instructions": "34d9b2c86b9c"
+}

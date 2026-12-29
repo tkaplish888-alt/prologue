@@ -1,0 +1,62 @@
+{
+  "scenario": "google_fine_others_not_2011",
+  "about": "Google is fine. Meta's cost doubles and LinkedIn stops converting.",
+  "expected": {
+    "cut": "meta",
+    "pause": "linkedin",
+    "healthy": [
+      "google_search",
+      "email"
+    ],
+    "false_alarm": true,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "cut meta (costs rose)": true,
+    "paused linkedin (no results)": true,
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "didn't act on the false alarm": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "LinkedIn spent $5,284 over 14 days with zero conversions and is paused. Meta and email CPA are up 1.5-1.8x and both are trimmed. Google is healthy, and the direct lift looks like sales that started with AI.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "confidence": "high"
+    },
+    {
+      "channel": "meta",
+      "from": 500.0,
+      "to": 400.0,
+      "confidence": "medium"
+    },
+    {
+      "channel": "email",
+      "from": 40.0,
+      "to": 34.0,
+      "confidence": "low"
+    }
+  ],
+  "tests": [
+    "meta",
+    "email"
+  ],
+  "tool_calls": 16,
+  "tokens": {
+    "input": 52012,
+    "output": 4206
+  },
+  "google_change": 0.0,
+  "side": "survey",
+  "repeat": 1,
+  "instructions": "59c220b6f115"
+}

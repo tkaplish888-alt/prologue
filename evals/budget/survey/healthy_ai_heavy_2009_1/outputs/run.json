@@ -1,0 +1,75 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:23:23+00:00",
+  "data_end": "2026-10-31",
+  "headline": "No budget moves: direct sales rose 3.3x because of sales that started with AI, not paid spend, and no channel breaks the cut rules. Google and LinkedIn each get a holdout test.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's reported ROAS (19.4) is flattered because an estimated 37% of its recorded sales started with an AI assistant; a holdout shows how many sales Google ads truly add.",
+      "design": "Geo holdout: pause Google brand and non-brand ads in ~15% of matched regions for 4 weeks. Measure total sales (Google + direct + all channels) in held-out vs. control regions, plus self-reported AI share in each. Compare incremental CPA with the 15.4 CPA implied after removing AI-started sales."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target under 4 of 5 models (1.75-2.45) but below it under last-touch (1.24); a holdout settles whether it earns its $2,100/week.",
+      "design": "Hold out LinkedIn ads for a random 50% of the target account audience (or matched geos) for 4-6 weeks. Measure total conversions and revenue from held-out vs. exposed groups across all channels, not just LinkedIn-tracked clicks."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 6.0 to 19.8/day (3.3x) from 2026-10-11 while paid spend was 0.99x. Self-reported AI answers rose from 17% to 36%, which supports an untracked AI-started source. No paid channel should get credit. The action is the Google holdout test, with no budget change."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 6.0,
+        "direct_per_day_late": 19.8,
+        "ratio": 3.28,
+        "paid_spend_ratio": 0.99,
+        "self_reported_ai_share_early": 0.172,
+        "self_reported_ai_share_late": 0.365
+      },
+      "message": "Direct conversions grew 3.3x (6.0 to 19.8/day) while paid spend moved 0.99x. Self-reported AI answers went from 17% to 36%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 46260,
+    "output": 2902
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

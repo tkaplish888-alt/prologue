@@ -1,0 +1,126 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 57, \"revenue\": 11156.72, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 45.5, \"revenue_prior4wk_avg\": 8712.79, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 283.51, \"",
+    "ok": true,
+    "ms": 36
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"untracked_lift\", \"channel\": \"direct\", \"severity\": \"review\", \"since\": \"2026-10-11\", \"evidence\": {\"direct_per_day_early\": 2.2, \"direct_per_day_late\": 7.2, \"ratio\": 3.32, \"paid_spend_ratio\": 0.99, \"self_reported_ai_share_early\": 0.091, \"self_reported_ai_share_late\": 0.225}, \"message\": \"Direct conversions grew 3.3x (2.2 to 7.2/day) while paid spend moved 0.99x. Self-reported AI answers went from 9% to 23%. Something untracked is driving buyers.\", \"id\": \"F1\"}], \"note\": \"Rule-base",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 280.11, \"conversions\": 14, \"cpa\": 20.01, \"roas\": 8.93}, {\"week_start\": \"2026-08-10\", \"spend\": 275.43, \"conversions\": 23, \"cpa\": 11.98, \"roas\": 16.15}, {\"week_start\": \"2026-08-17\", \"spend\": 274.61, \"conversions\": 19, \"cpa\": 14.45, \"roas\": 13.32}, {\"week_start\": \"2026-08-24\", \"spend\": 281.79, \"conversions\": 13, \"cpa\": 21.68, \"roas\": 10.56}, {\"week_start\": \"2026-08-31\", \"spend\": 280.26, \"conversions\": 16, \"cpa\": 17.52, \"roas\":",
+    "ok": true,
+    "ms": 26
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 300, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.094, \"last_touch\": 0.094, \"linear\": 0.0",
+    "ok": true,
+    "ms": 9
+  },
+  {
+    "step": 7,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.353, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.048, \"Asked ChatGPT\": 0.016, \"Google\": 0.468, \"Instagram or Facebook ad\": 0.185, \"LinkedIn\": 0.048, \"Word of mouth\": 0.097, \"Your newsletter\": 0.137, \"responses\": 124}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.009, \"Asked ChatGPT\": 0.052, \"Google\": 0.483, \"Instagram or Facebook ad\": 0.181, \"LinkedIn\": 0.026, \"Word of",
+    "ok": true,
+    "ms": 33
+  },
+  {
+    "step": 8,
+    "tool": "drill_down",
+    "input": {
+      "channel": "direct",
+      "granularity": "day",
+      "periods": 35
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"direct\", \"granularity\": \"day\", \"rows\": [{\"date\": \"2026-09-27\", \"spend\": 0.0, \"conversions\": 5, \"revenue\": 829.6, \"cpa\": null, \"roas\": null}, {\"date\": \"2026-09-28\", \"spend\": 0.0, \"conversions\": 2, \"revenue\": 482.74, \"cpa\": null, \"roas\": null}, {\"date\": \"2026-09-29\", \"spend\": 0.0, \"conversions\": 8, \"revenue\": 1495.37, \"cpa\": null, \"roas\": null}, {\"date\": \"2026-09-30\", \"spend\": 0.0, \"conversions\": 7, \"revenue\": 1437.61, \"cpa\": null, \"roas\": null}, {\"date\": \"2026-10-01\", \"spend\": 0.0, \"",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 9,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's 65% last-touch credit is capturing demand created elsewhere (AI assistants, newsletter). Its true incremental ROAS is nearer the first-touch 5.3 than the last-touch 10.3.",
+      "design": "Geo holdout: pause Google Search in about 20% of matched regions for 3 weeks. Measure total conversions (all channels plus direct) in held-out vs. control regions. Run non-brand and brand separately if possible. Read out incremental CPA against the 1.5 ROAS target."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"google_search\", \"hypothesis\": \"Part of Google's 65% last-touch credit is capturing demand created elsewhere (AI assistants, newsletter). Its true incremental ROAS is nearer the first-touch 5.3 than the last-touch 10.3.\", \"design\": \"Geo holdout: pause Google Search in about 20% of matched regions for 3 weeks. Measure total conversions (all channels plus direct) in held-out vs. control regions. Run non-brand and brand separately if possible. Read out incremental CPA again",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 10,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "email",
+      "hypothesis": "Email gets 4.4% of last-touch credit but 25.9% of first-touch, so its value is unknown. A holdout will show whether it drives conversions elsewhere.",
+      "design": "Randomly hold out 10% of the subscriber list from campaigns for 4 weeks. Compare total conversions per subscriber, across all channels and direct, between holdout and sent groups."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"email\", \"hypothesis\": \"Email gets 4.4% of last-touch credit but 25.9% of first-touch, so its value is unknown. A holdout will show whether it drives conversions elsewhere.\", \"design\": \"Randomly hold out 10% of the subscriber list from campaigns for 4 weeks. Compare total conversions per subscriber, across all channels and direct, between holdout and sent groups.\"}}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "write_memo",
+    "input": {
+      "headline": "Direct conversions are up 3.3x with flat paid spend, and self-reported AI answers have roughly tripled, so I made no budget moves and no paid channel should claim the lift.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "Direct rose from 2.2 to 7.2 conversions/day since 10-11 while paid spend was 0.99x. Self-reported 'AI assistant' plus 'Asked ChatGPT' went from about 6% (Aug) to about 16-27% in the last 3 weeks. The lift is real and untracked. Action: no budget moved toward or away from any paid channel on its account. Monitor and test."
+        }
+      ],
+      "memo_markdown": "*All data here is synthetic.*\n\n## Last week's moves\nFirst run. Nothing to review.\n\n## What's happening\n- **Direct:** conversions went from 2.2/day to 7.2/day (3.3x) since 10-11. The last 7 days had 57 conversions vs a 45.5 weekly average. Paid spend was 0.99x.\n- **Self-reported:** \"AI assistant\" plus \"Asked ChatGPT\" rose from 6.4% (week of 8-03) to 15.5% (10-19) and 19.3% (10-26). \"Google\" fell from about 47% to 31%. Together, these point to AI-assistant referrals driving direct visits. No paid channel earns credit for this.\n- **Trends:** no channel shows a sustained CPA rise. 3-week CPA vs earlier: Google 1.00x, Meta 0.96x, LinkedIn 1.04x, Email 1.05x.\n- **LinkedIn:** CPA is $154 and last-touch ROAS is 1.26, below the 1.5 target. First-touch (2.29), linear (1.89), time-decay (1.70) and Markov (2.12) are all above target. Per the rules, it is not a cut.\n- **Meta:** ROAS is 3.1-4.35 under every model, above target.\n- **Last week:** the week of 10-26 has only 6 days of data, so its lower spend is not a cut.\n\n## Moves\nNone. Budgets stay at Google $600/day, Meta $500, LinkedIn $300, Email $40. No channel has zero results or a 40% CPA rise. The direct lift is not evidence for scaling any paid channel.\n\n## Where the models disagree\n- **Google Search:** 34% of credit (first-touch) to 65.5% (last-touch). Implied ROAS ranges from 5.3 to 10.3, so it is above target either way.\n- **Email:** 4.4% (last-touch) to 25.9% (first-touch). Implied ROAS ranges from 10 to 60.\n- **LinkedIn:** straddles the target, 1.26 to 2.29.\n- **Meta and direct:** the models roughly agree.\n\n## Test to run\n1. **Google Search geo holdout:** pause in about 20% of matched regions for 3 weeks. Measure total conversions including direct.\n2. **Email holdout:** hold out 10% of subscribers for 4 weeks.\n\n## Confidence\nMedium. Self-reported data is a noisy signal (about 120 responses/week). I would change my mind if direct falls back to about 2/day without any change in AI mentions, which would suggest tracking noise. I would also change it if the Google holdout shows a large drop in conversions, which would support more Google spend. If LinkedIn's CPA rises 40% or more, I would trim it."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

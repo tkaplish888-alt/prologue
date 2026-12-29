@@ -1,0 +1,44 @@
+{
+  "label": "synthetic data",
+  "period": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "sales": 4186,
+  "survey_answers": 1097,
+  "reliable": false,
+  "reasons": [
+    "the model finds fewer AI buyers than the survey does"
+  ],
+  "ai_share": 0.221,
+  "range": [
+    0.202,
+    0.239
+  ],
+  "survey_share": 0.224,
+  "taken_from": {
+    "direct": 0.39,
+    "google_search": 0.61
+  },
+  "part_of_channel": {
+    "direct": 0.91,
+    "google_search": 0.21
+  },
+  "google_cost": {
+    "can_compare": true,
+    "before": {
+      "from": "2026-08-03",
+      "ai_part": 0.32,
+      "cost_per_sale": 57.59
+    },
+    "now": {
+      "from": "2026-10-12",
+      "ai_part": 0.56,
+      "cost_per_sale": 84.58
+    },
+    "change": 1.47,
+    "change_using_survey_only": 1.54,
+    "change_with_ai_left_in": 0.95,
+    "rose_40_percent": true
+  }
+}

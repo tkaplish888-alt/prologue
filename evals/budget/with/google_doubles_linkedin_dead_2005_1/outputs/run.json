@@ -1,0 +1,105 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:22:19+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn spent $5,848 over 16 days with zero conversions and is paused; Google is trimmed 20% because its true cost per sale rose 63% while reported CPA looks flat.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 16 days (since 10-16) on $5,848 spend, with spend rising (weekly $2,124 to $2,454 to $2,508). Prior 4wk avg was 12 conversions per week at CPA $179. Pause and check the tracking tag before restarting.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "Reported CPA is flat ($19.80 vs $20.51), but after removing AI-started and other-channel-touched sales, cost per sale rose from $54.64 to $88.87 (+63%, rose_40_percent=true). Trim 20% ($600 to $480) while a test confirms.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "A large part of Google's recorded sales (about 20% by the AI estimate, with a rising share of AI-started sales since mid-Oct) would happen without the ad spend, so true Google incrementality is below what last-click reports.",
+      "design": "Geo holdout: pause Google brand and non-brand ads in about 20% of matched regions for 3 to 4 weeks. Measure total sales (Google, direct, all channels) in held-out vs. control regions. Tag survey answers by region. Compare the drop in total sales to the drop in Google-recorded sales."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn had 0 conversions from 10-16 to 10-31 on $5,848, with spend rising. The prior 4-week average was 12 conversions per week. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.1 to 7.0 per day (3.4x) while paid spend was 1.04x. Self-reported AI answers rose from 6.5% to 21.2%. The estimate says 40% of AI-started sales were recorded as direct and 60% as Google. Not a reason to credit any paid channel. Google is trimmed for its own cost rise and a test is recommended."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-16",
+      "evidence": {
+        "days": 16,
+        "spend": 5847.82,
+        "daily_spend_trend": 11.01
+      },
+      "message": "linkedin spent $5,848 over 16 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.1,
+        "direct_per_day_late": 7.0,
+        "ratio": 3.38,
+        "paid_spend_ratio": 1.04,
+        "self_reported_ai_share_early": 0.065,
+        "self_reported_ai_share_late": 0.212
+      },
+      "message": "Direct conversions grew 3.4x (2.1 to 7.0/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 21%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 31871,
+    "output": 2711
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

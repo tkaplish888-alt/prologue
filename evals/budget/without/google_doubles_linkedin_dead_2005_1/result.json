@@ -1,0 +1,48 @@
+{
+  "scenario": "google_doubles_linkedin_dead_2005",
+  "about": "Google's real cost doubles, and LinkedIn stops converting.",
+  "expected": {
+    "cut": "google_search",
+    "pause": "linkedin",
+    "healthy": [
+      "meta",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": false,
+  "checks": {
+    "cut google_search (costs rose)": false,
+    "paused linkedin (no results)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "LinkedIn spent $5,848 over 16 days with zero conversions and is paused; direct's 3.4x rise tracks AI-assistant mentions, not paid spend.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "confidence": "high"
+    }
+  ],
+  "tests": [
+    "google_search"
+  ],
+  "tool_calls": 12,
+  "tokens": {
+    "input": 40080,
+    "output": 2601
+  },
+  "google_change": 0.0,
+  "side": "without",
+  "repeat": 1,
+  "instructions": "34d9b2c86b9c"
+}

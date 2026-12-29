@@ -1,0 +1,79 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:21:25+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Google's reported CPA looks flat (~$18), but its true cost per sale rose ~61% as AI-started sales grew, so I trimmed Google 20% and recommend a geo holdout.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "estimate_hidden_sources google_cost.rose_40_percent=true: true cost per Google sale 53.32 -> 85.78 (+61%) since 2026-10-12, AI-started share of Google sales 33% -> 60%, while reported CPA looks flat (~18.4, +0%). Trim 20% (600->480/day); ROAS still above 1.5 target in all models (5.3-10.3), so a trim not a deep cut, pending test.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "A large share of Google-recorded sales started with an AI assistant and would occur without Google spend; true incremental Google CPA is well above reported ~$18.",
+      "design": "Geo holdout: pause non-brand and brand Google search in ~20% of matched regions for 4 weeks, keep the rest at the trimmed budget. Measure total sales (Google + direct + all channels) per region, plus self-reported 'Google' and 'AI assistant' answers. Compare incremental sales and cost per incremental sale against the 85.78 estimate."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 2.2 to 7.2/day (3.3x) at 0.99x paid spend; survey AI answers went 9% to 23%. Estimator (reliable) puts 23.7% (22-25.3%) of sales as started with AI, 93% of direct and 21% of Google sales. Not credited to any paid channel; Google trimmed because its true cost rose."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 7.2,
+        "ratio": 3.32,
+        "paid_spend_ratio": 0.99,
+        "self_reported_ai_share_early": 0.091,
+        "self_reported_ai_share_late": 0.225
+      },
+      "message": "Direct conversions grew 3.3x (2.2 to 7.2/day) while paid spend moved 0.99x. Self-reported AI answers went from 9% to 23%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tokens": {
+    "input": 41405,
+    "output": 2298
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

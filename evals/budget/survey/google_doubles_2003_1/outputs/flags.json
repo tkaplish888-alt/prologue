@@ -1,0 +1,32 @@
+[
+  {
+    "rule": "cpa_level_shift",
+    "channel": "linkedin",
+    "severity": "warning",
+    "since": "2026-10-17",
+    "evidence": {
+      "cpa_before": 174.12,
+      "cpa_after": 270.4,
+      "ratio": 1.55,
+      "days_after": 15
+    },
+    "message": "linkedin CPA rose 1.6x, from $174 to $270, starting 2026-10-17.",
+    "id": "F1"
+  },
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 2.0,
+      "direct_per_day_late": 7.4,
+      "ratio": 3.69,
+      "paid_spend_ratio": 1.01,
+      "self_reported_ai_share_early": 0.073,
+      "self_reported_ai_share_late": 0.23
+    },
+    "message": "Direct conversions grew 3.7x (2.0 to 7.4/day) while paid spend moved 1.01x. Self-reported AI answers went from 7% to 23%. Something untracked is driving buyers.",
+    "id": "F2"
+  }
+]

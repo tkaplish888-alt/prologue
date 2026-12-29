@@ -1,0 +1,130 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T23:22:06+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Paused LinkedIn ($5,379 over 14 days, zero conversions) and trimmed Google 20% because its real cost per sale rose ~49% once AI-started sales are removed.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 14 days (since 10-18) on $5,379 spend, with daily spend rising (weekly $2,162 to $2,537 to $2,514). Prior 12-week CPA was ~$154. Recent zero results are waste regardless of long-run ROAS; possible tracking break, but spend with no signal should stop. Cheap to reverse.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "google_search",
+      "from": 600.0,
+      "to": 480.0,
+      "reason": "estimate_hidden_sources google_cost.rose_40_percent=true: cost per real Google sale $60.83 to $90.42 (+49%) since 10-12, while reported CPA looks flat (~$20.55 vs $19.31). AI-started share of Google sales rose 37% to 58%. ROAS still above 1.5 target under every model (4.9-9.6), so trim 20% (600 to 480), not a deep cut.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "A large share of Google-recorded sales (23% on average, up to 58% of recent ones) started with an AI assistant, so Google's true incremental cost per sale is much higher than reported and brand/non-brand search may be partly non-incremental.",
+      "design": "Geo holdout for 4 weeks: pause Google search in ~20% of matched regions (non-brand first, brand separate cell), keep rest at the trimmed budget. Measure total sales (Google + direct + all channels) per region, plus self-reported 'Google' and 'AI assistant' answers. Compare incremental cost per sale against the $60.83 baseline."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's zero conversions since 10-18 reflect a tracking/pixel break rather than a real collapse; its value is also ambiguous (implied ROAS 1.01 last-touch vs 1.89 first-touch against a 1.5 target).",
+      "design": "Audit the LinkedIn conversion tag/UTMs now. Then after the pause, run a 4-week geo or audience holdout at a reduced budget (~$150/day) in half the regions, measuring total B2B leads/sales and LinkedIn self-reported answers (currently 0% in last 2 weeks vs ~5% before)."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "LinkedIn: $5,379 spent in 14 days with 0 conversions and weekly spend rising from $2,163 to $2,537. Paused. The tracking tag should also be audited."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Email CPA is $25.02 over the last 3 weeks vs $18.25 earlier (+37%), below the 40% trigger, on flat spend of ~$280/week. Weekly conversions are noisy (8 to 21). Implied ROAS is 9.7 to 57 under all models, far above the 1.5 target. No cut."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "act",
+      "reason": "Direct rose from 1.9 to 6.8 per day while paid spend moved 1.03x. Self-reported AI answers rose from 8% to 25%. This points to sales that started with AI, not to a paid channel. I did not credit any paid channel. Google was trimmed on the separate cost-per-sale evidence."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 5378.68,
+        "daily_spend_trend": 8.24
+      },
+      "message": "linkedin spent $5,379 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-09-16",
+      "evidence": {
+        "cpa_before": 15.8,
+        "cpa_after": 24.89,
+        "ratio": 1.58,
+        "days_after": 46
+      },
+      "message": "email CPA rose 1.6x, from $16 to $25, starting 2026-09-16.",
+      "id": "F2"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.9,
+        "direct_per_day_late": 6.8,
+        "ratio": 3.51,
+        "paid_spend_ratio": 1.03,
+        "self_reported_ai_share_early": 0.081,
+        "self_reported_ai_share_late": 0.25
+      },
+      "message": "Direct conversions grew 3.5x (1.9 to 6.8/day) while paid spend moved 1.03x. Self-reported AI answers went from 8% to 25%. Something untracked is driving buyers.",
+      "id": "F3"
+    }
+  ],
+  "tokens": {
+    "input": 32816,
+    "output": 3131
+  },
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 480.0,
+    "meta": 500,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

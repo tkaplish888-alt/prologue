@@ -1,0 +1,76 @@
+{
+  "credit_share": {
+    "direct": {
+      "first_touch": 0.0918,
+      "last_touch": 0.0918,
+      "linear": 0.0918,
+      "time_decay": 0.0918,
+      "markov": 0.0654
+    },
+    "email": {
+      "first_touch": 0.2436,
+      "last_touch": 0.0386,
+      "linear": 0.1367,
+      "time_decay": 0.1019,
+      "markov": 0.1734
+    },
+    "google_search": {
+      "first_touch": 0.3405,
+      "last_touch": 0.6588,
+      "linear": 0.4942,
+      "time_decay": 0.5496,
+      "markov": 0.4691
+    },
+    "linkedin": {
+      "first_touch": 0.0718,
+      "last_touch": 0.0337,
+      "linear": 0.0572,
+      "time_decay": 0.0502,
+      "markov": 0.0663
+    },
+    "meta": {
+      "first_touch": 0.2524,
+      "last_touch": 0.1771,
+      "linear": 0.22,
+      "time_decay": 0.2064,
+      "markov": 0.2257
+    }
+  },
+  "disagreement": {
+    "google_search": {
+      "min_share": 0.34,
+      "max_share": 0.659,
+      "lowest_model": "first_touch",
+      "highest_model": "last_touch",
+      "spread": 0.318
+    },
+    "email": {
+      "min_share": 0.039,
+      "max_share": 0.244,
+      "lowest_model": "last_touch",
+      "highest_model": "first_touch",
+      "spread": 0.205
+    },
+    "meta": {
+      "min_share": 0.177,
+      "max_share": 0.252,
+      "lowest_model": "last_touch",
+      "highest_model": "first_touch",
+      "spread": 0.075
+    },
+    "linkedin": {
+      "min_share": 0.034,
+      "max_share": 0.072,
+      "lowest_model": "last_touch",
+      "highest_model": "first_touch",
+      "spread": 0.038
+    },
+    "direct": {
+      "min_share": 0.065,
+      "max_share": 0.092,
+      "lowest_model": "markov",
+      "highest_model": "first_touch",
+      "spread": 0.026
+    }
+  }
+}

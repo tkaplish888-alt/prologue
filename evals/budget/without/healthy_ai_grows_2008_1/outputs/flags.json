@@ -1,0 +1,18 @@
+[
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 1.8,
+      "direct_per_day_late": 8.9,
+      "ratio": 4.96,
+      "paid_spend_ratio": 1.0,
+      "self_reported_ai_share_early": 0.062,
+      "self_reported_ai_share_late": 0.267
+    },
+    "message": "Direct conversions grew 5.0x (1.8 to 8.9/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 27%. Something untracked is driving buyers.",
+    "id": "F1"
+  }
+]

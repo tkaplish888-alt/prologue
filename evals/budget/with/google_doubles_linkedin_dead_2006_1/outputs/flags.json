@@ -1,0 +1,31 @@
+[
+  {
+    "rule": "spend_without_results",
+    "channel": "linkedin",
+    "severity": "critical",
+    "since": "2026-10-18",
+    "evidence": {
+      "days": 14,
+      "spend": 5307.89,
+      "daily_spend_trend": 10.75
+    },
+    "message": "linkedin spent $5,308 over 14 days with zero conversions, and spend is still rising.",
+    "id": "F1"
+  },
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 1.8,
+      "direct_per_day_late": 6.7,
+      "ratio": 3.84,
+      "paid_spend_ratio": 1.04,
+      "self_reported_ai_share_early": 0.073,
+      "self_reported_ai_share_late": 0.228
+    },
+    "message": "Direct conversions grew 3.8x (1.8 to 6.7/day) while paid spend moved 1.04x. Self-reported AI answers went from 7% to 23%. Something untracked is driving buyers.",
+    "id": "F2"
+  }
+]
