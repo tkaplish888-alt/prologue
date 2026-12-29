@@ -25,7 +25,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from .generate import DATA, generate, generate_split, load_config
+from .generate import DATA, add_combinations, generate, generate_split, load_config
 from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
 
 CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
@@ -337,6 +337,40 @@ def grade_companies_seed(seed: int) -> list[dict]:
             # Ranking, on people who skipped, so no model has seen their answer.
             "auc": auc(pd.Series(p)[skipped], is_ai[test][skipped]),
         })
+    return rows
+
+
+def grade_models_seed(seed: int, answers) -> list[dict]:
+    """Logistic regression against gradient boosting, on the usual strong clues
+    and on clues that only work in pairs. `auc` is ranking on people who skipped,
+    and `share` is the total. Both are graded against the truth."""
+    from .correct import new_gradient_boosting, share_from
+    from .model import clue_columns, new_logistic_regression
+    from .stress import keep_answers, stress_config
+
+    rows = []
+    for data in ("usual", "combinations"):
+        strength = 1.0 if data == "usual" else 0.0
+        cfg = stress_config(load_config(), strength)
+        # 90 days gives about 2,000 answers. Asking for more needs more days.
+        cfg["days"] *= max(1, -(-max(answers) // 2000))
+        signups, truth = generate("stress", cfg, seed)
+        if data == "combinations":
+            signups = add_combinations(signups, truth, seed)
+        everyone = unclear_only(signups)
+        is_ai = everyone["signup_id"].map(truth.set_index("signup_id")["true_source"] == "ai")
+        for how_many in answers:
+            unclear = keep_answers(everyone, how_many, np.random.default_rng([seed, how_many]))
+            skipped = unclear["survey_answer"] == ""
+            for name, model in [("logistic", new_logistic_regression()),
+                                ("boosting", new_gradient_boosting(seed))]:
+                share = share_from(model, unclear)
+                p = pd.Series(model.predict_proba(clue_columns(unclear[skipped]))[:, 1],
+                              index=unclear.index[skipped])
+                rows.append({"seed": seed, "data": data, "answers": how_many, "model": name,
+                             "signups": len(unclear), "true": is_ai.mean() * 100,
+                             "share": share * 100, "auc": auc(p, is_ai[skipped]),
+                             "survey": count_answers(unclear)["with_followup"].mean() * 100})
     return rows
 
 

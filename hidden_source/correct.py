@@ -62,6 +62,16 @@ def corrected_share(result: Result) -> float:
     return float((labels.sum() + adjusted.sum()) / (len(labels) + len(adjusted)))
 
 
+def share_from(model, unclear: pd.DataFrame) -> float:
+    """The corrected AI share using any model, trained on every answer. Version 5
+    uses it to compare the totals of the two models."""
+    answered = unclear[unclear["survey_answer"] != ""]
+    label = count_answers(unclear)["with_followup"].astype(int)
+    model.fit(clue_columns(answered), label)
+    p = model.predict_proba(clue_columns(unclear[unclear["survey_answer"] == ""]))[:, 1]
+    return float((label.sum() + shift_to_fit(p, label.mean()).sum()) / len(unclear))
+
+
 def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tuple[float, float]:
     """Re-pick the same number of sign-ups, allowing repeats, and redo everything:
     retrain, correct, estimate. Returns the middle 90% of the estimates.

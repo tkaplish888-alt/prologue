@@ -180,6 +180,27 @@ def generate_split(cfg: dict, skipper_strength: float, seed: int) -> tuple[pd.Da
     return signups, truth
 
 
+def add_combinations(signups: pd.DataFrame, truth: pd.DataFrame, seed: int) -> pd.DataFrame:
+    """Version 5: make AI buyers stand out by pairs of clues, not single clues.
+
+    Start from the None level, where AI buyers copy everyone else. Then change
+    which AI buyers have each clue, without changing how many do:
+      comparison page   moved to AI buyers on their first visit
+      review-site visit moved to AI buyers who landed on product or pricing
+    """
+    rng = np.random.default_rng([seed, 9])
+    signups = signups.copy()
+    ai = truth["true_source"] == "ai"
+    for clue, partner in [("viewed_comparison", signups["first_visit"]),
+                          ("review_site_visit", signups["landing_page"].isin(["product", "pricing"]))]:
+        # Partner first, then random order within each group.
+        order = np.lexsort((rng.random(ai.sum()), ~partner[ai]))
+        has_clue = np.zeros(ai.sum(), dtype=bool)
+        has_clue[order[:signups.loc[ai, clue].sum()]] = True
+        signups.loc[ai, clue] = has_clue
+    return signups
+
+
 def main() -> None:
     cfg = load_config()
     for level in cfg["strength"]:

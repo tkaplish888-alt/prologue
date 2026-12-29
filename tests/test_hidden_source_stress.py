@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
 from hidden_source.correct import compare_models
-from hidden_source.generate import generate, generate_split, load_config
+from hidden_source.generate import add_combinations, generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
 from hidden_source.stress import (VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
                                   mark_unknown_clues, stress_config, transfer_share)
@@ -90,3 +90,15 @@ def test_transfer_ignores_the_second_company_survey():
     other = toy(300)
     silent = other.assign(survey_answer="", followup_answer="")
     assert transfer_share(trained, other) == transfer_share(trained, silent)
+
+
+def test_combinations_move_clues_without_adding_any():
+    cfg = load_config()
+    cfg["days"] = 20
+    before, truth = generate("none", cfg, 1)
+    after = add_combinations(before, truth, 1)
+    ai = truth["true_source"] == "ai"
+    assert after[~ai].equals(before[~ai])
+    assert after.loc[ai, "viewed_comparison"].sum() == before.loc[ai, "viewed_comparison"].sum()
+    together = after.loc[ai, "viewed_comparison"] & after.loc[ai, "first_visit"]
+    assert together.sum() == after.loc[ai, "viewed_comparison"].sum()
