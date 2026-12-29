@@ -10,7 +10,8 @@ pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 from hidden_source.correct import compare_models
 from hidden_source.generate import generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
-from hidden_source.stress import VISIT_CLUES, estimates, hide_visits, keep_answers, stress_config
+from hidden_source.stress import (VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
+                                  mark_unknown_clues, stress_config, transfer_share)
 from test_hidden_source_model import toy
 
 
@@ -72,3 +73,20 @@ def test_split_changes_only_ai_buyers_who_skip():
     ai_skipped = (truth["true_source"] == "ai") & (normal["survey_answer"] == "")
     assert changed.any() and not changed[~ai_skipped].any()
     assert generate_split(cfg, 1.0, 1)[0].equals(normal)
+
+
+def test_shop_settings_make_a_working_company_without_comparison_pages():
+    cfg = company_config("shop")
+    cfg["days"] = 5
+    signups, truth = generate("stress", cfg, 1)
+    assert set(truth["true_source"]) == {"ai", "google", "meta", "linkedin", "email"}
+    clues = clue_columns(mark_unknown_clues("shop", signups))
+    assert clues[["viewed_comparison", "review_site_visit"]].isna().all().all()
+    assert (clues["visit_not_recorded"] == 0).all()
+
+
+def test_transfer_ignores_the_second_company_survey():
+    trained = fit_and_estimate(toy(), 0)
+    other = toy(300)
+    silent = other.assign(survey_answer="", followup_answer="")
+    assert transfer_share(trained, other) == transfer_share(trained, silent)

@@ -19,8 +19,9 @@ import copy
 import numpy as np
 import pandas as pd
 
-from .correct import corrected_range, corrected_share
-from .model import fit_and_estimate
+from .correct import corrected_range, corrected_share, shift_to_fit
+from .generate import load_config
+from .model import Result, clue_columns, fit_and_estimate
 from .survey import count_answers
 
 STRENGTHS = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
@@ -79,3 +80,25 @@ def estimates(unclear: pd.DataFrame, seed: int, repeats: int = 100) -> dict:
         "low": low,
         "high": high,
     }
+
+
+def company_config(name: str) -> dict:
+    """The B2B company or the $180 shop, both with strong clues."""
+    cfg = load_config({"b2b": "config.yaml", "shop": "shop.yaml"}[name])
+    cfg["strength"] = {"stress": 1.0}
+    return cfg
+
+
+def mark_unknown_clues(company: str, signups: pd.DataFrame) -> pd.DataFrame:
+    """The shop has no comparison pages or review-site visits to track."""
+    if company == "shop":
+        return signups.assign(viewed_comparison=np.nan, review_site_visit=np.nan)
+    return signups
+
+
+def transfer_share(trained: Result, unclear: pd.DataFrame) -> float:
+    """Use one company's model on another company's sign-ups. The second company's
+    survey answers aren't used. The AI share is adjusted the same way as for
+    people who skipped, because two companies rarely have the same share."""
+    p = trained.model.predict_proba(clue_columns(unclear))[:, 1]
+    return float(shift_to_fit(p, trained.train["label"].mean()).mean())

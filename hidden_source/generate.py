@@ -38,8 +38,8 @@ TYPED = {
 }
 
 
-def load_config() -> dict:
-    return yaml.safe_load((HERE / "config.yaml").read_text())
+def load_config(name: str = "config.yaml") -> dict:
+    return yaml.safe_load((HERE / name).read_text())
 
 
 def blend(everyone, ai, strength: float):

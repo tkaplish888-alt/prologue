@@ -309,6 +309,37 @@ def grade_split_seed(seed: int, skipper_strengths) -> list[dict]:
     return rows
 
 
+def grade_companies_seed(seed: int) -> list[dict]:
+    """Train on each company, test on each company. One row per pair."""
+    from .correct import corrected_share
+    from .model import clue_columns, fit_and_estimate
+    from .stress import company_config, mark_unknown_clues, transfer_share
+
+    people, trained, is_ai = {}, {}, {}
+    for name in ("b2b", "shop"):
+        signups, truth = generate("stress", company_config(name), seed)
+        people[name] = unclear_only(mark_unknown_clues(name, signups))
+        trained[name] = fit_and_estimate(people[name], seed, "with_followup")
+        is_ai[name] = people[name]["signup_id"].map(
+            truth.set_index("signup_id")["true_source"] == "ai")
+
+    rows = []
+    for train, test in product(people, people):
+        same = train == test
+        skipped = people[test]["survey_answer"] == ""
+        p = trained[train].model.predict_proba(clue_columns(people[test]))[:, 1]
+        rows.append({
+            "seed": seed, "train": train, "test": test, "signups": len(people[test]),
+            "true": is_ai[test].mean() * 100,
+            "survey": count_answers(people[test])["with_followup"].mean() * 100,
+            "model": 100 * (corrected_share(trained[test]) if same
+                            else transfer_share(trained[train], people[test])),
+            # Ranking, on people who skipped, so no model has seen their answer.
+            "auc": auc(pd.Series(p)[skipped], is_ai[test][skipped]),
+        })
+    return rows
+
+
 def stress_main() -> None:
     from .stress import ANSWERS, MISSING, STRENGTHS
 
