@@ -54,6 +54,19 @@ A grader written alongside one demo account can't tell judgment from pattern mat
 
 One run per scenario, so results carry run-to-run noise. Graders are rule-based; when a check failed on wording rather than substance, the check was fixed and saved runs re-scored without new agent calls (`--regrade`).
 
+### Spotting a cost rise that AI buyers hide (`hidden_source/`, switched off)
+
+When AI-assisted buyers arrive through Google, they make Google look cheaper than it is. A small machine learning model estimates how many of Google's sales started with AI, and compares Google's real cost per sale in the last 3 weeks with the weeks before.
+
+On 12 new synthetic shops, with the pass criteria fixed first:
+
+| Right calls on Google's budget | Without the alarm | With it |
+| --- | --- | --- |
+| Google's real cost doubled (6 shops): trim it | 0 | 6 |
+| Google is fine (6 shops): don't cut it | 6 | 6 |
+
+It mostly catches big jumps, and in larger checks without the agent it missed some of those too. It's off by default (`ai_estimate` in `config.yaml`). Details, limits and the earlier version that didn't help: [`hidden_source/README.md`](hidden_source/README.md).
+
 ### Attribution benchmark (main demo account)
 
 | Model | Credit in the wrong place |
