@@ -104,7 +104,7 @@ The third check is for skippers who behave differently. On 20 new histories, it 
 
 **Known gap, not measured yet:** if only some of the AI buyers who skip act like everyone else, the total can be clearly too low but still above the survey's, and nothing warns the company. That is why it's worth asking a random group of people who skipped.
 
-**Version 6: the agent reads the estimate.** Before each run, `account.py` trains on the $180 shop's own sales and saves one estimate. The agent's `estimate_hidden_sources` tool reads it. When the estimate isn't reliable, the agent gets the reasons and no numbers. It's switched off by default, including in the live weekly run (`ai_estimate` in the main `config.yaml`).
+**Version 6: the agent reads the estimate.** Before each run, `account.py` trains on the $180 shop's own sales and saves one estimate. The agent's `estimate_hidden_sources` tool reads it. When the estimate isn't reliable, the agent gets the reasons and no numbers. It's switched on in the live weekly run since version 6 finished (`ai_estimate` in the main `config.yaml`). To try a change without touching the live data, start the "Weekly run" workflow with `practice` ticked.
 
 ```bash
 python -m hidden_source.grade --account   # the shop's estimate against the truth. About a minute
