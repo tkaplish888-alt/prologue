@@ -69,7 +69,8 @@ Average estimate over 10 fresh histories, in percent. The true share is about 35
 **Version 5: stress test.** Makes the model's life harder one way at a time, to find where it stops being reliable.
 
 ```bash
-python -m hidden_source.grade --stress   # every test below, 20 fresh histories each. Slow: expect 30 minutes or more
+python -m hidden_source.grade --stress    # the stress tests, 20 fresh histories each. Slow: expect 30 minutes or more
+python -m hidden_source.grade --warning   # what the "below the survey" check catches. About 10 minutes
 ```
 
 Typical miss in percentage points, by clue strength (0 = AI buyers act like everyone else, 1 = strong clues). The survey alone always misses by about 19.
@@ -84,10 +85,21 @@ Typical miss in percentage points, by clue strength (0 = AI buyers act like ever
 
 - **It needs enough answers and clues that differ.** Plenty of one doesn't make up for lacking the other.
 - **Random missing visits do little harm when the rest is strong.** With 2,000 answers, strong clues and 60% of visits hidden, it still beats the survey in 20 of 20 histories. With fewer answers or weaker clues, missing visits hurt more.
-- **It fails without warning when AI buyers who skip act like everyone else.** It estimates 5%, against a true 35% and 16% for the survey, with a range of 5 to 6. No range can show this. A real company could contact a random group of people who skipped and ask them.
+- **It fails badly when AI buyers who skip act like everyone else.** It estimates 5%, against a true 35% and 16% for the survey, with a range of 5 to 6. The narrow range doesn't show that anything is wrong. A real company could contact a random group of people who skipped and ask them.
+- **It also comes out too low when AI buyers answer the survey as often as others, or more often.** If they answer twice as often, it estimates 20% against a true 35%, and the survey is closer.
 - **A borrowed model isn't safe.** Trained on the B2B tool and tested on the $180 shop (`shop.yaml`), estimates run from 0% to 56% (true share 29%). The other way round, they were too high in all 20 histories (47% on average, true share 35%), partly because only AI buyers arrive direct in the shop. Retrained on its own answers, each company's typical miss is about 3 points.
 - **Neither model is best everywhere.** On a dataset where clues only work in pairs, gradient boosting gets closer from about 1,000 to 2,000 answers and overfits below that. On the usual data, logistic regression gives closer totals. Compare both on each company's own answers.
 
-**When the tool says "I can't answer":** fewer than 500 survey answers, or a range wider than 15 points. On 300 estimates that weren't used to choose the rule, it blocked 140 of the 146 bad ones (off by more than 10 points) and 107 of the 154 usable ones. With 60% of visits hidden, it blocked 371 of 385 bad ones and 175 of 215 usable ones.
+**When the tool says "I can't answer":**
 
-**Passing the rule isn't proof.** It means no problem was found. Of the estimates it let through, 6 of 53 were still bad with nothing hidden, and 14 of 54 (about 1 in 4) with 60% of visits hidden. It also can't catch the case where skippers behave differently.
+1. Fewer than 500 people answered the survey.
+2. The range is wider than 15 points.
+3. The model finds fewer AI buyers than the survey with its follow-up.
+
+On 300 estimates that weren't used to choose the first two checks, the rule blocked 140 of the 146 bad ones (off by more than 10 points) and 107 of the 154 usable ones. With 60% of visits hidden, it blocked 373 of 385 bad ones and 175 of 215 usable ones.
+
+The third check is for skippers who behave differently. On 20 new histories, it caught 20 of 20 when AI buyers who skip act like everyone else, and 17 of 20 when they are halfway. It raised no false alarms on 132 usable estimates. It can raise them when AI buyers answer as often as others or slightly more often: it flagged 3 of 13 usable estimates there.
+
+**Passing the rule isn't proof.** It means no problem was found. Of the estimates it let through, 6 of 53 were still bad with nothing hidden, and 12 of 52 (about 1 in 4) with 60% of visits hidden.
+
+**Known gap, not measured yet:** if only some of the AI buyers who skip act like everyone else, the total can be clearly too low but still above the survey's, and nothing warns the company. That is why it's worth asking a random group of people who skipped.

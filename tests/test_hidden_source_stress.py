@@ -12,7 +12,7 @@ from hidden_source.correct import compare_models
 from hidden_source.grade import grade_warning
 from hidden_source.generate import add_combinations, generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
-from hidden_source.stress import (VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
+from hidden_source.stress import (BELOW_SURVEY, VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
                                   mark_unknown_clues, reasons_not_to_answer, stress_config, transfer_share)
 from test_hidden_source_model import toy
 
@@ -107,15 +107,23 @@ def test_combinations_move_clues_without_adding_any():
 
 
 def test_tool_refuses_few_answers_and_wide_ranges():
-    assert reasons_not_to_answer(500, 0.25, 0.35) == []
-    assert len(reasons_not_to_answer(499, 0.25, 0.35)) == 1
-    assert len(reasons_not_to_answer(2000, 0.10, 0.30)) == 1
-    assert len(reasons_not_to_answer(100, 0.05, 0.60)) == 2
+    def count(answers, low, high):
+        return len(reasons_not_to_answer(answers, low, high, survey=0.16, model=0.30))
+
+    assert count(500, 0.25, 0.35) == 0
+    assert count(499, 0.25, 0.35) == 1
+    assert count(2000, 0.10, 0.30) == 1
+    assert count(100, 0.05, 0.60) == 2
 
 
-def test_tool_cannot_catch_a_narrow_wrong_range():
+def test_tool_refuses_when_the_model_falls_below_the_survey():
+    """Plenty of answers and a narrow range, but the truth is 35%."""
+    assert reasons_not_to_answer(1700, 0.048, 0.059, survey=0.16, model=0.053) == [BELOW_SURVEY]
+
+
+def test_tool_cannot_catch_a_low_estimate_above_the_survey():
     """The known blind spot: the truth is 35%, but nothing visible says so."""
-    assert reasons_not_to_answer(1700, 0.048, 0.059) == []
+    assert reasons_not_to_answer(1700, 0.18, 0.25, survey=0.16, model=0.21) == []
 
 
 def test_warning_counts_only_estimates_the_rule_lets_through():

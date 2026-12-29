@@ -109,22 +109,24 @@ def transfer_share(trained: Result, unclear: pd.DataFrame) -> float:
     return float(shift_to_fit(p, trained.train["label"].mean()).mean())
 
 
-def reasons_not_to_answer(answers: int, low: float, high: float) -> list[str]:
-    """Why the tool can't answer, or an empty list if it can.
+BELOW_SURVEY = "the model finds fewer AI buyers than the survey does"
 
-    It uses only what a real company can see. It can't notice when AI buyers who
-    skip behave differently from those who answer: that range is narrow and wrong.
+
+def reasons_not_to_answer(answers: int, low: float, high: float,
+                          survey: float, model: float) -> list[str]:
+    """Why the tool can't answer, or an empty list if it can. Shares run from 0 to 1.
+
+    It uses only what a real company can see. An empty list means no problem was
+    found, not that the estimate is right.
     """
     reasons = []
     if answers < MIN_ANSWERS:
         reasons.append(f"only {answers} survey answers, and it needs {MIN_ANSWERS}")
     if high - low > MAX_RANGE_WIDTH:
         reasons.append("the range is too wide to act on")
+    # AI buyers usually answer less often than others, so adjusting for skipping
+    # should raise the count. A lower count often means that AI buyers who skip
+    # behave differently from those who answer.
+    if model < survey:
+        reasons.append(BELOW_SURVEY)
     return reasons
-
-
-def below_survey(survey: float, model: float) -> bool:
-    """A possible extra warning, not part of the rule yet: the model finds fewer
-    AI buyers than the survey with its follow-up. AI buyers usually answer less
-    often than others, so the adjustment for skipping should raise the count."""
-    return model < survey

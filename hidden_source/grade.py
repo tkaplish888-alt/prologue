@@ -394,13 +394,18 @@ def on_every_seed(grade_one, *args, seeds=STRESS_SEEDS) -> pd.DataFrame:
     return table
 
 
+def reasons_for(row) -> list[str]:
+    """The rule's reasons for one graded estimate. The table holds percentages."""
+    from .stress import reasons_not_to_answer
+
+    return reasons_not_to_answer(row.answers, row.low / 100, row.high / 100,
+                                 row.survey / 100, row.model / 100)
+
+
 def grade_rule(table: pd.DataFrame) -> pd.Series:
     """How often "I can't answer" is right. A bad estimate is off by more than
     10 points, about 500 people out of 5,100."""
-    from .stress import reasons_not_to_answer
-
-    refused = pd.Series([bool(reasons_not_to_answer(r.answers, r.low / 100, r.high / 100))
-                         for r in table.itertuples()], index=table.index)
+    refused = pd.Series([bool(reasons_for(row)) for row in table.itertuples()], index=table.index)
     bad = table["model_miss"] > 10
     return pd.Series({"estimates": len(table), "bad": bad.sum(),
                       "bad_blocked": (bad & refused).sum(), "usable": (~bad).sum(),
@@ -408,14 +413,14 @@ def grade_rule(table: pd.DataFrame) -> pd.Series:
 
 
 def grade_warning(table: pd.DataFrame) -> pd.Series:
-    """How often the "below the survey" warning fires, among estimates the current
-    rule lets through. On a bad estimate that's a catch, on a usable one a false alarm."""
-    from .stress import below_survey, reasons_not_to_answer
+    """What the "below the survey" check adds to the other two. On a bad estimate
+    it's a catch, on a usable one a false alarm."""
+    from .stress import BELOW_SURVEY
 
-    shown = table[[not reasons_not_to_answer(r.answers, r.low / 100, r.high / 100)
-                   for r in table.itertuples()]]
-    warned = pd.Series([below_survey(r.survey, r.model) for r in shown.itertuples()],
-                       index=shown.index, dtype=bool)
+    reasons = pd.Series([reasons_for(row) for row in table.itertuples()], index=table.index)
+    passes_the_others = reasons.map(lambda r: not set(r) - {BELOW_SURVEY})
+    shown = table[passes_the_others]
+    warned = reasons[passes_the_others].map(lambda r: BELOW_SURVEY in r).astype(bool)
     bad = shown["model_miss"] > 10
     return pd.Series({"estimates": len(table), "shown": len(shown), "bad": bad.sum(),
                       "bad_warned": (bad & warned).sum(), "usable": (~bad).sum(),
