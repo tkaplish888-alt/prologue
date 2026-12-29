@@ -25,7 +25,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from .generate import DATA, generate, load_config
+from .generate import DATA, generate, generate_split, load_config
 from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
 
 CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
@@ -290,6 +290,23 @@ def grade_stress(strengths, answers, missing, seeds=STRESS_SEEDS) -> pd.DataFram
     table["truth_in_range"] = table["true"].between(table["low"], table["high"])
     table["range_width"] = table["high"] - table["low"]
     return table
+
+
+def grade_split_seed(seed: int, skipper_strengths) -> list[dict]:
+    """One company history. AI buyers who skip act less and less like AI buyers
+    who answer, which breaks the assumption behind the skipping adjustment."""
+    from .stress import estimates
+
+    rows = []
+    for strength in skipper_strengths:
+        signups, truth = generate_split(load_config(), strength, seed)
+        unclear = unclear_only(signups)
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        result = estimates(unclear, seed)  # the truth is never passed in
+        rows.append({"seed": seed, "skipper_strength": strength, "signups": len(unclear),
+                     "true": unclear["signup_id"].map(is_ai).mean() * 100,
+                     **{name: value * 100 for name, value in result.items()}})
+    return rows
 
 
 def stress_main() -> None:

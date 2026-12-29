@@ -166,6 +166,20 @@ def generate(level: str, cfg: dict, seed: int | None = None) -> tuple[pd.DataFra
     return table.drop(columns=hidden), table[["signup_id"] + hidden]
 
 
+def generate_split(cfg: dict, skipper_strength: float, seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Version 5: AI buyers who skip the survey behave differently from those who
+    answer. Answerers keep the strong clues. Skippers get `skipper_strength`,
+    where 1 means the same as answerers and 0 means like everyone else.
+    """
+    signups, truth = generate("a", {**cfg, "strength": {"a": 1.0}}, seed)
+    other, same_truth = generate("a", {**cfg, "strength": {"a": skipper_strength}}, seed)
+    assert truth.equals(same_truth)  # same people, same answers, only clues differ
+    clues = [c for c in signups if c not in ("signup_id", "date", "survey_answer", "followup_answer")]
+    change = (truth["true_source"] == "ai") & (signups["survey_answer"] == "")
+    signups.loc[change, clues] = other.loc[change, clues]
+    return signups, truth
+
+
 def main() -> None:
     cfg = load_config()
     for level in cfg["strength"]:

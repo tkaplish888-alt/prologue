@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("sklearn", reason="needs hidden_source/requirements.txt")
 
 from hidden_source.correct import compare_models
-from hidden_source.generate import load_config
+from hidden_source.generate import generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
 from hidden_source.stress import VISIT_CLUES, estimates, hide_visits, keep_answers, stress_config
 from test_hidden_source_model import toy
@@ -61,3 +61,14 @@ def test_estimates_are_repeatable():
     a = estimates(signups, 0, repeats=10)
     assert a == estimates(signups, 0, repeats=10)
     assert a["low"] < a["model"] < a["high"]
+
+
+def test_split_changes_only_ai_buyers_who_skip():
+    cfg = load_config()
+    cfg["days"] = 20
+    normal, _ = generate("strong", cfg, 1)
+    split, truth = generate_split(cfg, 0.0, 1)
+    changed = (normal != split).any(axis=1)
+    ai_skipped = (truth["true_source"] == "ai") & (normal["survey_answer"] == "")
+    assert changed.any() and not changed[~ai_skipped].any()
+    assert generate_split(cfg, 1.0, 1)[0].equals(normal)
