@@ -103,3 +103,15 @@ The third check is for skippers who behave differently. On 20 new histories, it 
 **Passing the rule isn't proof.** It means no problem was found. Of the estimates it let through, 6 of 53 were still bad with nothing hidden, and 12 of 52 (about 1 in 4) with 60% of visits hidden.
 
 **Known gap, not measured yet:** if only some of the AI buyers who skip act like everyone else, the total can be clearly too low but still above the survey's, and nothing warns the company. That is why it's worth asking a random group of people who skipped.
+
+**Version 6: the agent reads the estimate.** Before each run, `account.py` trains on the $180 shop's own sales and saves one estimate. The agent's `estimate_hidden_sources` tool reads it. When the estimate isn't reliable, the agent gets the reasons and no numbers. It's switched off until the with-and-without test is done (`ai_estimate` in the main `config.yaml`).
+
+```bash
+python -m hidden_source.grade --account   # the shop's estimate against the truth. About a minute
+python -m evals.suite --compare           # the agent with and without the tool. 48 paid agent runs
+```
+
+- **In this shop the model doesn't beat the survey, because the survey is already close.** Over 20 fresh shops the true share averages 23% of all sales. The survey with its follow-up misses by 0.9 points on average, and the model by 1.0. AI buyers here answer as often as everyone else, so few are missing from the survey.
+- **The tool refused to answer in 9 of those 20 shops**, always because the model came out below the survey, although every estimate was within 3 points of the truth.
+- **That check stays strict on purpose.** A looser version, refusing only when the survey is above the whole range, was tested on 20 new histories. When AI buyers who skip act halfway like everyone else, it caught 5 of 20 bad estimates. The strict one caught 17.
+- Known simplification: only AI buyers arrive direct in this shop, which makes them easier to find than in a real one.

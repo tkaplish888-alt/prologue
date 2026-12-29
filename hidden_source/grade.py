@@ -21,12 +21,18 @@ Run: python -m hidden_source.grade            (version 1)
 
 from __future__ import annotations
 
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 
-import numpy as np
-import pandas as pd
+# The histories already run side by side, one per processor. Without this, each one
+# also starts a thread per processor and they slow each other down.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 from .generate import DATA, add_combinations, generate, generate_split, load_config
 from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
