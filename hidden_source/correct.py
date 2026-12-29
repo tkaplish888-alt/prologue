@@ -21,7 +21,7 @@ import pandas as pd
 
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score, train_test_split
 from sklearn.pipeline import make_pipeline
 
 from .generate import DATA, load_config
@@ -70,10 +70,22 @@ def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tup
     Like the survey's range, it measures luck, not bias.
     """
     rng = np.random.default_rng(seed)
+    # Work out clues and labels once, then re-pick rows. Same steps as
+    # fit_and_estimate and corrected_share, without redoing the slow parts.
+    clues = clue_columns(unclear)
+    answered = (unclear["survey_answer"] != "").to_numpy()
+    label = np.zeros(len(unclear), dtype=int)
+    label[answered] = count_answers(unclear)["with_followup"]
     shares = []
     for _ in range(repeats):
-        picks = unclear.iloc[rng.integers(0, len(unclear), len(unclear))].reset_index(drop=True)
-        shares.append(corrected_share(fit_and_estimate(picks, seed, "with_followup")))
+        picks = rng.integers(0, len(unclear), len(unclear))
+        answers, skippers = picks[answered[picks]], picks[~answered[picks]]
+        train, _ = train_test_split(answers, test_size=0.2, random_state=seed,
+                                    stratify=label[answers])
+        model = new_logistic_regression().fit(clues.iloc[train], label[train])
+        p = model.predict_proba(clues.iloc[skippers])[:, 1]
+        adjusted = shift_to_fit(p, label[train].mean())
+        shares.append((label[answers].sum() + adjusted.sum()) / len(picks))
     low, high = np.percentile(shares, [5, 95])
     return float(low), float(high)
 
