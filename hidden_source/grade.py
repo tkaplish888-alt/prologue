@@ -17,6 +17,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --stress   (version 5, slow)
      python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
      python -m hidden_source.grade --account  (version 6)
+     python -m hidden_source.grade --sorter   (version 6, keyword rules against Claude. Needs an API key)
 """
 
 from __future__ import annotations
@@ -499,6 +500,53 @@ def account_main() -> None:
     print(evals.drop(columns="seed").round(1).to_string(index=False))
 
 
+def grade_sorter(client, typed: pd.DataFrame, repeats: int = 3) -> tuple[pd.DataFrame, dict]:
+    """Keyword rules against Claude on the same answers. Claude sorts them several
+    times, because it can answer differently. Vague answers should stay unsorted.
+    `typed` has the words and what they meant; only the words go to Claude."""
+    from .sorter import sort_with_claude
+
+    table = typed.assign(right=typed["meaning"].replace("vague", "unsorted"),
+                         rules=typed["typed"].map(sort_answer))
+    tokens = {"input": 0, "output": 0}
+    for n in range(1, repeats + 1):
+        table[f"claude_{n}"], used = sort_with_claude(client, list(typed["typed"]))
+        tokens = {k: tokens[k] + used[k] for k in tokens}
+    return table, tokens
+
+
+def sorter_main() -> None:
+    import json
+
+    import anthropic
+
+    from .generate import TYPED
+    from .sorter import MODEL
+
+    fresh = pd.read_csv(DATA / "typed" / "answers.csv", keep_default_na=False).merge(
+        pd.read_csv(DATA / "typed" / "truth.csv"), on="answer_id", validate="one_to_one")
+    known = pd.DataFrame([{"typed": t, "meaning": m} for m, texts in TYPED.items() for t in texts])
+    client = anthropic.Anthropic(max_retries=5)
+    print("SYNTHETIC DATA. Typed answers sorted into the right source.")
+    report = {"label": "synthetic data", "model": MODEL}
+    for name, typed in [("answers the rules were written around", known), ("new answers", fresh)]:
+        table, tokens = grade_sorter(client, typed)
+        sorters = [c for c in table if c == "rules" or c.startswith("claude_")]
+        right = {s: int((table[s] == table["right"]).sum()) for s in sorters}
+        # The two mistakes that move the AI estimate.
+        is_ai = table["right"] == "ai"
+        missed = {s: int((is_ai & (table[s] != "ai")).sum()) for s in sorters}
+        false_ai = {s: int((~is_ai & (table[s] == "ai")).sum()) for s in sorters}
+        print(f"\n=== {name}: {len(table)} answers, {is_ai.sum()} mean AI. Tokens: {tokens}")
+        print(pd.DataFrame({"sorted right": right, "AI missed": missed, "wrongly AI": false_ai}).to_string())
+        wrong = table[(table[sorters].ne(table["right"], axis=0)).any(axis=1)]
+        print(wrong[["typed", "right", *sorters]].to_string(index=False))
+        report[name] = {"answers": len(table), "right": right, "ai_missed": missed,
+                        "wrongly_ai": false_ai, "tokens": tokens,
+                        "table": table[["typed", "right", *sorters]].to_dict("records")}
+    (DATA / "typed" / "results.json").write_text(json.dumps(report, indent=1))
+
+
 def stress_main() -> None:
     from .stress import ANSWERS, MISSING, STRENGTHS
 
@@ -543,7 +591,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--account" in sys.argv:
+    if "--sorter" in sys.argv:
+        sorter_main()
+    elif "--account" in sys.argv:
         account_main()
     elif "--warning" in sys.argv:
         warning_main()

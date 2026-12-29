@@ -13,6 +13,10 @@ on:
         description: "With-and-without test of the AI estimate (48 agent runs)"
         type: boolean
         default: false
+      sorter:
+        description: "Only compare keyword rules with Claude on typed survey answers (a few cents)"
+        type: boolean
+        default: false
       repeats:
         description: "Runs per scenario and side, for the with-and-without test"
         required: false
@@ -42,7 +46,9 @@ jobs:
           ONLY: ${{ inputs.only }}
           COMPARE: ${{ inputs.compare }}
           REPEATS: ${{ inputs.repeats }}
+          SORTER: ${{ inputs.sorter }}
         run: |
+          if [ "$SORTER" = "true" ]; then python -m hidden_source.grade --sorter; exit; fi
           args=()
           if [ "$COMPARE" = "true" ]; then args+=(--compare --repeats "$REPEATS"); fi
           if [ -n "$ONLY" ]; then args+=(--only $ONLY); fi
@@ -54,5 +60,6 @@ jobs:
           git config user.email "spend-agent@users.noreply.github.com"
           git add evals/results.json evals/RESULTS.md evals/runs/*/outputs
           if [ -d evals/compare ]; then git add evals/compare; fi
+          if [ -f hidden_source/data/typed/results.json ]; then git add hidden_source/data/typed/results.json; fi
           git diff --cached --quiet || git commit -m "Held-out evals $(date -u +%Y-%m-%d)"
           git pull --rebase -q && git push
