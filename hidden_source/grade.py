@@ -501,7 +501,10 @@ COST_CASES = {
     "healthy, almost no AI": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.02, "agent_share_end": 0.05}},
     "Google fine, Meta and LinkedIn in trouble": {},
 }
-SKIP_SEEDS = range(1000, 1040)  # 40 more, for the final alarm. 960 to 999 were used to choose it
+SKIP_SEEDS = range(1040, 1080)  # 40 more. 960 to 999 were used to choose, 1000 to 1039 for the first check
+# Tonishqa's rule for choosing an alarm: "clearly" different means more than this many
+# points of the sales recorded as Google or direct. Chosen on shops 960 to 999.
+CLEARLY = 6
 COST_SEEDS = range(920, 960)  # 40 more. Seeds 900 to 919 were used while building it
 
 
@@ -520,6 +523,8 @@ def grade_cost_seed(case: str, seed: int, ai_skips: bool = False) -> dict:
     from sources.demo_visits import write_visits
 
     from .account import google_cost_change, load_account
+    from .correct import corrected_share
+    from .model import fit_and_estimate
 
     demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
     demo = _merge({**demo, "seed": seed}, COST_CASES[case])
@@ -536,16 +541,22 @@ def grade_cost_seed(case: str, seed: int, ai_skips: bool = False) -> dict:
             sales.to_csv(path, index=False)
         write_visits(demo, Path(folder))
         daily = pd.read_csv(Path(folder) / "daily.csv")
-        c = google_cost_change(load_account(folder), daily, seed)
+        sales = load_account(folder)
+        c = google_cost_change(sales, daily, seed)
+        # Both overall AI shares, for Tonishqa's rule for choosing between alarms.
+        unclear = unclear_only(sales)
+        survey_share = count_answers(unclear)["with_followup"].mean()
+        model_share = corrected_share(fit_and_estimate(unclear, seed, "with_followup"))
     google = daily[daily["channel"] == "google_search"].groupby("date")[["spend", "conversions"]].sum()
     week = pd.to_datetime(google.index) - pd.to_timedelta(pd.to_datetime(google.index).weekday, unit="D")
     recent = week >= sorted(week.unique())[-3]
     cost = lambda rows: rows["spend"].sum() / rows["conversions"].sum()
-    return {"case": case, "seed": seed, "reported": cost(google[recent]) / cost(google[~recent]), **c}
+    return {"case": case, "seed": seed, "reported": cost(google[recent]) / cost(google[~recent]),
+            "survey_share": survey_share, "model_share": model_share, **c}
 
 
 def skips_main() -> None:
-    """The same alarm three ways, when AI buyers answer less often than others."""
+    """The same alarm four ways, when AI buyers answer less often than others."""
     print("SYNTHETIC DATA. The 40% alarm on Google's real cost. 40 new shops per case.")
     for ai_skips, label in ((False, "AI buyers answer as often as others"),
                             (True, "2 of 10 AI buyers answer, 4 of 10 others")):
@@ -555,10 +566,16 @@ def skips_main() -> None:
         table["model alone"] = table["change"] >= 1.4
         table["survey alone"] = table["change_using_survey_only"] >= 1.4
         table["both agree"] = table["model alone"] & table["survey alone"]
-        by_case = table.groupby("case", sort=False)
-        counts = by_case[["can_compare", "model alone", "survey alone", "both agree"]].sum().astype(int)
-        average = by_case[["change", "change_using_survey_only"]].mean().round(2)
-        print(f"\n=== {label}\n" + counts.join(average).to_string())
+        # Tonishqa's rule. Shares close: use the survey. Model clearly higher: AI buyers
+        # are skipping, so use the model. Model clearly lower: no answer.
+        gap = (table["model_share"] - table["survey_share"]) * 100
+        table["choosing rule"] = np.where(gap > CLEARLY, table["model alone"], table["survey alone"]) & (gap >= -CLEARLY)
+        table["rule used model"] = gap > CLEARLY
+        table["rule: no answer"] = gap < -CLEARLY
+        table["couldn't compare"] = ~table["can_compare"].astype(bool)
+        print(f"\n=== {label}\n" + table.groupby("case", sort=False)[
+            ["model alone", "survey alone", "both agree", "choosing rule", "rule used model",
+             "rule: no answer", "couldn't compare"]].sum().astype(int).to_string())
 
 
 def cost_main() -> None:

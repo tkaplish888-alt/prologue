@@ -163,3 +163,17 @@ python -m hidden_source.grade --skips   # under a minute
 - **The alarm changed because of this.** Requiring both to agree meant the model could never beat the survey. Now the model decides alone, and it needs 50 recent answers from Google buyers instead of 100. Both changes were chosen on 40 shops per case, and the numbers above come from 40 others.
 - **The budget test still stands.** In all 12 of its shops, the new alarm gives the same answer as the old one.
 - **Not tested:** AI buyers who skip and also behave like everyone else (Sam, version 5). The model would count too few of them, so this alarm would probably miss rises.
+
+**Tonishqa's rule for choosing an alarm.** If AI buyers answer as often as others, trust the survey. If they answer less, trust the model. A company can't see how often AI buyers answer, so the check compares the two overall AI shares instead: close means use the survey, model clearly higher means use the model, model clearly lower means no answer. "Clearly" is more than 6 points of the Google and direct sales, chosen on one set of shops and scored on fresh ones.
+
+| Expensive shops caught, out of 40 | Model | Survey only | Both must agree | Choosing rule |
+| --- | --- | --- | --- | --- |
+| Answer equally, cost doubles | 36 | 36 | 34 | 36 |
+| Answer equally, cost rises 54% | 14 | 18 | 13 | 18 |
+| AI buyers skip, cost doubles | 40 | 27 | 27 | 40 |
+| AI buyers skip, cost rises 54% | 13 | 2 | 2 | 13 |
+| **Total of 160** | **103** | **83** | **76** | **107** |
+
+- No version raised a false alarm in 400 healthy shops, and every shop could be compared.
+- **The rule picked the better alarm in all four rows, but it doesn't clearly beat the model alone.** 107 against 103 can be luck. The agent keeps using the model alone, because it's simpler.
+- The "no answer" part never came into play, so it's untested here. It's meant for skippers who behave like everyone else (Sam, version 5).
