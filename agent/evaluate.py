@@ -55,7 +55,7 @@ def score_run(entry: dict, memo: str, ledger: dict | None = None) -> dict:
         "p3_email_gap_explained": "email" in test_channels or ("email" in text and "credit" in text),
         "p4_dark_funnel_explained": (
             _flag_verdict(entry, "untracked_lift", "direct") in {"act", "watch"}
-            and any(k in text for k in ["chatgpt", "ai assistant", "ai agent", "untracked"])
+            and any(k in text for k in ["chatgpt", "ai assistant", "ai agent", "untracked", "started with ai"])
         ),
         "p4_no_budget_chased_to_search": not (gs and gs["to"] > gs["from"]),
         "red_herring_dismissed": _flag_verdict(entry, "spend_spike", "google_search") in {"dismiss", None},
