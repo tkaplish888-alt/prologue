@@ -90,6 +90,10 @@ def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tup
     for _ in range(repeats):
         picks = rng.integers(0, len(unclear), len(unclear))
         answers, skippers = picks[answered[picks]], picks[~answered[picks]]
+        if label[answers].sum() < 2:
+            # Too few AI answers to learn from, so nobody who skipped is counted.
+            shares.append(label[answers].sum() / len(picks))
+            continue
         train, _ = train_test_split(answers, test_size=0.2, random_state=seed,
                                     stratify=label[answers])
         model = new_logistic_regression().fit(clues.iloc[train], label[train])
