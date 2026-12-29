@@ -17,6 +17,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
 from sklearn.tree import DecisionTreeClassifier
 
 from .generate import DATA, load_config
@@ -32,12 +33,17 @@ NUMBERS = ["earlier_touches", "log_days_to_signup", "pages_viewed", "return_visi
 
 
 def clue_columns(signups: pd.DataFrame) -> pd.DataFrame:
-    """Turn the clues into numbers. IDs, dates and survey answers stay out."""
+    """Turn the clues into numbers. IDs, dates and survey answers stay out.
+
+    A clue we never saw stays blank (version 5). The model fills blanks with the
+    average person it trained on, so a blank doesn't point either way.
+    """
     clues = pd.DataFrame(index=signups.index)
     for value in SEARCH_TYPES:
         clues[f"search_{value}"] = signups["search_type"] == value
     for value in LANDING_PAGES:
-        clues[f"landed_{value}"] = signups["landing_page"] == value
+        clues[f"landed_{value}"] = (signups["landing_page"] == value).astype(float).mask(
+            signups["landing_page"] == "unknown")
     for name in YES_NO:
         clues[name] = signups[name]
     clues["earlier_touches"] = signups["earlier_touches"]
@@ -45,15 +51,19 @@ def clue_columns(signups: pd.DataFrame) -> pd.DataFrame:
     clues["log_days_to_signup"] = np.log1p(signups["days_to_signup"])
     clues["pages_viewed"] = signups["pages_viewed"]
     clues["return_visits"] = signups["return_visits"]
+    # 1 for someone whose whole visit went unrecorded, such as cookies declined.
+    clues["visit_not_recorded"] = signups["pages_viewed"].isna()
     return clues.astype(float)
 
 
 def new_logistic_regression():
     """Number clues are put on one scale first (1 = a typical-sized difference),
     so their weights can be compared with each other."""
+    fill_blanks = SimpleImputer(strategy="mean", keep_empty_features=True)
+    fill_blanks.set_output(transform="pandas")
     scale = ColumnTransformer([("numbers", StandardScaler(), NUMBERS)],
                               remainder="passthrough", verbose_feature_names_out=False)
-    return make_pipeline(scale, LogisticRegression(max_iter=1000))
+    return make_pipeline(fill_blanks, scale, LogisticRegression(max_iter=1000))
 
 
 @dataclass
@@ -93,7 +103,7 @@ def fit_and_estimate(unclear: pd.DataFrame, seed: int, count: str = "simple") ->
 def weights(model) -> pd.DataFrame:
     """Each clue's weight, biggest first in either direction. `odds_times` is what
     the clue multiplies the odds of AI by: above 1 points to AI, below 1 away."""
-    names = model[0].get_feature_names_out()
+    names = model[:-1].get_feature_names_out()
     table = pd.DataFrame({"weight": model[-1].coef_[0]}, index=names)
     table["odds_times"] = np.exp(table["weight"])
     return table.sort_values("weight", key=abs, ascending=False).round(2)

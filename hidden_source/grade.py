@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 5 (add --stress) finds where the corrected model stops being reliable.
 Version 4 (add --correct) checks each correction to the model, one at a time.
 Version 3 (add --model) checks how well the first model scores unseen sign-ups.
 Version 2 (add --survey) checks how far off the survey counts are.
@@ -12,11 +13,14 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --survey   (version 2)
      python -m hidden_source.grade --model    (version 3)
      python -m hidden_source.grade --correct  (version 4)
+     python -m hidden_source.grade --stress   (version 5, slow)
 """
 
 from __future__ import annotations
 
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import product
 
 import numpy as np
 import pandas as pd
@@ -27,6 +31,7 @@ from .survey import bootstrap_range, count_answers, sort_answer, unclear_only
 CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
 SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
+STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
 
@@ -251,6 +256,53 @@ def correct_main() -> None:
             print(f"{name}:\n{table.round(1).to_string()}")
 
 
+def grade_stress_seed(seed: int, strengths, answers, missing) -> list[dict]:
+    """One company history, made harder in every combination asked for. One row
+    each: the true AI share, the estimates and the range, in percent."""
+    from .stress import estimates, hide_visits, keep_answers, stress_config
+
+    rows = []
+    for strength in strengths:
+        signups, truth = generate("stress", stress_config(load_config(), strength), seed)
+        unclear = unclear_only(signups)
+        is_ai = truth.set_index("signup_id")["true_source"] == "ai"
+        true_share = unclear["signup_id"].map(is_ai).mean()
+        for how_many, share in product(answers, missing):
+            # The same random picks at every strength, so only the clues differ.
+            rng = np.random.default_rng([seed, how_many, round(share * 100)])
+            harder = hide_visits(keep_answers(unclear, how_many, rng), share, rng)
+            result = estimates(harder, seed)  # the truth is never passed in
+            rows.append({"seed": seed, "strength": strength, "answers": how_many,
+                         "missing": share, "signups": len(unclear), "true": true_share * 100,
+                         **{name: value * 100 for name, value in result.items()}})
+    return rows
+
+
+def grade_stress(strengths, answers, missing, seeds=STRESS_SEEDS) -> pd.DataFrame:
+    """Every combination on every history, sharing the work across processors."""
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(grade_stress_seed, seed, strengths, answers, missing)
+                for seed in seeds]
+        table = pd.DataFrame([row for job in jobs for row in job.result()])
+    table["model_miss"] = (table["model"] - table["true"]).abs()
+    table["survey_miss"] = (table["survey"] - table["true"]).abs()
+    table["model_closer"] = table["model_miss"] < table["survey_miss"]
+    table["truth_in_range"] = table["true"].between(table["low"], table["high"])
+    table["range_width"] = table["high"] - table["low"]
+    return table
+
+
+def stress_main() -> None:
+    from .stress import ANSWERS, MISSING, STRENGTHS
+
+    print("SYNTHETIC DATA. The corrected model under stress, 20 fresh histories each.")
+    table = grade_stress(STRENGTHS, ANSWERS, MISSING)
+    table.round(2).to_csv(DATA / "stress_results.csv", index=False)
+    summary = table.groupby(["missing", "answers", "strength"])[
+        ["model_miss", "survey_miss", "model_closer", "truth_in_range", "range_width"]].mean()
+    print(summary.round(2).to_string())
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -265,7 +317,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--correct" in sys.argv:
+    if "--stress" in sys.argv:
+        stress_main()
+    elif "--correct" in sys.argv:
         correct_main()
     elif "--model" in sys.argv:
         model_main()

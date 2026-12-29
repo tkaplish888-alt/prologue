@@ -20,7 +20,9 @@ import numpy as np
 import pandas as pd
 
 from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
+from sklearn.pipeline import make_pipeline
 
 from .generate import DATA, load_config
 from .model import Result, clue_columns, fit_and_estimate, new_logistic_regression
@@ -79,7 +81,8 @@ def corrected_range(unclear: pd.DataFrame, seed: int, repeats: int = 200) -> tup
 def new_gradient_boosting(seed: int):
     """Many small trees in a row, each correcting the ones before it. It can learn
     combinations, such as "brand search AND first visit", without being told."""
-    return GradientBoostingClassifier(random_state=seed)
+    fill_blanks = SimpleImputer(strategy="mean", keep_empty_features=True)
+    return make_pipeline(fill_blanks, GradientBoostingClassifier(random_state=seed))
 
 
 def compare_models(unclear: pd.DataFrame, seed: int) -> pd.DataFrame:

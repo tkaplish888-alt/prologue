@@ -1,0 +1,81 @@
+"""Version 5: make the model's life harder, one way at a time. SYNTHETIC DATA.
+
+Three things vary:
+  strength   how differently AI buyers behave, from 0 (no difference) to 1
+  answers    how many people answered the survey
+  missing    the share of people whose visit wasn't recorded, such as those who
+             declined cookies
+
+This file changes the data and runs versions 2 to 4 on it. It never sees the
+truth. grade.py compares the results with the truth.
+
+Run: python -m hidden_source.grade --stress
+"""
+
+from __future__ import annotations
+
+import copy
+
+import numpy as np
+import pandas as pd
+
+from .correct import corrected_range, corrected_share
+from .model import fit_and_estimate
+from .survey import count_answers
+
+STRENGTHS = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+ANSWERS = [100, 250, 500, 1000, 2000]
+MISSING = [0.0, 0.2, 0.4, 0.6]
+
+# The normal settings give about 1,700 answers. Everyone answers a bit more often
+# here, so there are at least 2,000 to choose from. AI buyers still answer half
+# as often as most others.
+ANSWER_BOOST = 1.35
+
+VISIT_CLUES = ["first_visit", "earlier_touches", "days_to_signup", "viewed_comparison",
+               "review_site_visit", "pages_viewed", "return_visits"]
+
+
+def stress_config(cfg: dict, strength: float) -> dict:
+    """The same company, with one clue strength and enough answers to choose from."""
+    cfg = copy.deepcopy(cfg)
+    cfg["strength"] = {"stress": strength}
+    rates = cfg["survey"]["answer_rate"]
+    cfg["survey"]["answer_rate"] = {s: rate * ANSWER_BOOST for s, rate in rates.items()}
+    return cfg
+
+
+def keep_answers(unclear: pd.DataFrame, how_many: int, rng) -> pd.DataFrame:
+    """Keep this many survey answers, picked at random. Everyone else becomes
+    someone who skipped. Nobody is removed."""
+    answered = unclear.index[unclear["survey_answer"] != ""]
+    if len(answered) < how_many:
+        raise ValueError(f"only {len(answered)} answers, can't keep {how_many}")
+    erase = unclear.index.difference(rng.choice(answered, how_many, replace=False))
+    unclear = unclear.copy()
+    unclear.loc[erase, ["survey_answer", "followup_answer"]] = ""
+    return unclear
+
+
+def hide_visits(unclear: pd.DataFrame, share: float, rng) -> pd.DataFrame:
+    """Blank the website clues for a random share of people. We still know whether
+    they arrived from Google or direct."""
+    hidden = rng.random(len(unclear)) < share
+    unclear = unclear.copy()
+    unclear[VISIT_CLUES] = unclear[VISIT_CLUES].astype(float)
+    unclear.loc[hidden, VISIT_CLUES] = np.nan
+    unclear.loc[hidden, "landing_page"] = "unknown"
+    searched = unclear["search_type"] != "not_a_search"
+    unclear.loc[hidden & searched, "search_type"] = "unknown"
+    return unclear
+
+
+def estimates(unclear: pd.DataFrame, seed: int, repeats: int = 100) -> dict:
+    """The survey count and the corrected model on one company, as shares."""
+    low, high = corrected_range(unclear, seed, repeats)
+    return {
+        "survey": count_answers(unclear)["with_followup"].mean(),
+        "model": corrected_share(fit_and_estimate(unclear, seed, "with_followup")),
+        "low": low,
+        "high": high,
+    }
