@@ -18,6 +18,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
      python -m hidden_source.grade --account  (version 6)
      python -m hidden_source.grade --cost     (version 6, does it spot Google's hidden cost rise?)
+     python -m hidden_source.grade --skips    (version 6, the same when AI buyers skip the survey)
      python -m hidden_source.grade --sorter   (version 6, keyword rules against Claude. Needs an API key)
 """
 
@@ -500,12 +501,15 @@ COST_CASES = {
     "healthy, almost no AI": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.02, "agent_share_end": 0.05}},
     "Google fine, Meta and LinkedIn in trouble": {},
 }
+SKIP_SEEDS = range(1000, 1040)  # 40 more, for the final alarm. 960 to 999 were used to choose it
 COST_SEEDS = range(920, 960)  # 40 more. Seeds 900 to 919 were used while building it
 
 
-def grade_cost_seed(case: str, seed: int) -> dict:
-    """Does the before-and-now comparison spot Google's real cost rise? The case says
-    whether there was one, so truth_conversions.csv isn't needed."""
+def grade_cost_seed(case: str, seed: int, ai_skips: bool = False) -> dict:
+    """Does the before-and-now comparison spot Google's real cost rise?
+
+    With `ai_skips`, 4 of 10 people answer the survey, but only 2 of 10 AI buyers,
+    as at the B2B company. Half of the AI buyers' answers are erased at random."""
     import tempfile
     from pathlib import Path
 
@@ -519,8 +523,17 @@ def grade_cost_seed(case: str, seed: int) -> dict:
 
     demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
     demo = _merge({**demo, "seed": seed}, COST_CASES[case])
+    if ai_skips:
+        demo["self_report"] = {"response_rate": 0.40}
     with tempfile.TemporaryDirectory() as folder:
         generate_history(demo, Path(folder))
+        if ai_skips:
+            path = Path(folder) / "conversions.csv"
+            sales = pd.read_csv(path)
+            truth = pd.read_csv(Path(folder) / "truth_conversions.csv")
+            erase = (truth["cause"] == "ai_agent") & (np.random.default_rng([seed, 5]).random(len(sales)) < 0.5)
+            sales.loc[erase, "self_reported"] = None
+            sales.to_csv(path, index=False)
         write_visits(demo, Path(folder))
         daily = pd.read_csv(Path(folder) / "daily.csv")
         c = google_cost_change(load_account(folder), daily, seed)
@@ -531,6 +544,23 @@ def grade_cost_seed(case: str, seed: int) -> dict:
     return {"case": case, "seed": seed, "reported": cost(google[recent]) / cost(google[~recent]), **c}
 
 
+def skips_main() -> None:
+    """The same alarm three ways, when AI buyers answer less often than others."""
+    print("SYNTHETIC DATA. The 40% alarm on Google's real cost. 40 new shops per case.")
+    for ai_skips, label in ((False, "AI buyers answer as often as others"),
+                            (True, "2 of 10 AI buyers answer, 4 of 10 others")):
+        jobs = [(case, seed, ai_skips) for case in COST_CASES for seed in SKIP_SEEDS]
+        with ProcessPoolExecutor() as pool:
+            table = pd.DataFrame(list(pool.map(grade_cost_seed, *zip(*jobs), chunksize=8)))
+        table["model alone"] = table["change"] >= 1.4
+        table["survey alone"] = table["change_using_survey_only"] >= 1.4
+        table["both agree"] = table["model alone"] & table["survey alone"]
+        by_case = table.groupby("case", sort=False)
+        counts = by_case[["can_compare", "model alone", "survey alone", "both agree"]].sum().astype(int)
+        average = by_case[["change", "change_using_survey_only"]].mean().round(2)
+        print(f"\n=== {label}\n" + counts.join(average).to_string())
+
+
 def cost_main() -> None:
     print("SYNTHETIC DATA. Google's cost per sale, last 3 weeks against before. 40 new shops per case.")
     jobs = [(case, seed) for case in COST_CASES for seed in COST_SEEDS]
@@ -538,7 +568,7 @@ def cost_main() -> None:
         table = pd.DataFrame(list(pool.map(grade_cost_seed, *zip(*jobs), chunksize=8)))
     table["alarm_reported"] = table["reported"] >= 1.4
     table["alarm_ai_left_in"] = table["change_with_ai_left_in"] >= 1.4
-    table["alarm"] = table["rose_40_percent"].fillna(False).astype(bool)
+    table["alarm"] = table["change"] >= 1.4
     table["alarm_survey_only"] = table["change_using_survey_only"] >= 1.4
     by_case = table.groupby("case", sort=False)
     print("\nAverage change (1.00 = no change)")
@@ -657,7 +687,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--cost" in sys.argv:
+    if "--skips" in sys.argv:
+        skips_main()
+    elif "--cost" in sys.argv:
         cost_main()
     elif "--sorter" in sys.argv:
         sorter_main()

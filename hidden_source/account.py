@@ -27,7 +27,7 @@ RECORDED_AS = {"google_search": "google", "direct": "direct"}
 NOW_WEEKS = 3        # "now" is the last 3 weeks, the same as the agent's own cost rule
 ALL_WEEKS = 13       # "before" is the rest of the last 13 weeks
 COST_RISE = 1.4      # the agent's existing rule: a cost rise of about 40%
-MIN_GOOGLE_ANSWERS = 100  # survey answers needed from Google buyers in the last 3 weeks
+MIN_GOOGLE_ANSWERS = 50  # survey answers needed from Google buyers in the last 3 weeks
 
 
 def load_account(data_dir: Path) -> pd.DataFrame:
@@ -110,8 +110,9 @@ def google_cost_change(sales: pd.DataFrame, daily: pd.DataFrame, seed: int, surv
     chance of having started with AI. That leaves out people like Ana, who came
     from the newsletter and then searched on Google.
 
-    The same sum is done a second time with survey answers alone. The rise only
-    counts if both agree, so one shaky number can't cut a budget.
+    The same sum with survey answers alone is reported next to it, but doesn't
+    decide. At first both had to agree. That threw away the model's advantage in
+    shops where AI buyers skip the survey more than others.
 
     `survey_only` is the rival in the budget test: the same alarm without the model.
     """
@@ -127,7 +128,8 @@ def google_cost_change(sales: pd.DataFrame, daily: pd.DataFrame, seed: int, surv
     block = position // NOW_WEEKS
     skipped = unclear["survey_answer"] == ""
     alone = (unclear["recorded_source"] == "google") & (unclear["earlier_touches"] == 0)
-    if (alone & ~skipped & (block == 0)).sum() < MIN_GOOGLE_ANSWERS or block.nunique() < 2:
+    recent_answers = int((alone & ~skipped & (block == 0)).sum())
+    if recent_answers < MIN_GOOGLE_ANSWERS or block.nunique() < 2:
         return {"can_compare": False, "reason": "too few recent survey answers from Google buyers"}
 
     fitted = fit_and_estimate(unclear_only(sales), seed, "with_followup")
@@ -157,12 +159,13 @@ def google_cost_change(sales: pd.DataFrame, daily: pd.DataFrame, seed: int, surv
     model, survey, uncorrected = (cost(True, x) / cost(False, x) for x in (by_model, by_survey, nobody))
     return {
         "can_compare": True,
+        "recent_google_answers": recent_answers,
         "before": {"from": str(weeks[0].date()), "ai_part": ai_part(False), "cost_per_sale": round(cost(False, used), 2)},
         "now": {"from": str(weeks[-NOW_WEEKS].date()), "ai_part": ai_part(True), "cost_per_sale": round(cost(True, used), 2)},
         "change": round(survey if survey_only else model, 2),
         "change_using_survey_only": round(survey, 2),
         "change_with_ai_left_in": round(uncorrected, 2),
-        "rose_40_percent": bool(survey >= COST_RISE and (survey_only or model >= COST_RISE)),
+        "rose_40_percent": bool((survey if survey_only else model) >= COST_RISE),
     }
 
 

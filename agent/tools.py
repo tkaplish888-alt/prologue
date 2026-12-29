@@ -169,7 +169,8 @@ class ToolBox:
         cost = dict(e.get("google_cost") or {"can_compare": False, "reason": "no data"})
         if not e["reliable"]:
             # The AI share stays hidden, inside the cost comparison too. The change in
-            # cost has its own safeguard: two methods must agree before it counts.
+            # cost is still shown: counting too few AI buyers makes the alarm miss a
+            # rise, and it raised no false alarms on healthy shops in grade.py.
             for period in ("before", "now"):
                 if period in cost:
                     cost[period] = {k: v for k, v in cost[period].items() if k != "ai_part"}

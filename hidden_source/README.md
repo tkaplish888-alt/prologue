@@ -129,12 +129,12 @@ python -m hidden_source.grade --cost   # does the alarm spot Google's hidden cos
 python -m evals.suite --budget         # does it lead to better budget decisions? 36 paid agent runs
 ```
 
-- **The alarm:** Google's real cost per sale is up 40% or more, the agent's existing rule. It counts Google sales with no earlier click from another channel, minus AI. The survey-only version of the sum has to agree.
+- **The alarm:** Google's real cost per sale is up 40% or more, the agent's existing rule. It counts Google sales with no earlier click from another channel, minus AI. For the budget test, the survey-only version of the sum also had to agree. That was dropped afterwards (see the end).
 - **Without the agent, on 40 new shops per case:** when Google's real cost doubles, it rings in 30 of 40. With AI left in, it rings in 0 of 40. When the cost rises 54%, it rings in only 3 of 40, so it's an alarm for big jumps.
 - **No false alarms in 164 healthy shops.** In another 36 healthy shops, almost all with very little AI, it couldn't compare, because fewer than 100 Google buyers had answered the survey in the last 3 weeks.
 - **The survey alone does slightly better here.** The same alarm without the model rings in 34 of 40 and 9 of 40, also with no false alarms. AI buyers in this shop answer as often as everyone else, so the survey has little to correct.
 - **Limits:** each period covers fewer people than the whole. It assumes AI buyers behave the same over time. The demo shop always records an earlier click for someone who came from an email or another ad first, and real tracking would miss some.
-- **When the overall share isn't reliable, the agent still sees the cost comparison,** because two methods must agree before the alarm rings. The share itself stays hidden.
+- **When the overall share isn't reliable, the agent still sees the cost comparison,** because counting too few AI buyers makes the alarm miss a rise instead of inventing one. The share itself stays hidden.
 - **With the alarm, the agent made better budget decisions.** On 12 new shops ([results](../evals/budget/RESULTS.md)), with the instructions frozen and what counts as a pass fixed first:
 
 | Right calls on Google | No alarm | Alarm with the model | Survey-only alarm |
@@ -145,3 +145,21 @@ python -m evals.suite --budget         # does it lead to better budget decisions
 - **It passed, and the model didn't earn its place in this shop.** The survey-only alarm made the same 12 right calls.
 - **Read 6 of 6 with care.** The alarm rang in all six expensive shops, but in the larger check it rang in 30 of 40, so some shops like these would be missed. The agent is told to trim when it rings, so this shows that the alarm works and that the agent follows it, not that the agent found the problem by itself. Smaller cost rises weren't tested here.
 - The 36 runs used about $3.79 of credits, worked out from the tokens.
+
+**Where the model earns its place: shops where AI buyers skip the survey.** Same alarm, no agent. 4 of 10 people answer the survey, but only 2 of 10 AI buyers, as at the B2B company.
+
+```bash
+python -m hidden_source.grade --skips   # under a minute
+```
+
+| Alarm rings, out of 40 new shops | Model | Survey only | Both must agree |
+| --- | --- | --- | --- |
+| Google's real cost doubles | 39 | 26 | 26 |
+| Google's real cost rises 54% | 18 | 1 | 1 |
+| Google is fine (200 shops) | 0 | 0 | 0 |
+
+- **Why the survey falls behind:** it counts too few AI buyers, so some of the inflation stays in Google's recent sales and hides the rise. The model adjusts for skipping.
+- **When AI buyers answer as often as others, the two tie:** 37 of 40 each when the cost doubles, 18 and 19 when it rises 54%, no false alarms.
+- **The alarm changed because of this.** Requiring both to agree meant the model could never beat the survey. Now the model decides alone, and it needs 50 recent answers from Google buyers instead of 100. Both changes were chosen on 40 shops per case, and the numbers above come from 40 others.
+- **The budget test still stands.** In all 12 of its shops, the new alarm gives the same answer as the old one.
+- **Not tested:** AI buyers who skip and also behave like everyone else (Sam, version 5). The model would count too few of them, so this alarm would probably miss rises.
