@@ -1,0 +1,45 @@
+{
+  "scenario": "unseen_email_goes_dark",
+  "about": "Added in v2. Email stops converting for two weeks; moderate AI-driven buying; no other problems.",
+  "expected": {
+    "cut": null,
+    "pause": "email",
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "paused email (no results)": true,
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Email spent $752 with zero conversions over 15 days and is now paused. Direct's 2.2x rise tracks AI-assistant answers, not any paid channel.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "email",
+      "from": 60.0,
+      "to": 0.0,
+      "confidence": "high"
+    }
+  ],
+  "tests": [
+    "linkedin",
+    "email"
+  ],
+  "tool_calls": 12,
+  "side": "without",
+  "repeat": 2,
+  "instructions": "34d9b2c86b9c"
+}

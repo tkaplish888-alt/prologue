@@ -1,0 +1,126 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 7, \"revenue\": 1507.47, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 4.25, \"revenue_prior4wk_avg\": 694.04, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 277.12, \"con",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"cpa_level_shift\", \"channel\": \"linkedin\", \"severity\": \"warning\", \"since\": \"2026-10-18\", \"evidence\": {\"cpa_before\": 156.24, \"cpa_after\": 237.6, \"ratio\": 1.52, \"days_after\": 14}, \"message\": \"linkedin CPA rose 1.5x, from $156 to $238, starting 2026-10-18.\", \"id\": \"F1\"}], \"note\": \"Rule-based leads, not verdicts. 'review' means investigate before deciding.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 274.99, \"conversions\": 54, \"cpa\": 5.09, \"roas\": 37.46}, {\"week_start\": \"2026-08-10\", \"spend\": 279.13, \"conversions\": 37, \"cpa\": 7.54, \"roas\": 25.11}, {\"week_start\": \"2026-08-17\", \"spend\": 283.3, \"conversions\": 52, \"cpa\": 5.45, \"roas\": 33.74}, {\"week_start\": \"2026-08-24\", \"spend\": 278.91, \"conversions\": 48, \"cpa\": 5.81, \"roas\": 33.32}, {\"week_start\": \"2026-08-31\", \"spend\": 280.38, \"conversions\": 46, \"cpa\": 6.1, \"roas\": 29.11",
+    "ok": true,
+    "ms": 11
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 300, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.017, \"last_touch\": 0.017, \"linear\": 0.0",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 7,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.355, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.0, \"Asked ChatGPT\": 0.009, \"Google\": 0.474, \"Instagram or Facebook ad\": 0.181, \"LinkedIn\": 0.052, \"Word of mouth\": 0.129, \"Your newsletter\": 0.155, \"responses\": 116}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.012, \"Asked ChatGPT\": 0.0, \"Google\": 0.488, \"Instagram or Facebook ad\": 0.19, \"LinkedIn\": 0.06, \"Word of mouth",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 8,
+    "tool": "drill_down",
+    "input": {
+      "channel": "direct",
+      "granularity": "week",
+      "periods": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"direct\", \"granularity\": \"week\", \"rows\": [{\"week_start\": \"2026-08-03\", \"spend\": 0.0, \"conversions\": 7, \"revenue\": 1123.91, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-10\", \"spend\": 0.0, \"conversions\": 4, \"revenue\": 612.05, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-17\", \"spend\": 0.0, \"conversions\": 7, \"revenue\": 1058.11, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-24\", \"spend\": 0.0, \"conversions\": 9, \"revenue\": 1666.46, \"cpa\": null, \"roas\": null}, {\"week_star",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 9,
+    "tool": "drill_down",
+    "input": {
+      "channel": "linkedin",
+      "granularity": "day",
+      "periods": 21
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"linkedin\", \"granularity\": \"day\", \"rows\": [{\"date\": \"2026-10-11\", \"spend\": 320.89, \"conversions\": 2, \"revenue\": 326.06, \"cpa\": 160.44, \"roas\": 1.02}, {\"date\": \"2026-10-12\", \"spend\": 292.18, \"conversions\": 4, \"revenue\": 802.07, \"cpa\": 73.04, \"roas\": 2.75}, {\"date\": \"2026-10-13\", \"spend\": 289.39, \"conversions\": 3, \"revenue\": 505.98, \"cpa\": 96.46, \"roas\": 1.75}, {\"date\": \"2026-10-14\", \"spend\": 292.53, \"conversions\": 2, \"revenue\": 402.34, \"cpa\": 146.26, \"roas\": 1.38}, {\"date\": \"2026-10-1",
+    "ok": true,
+    "ms": 3
+  },
+  {
+    "step": 10,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's incremental ROAS is at or above the 1.5 target (first-touch/Markov say 2.11) rather than the 0.87-1.13 that last click shows.",
+      "design": "Geo or audience holdout: suppress LinkedIn for 20% of the target audience (matched by region/company-size) for 4 weeks. Measure total conversions and revenue from the held-out vs exposed group across all channels, including direct and self-reported 'LinkedIn' answers. Pre-agree to cut LinkedIn by 30% or more if the incremental ROAS estimate is below 1.5."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"linkedin\", \"hypothesis\": \"LinkedIn's incremental ROAS is at or above the 1.5 target (first-touch/Markov say 2.11) rather than the 0.87-1.13 that last click shows.\", \"design\": \"Geo or audience holdout: suppress LinkedIn for 20% of the target audience (matched by region/company-size) for 4 weeks. Measure total conversions and revenue from the held-out vs exposed group across all channels, including direct and self-reported 'LinkedIn' answers. Pre-agree to cut LinkedIn by ",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "write_memo",
+    "input": {
+      "headline": "No budget moves this week: LinkedIn is the one channel to watch (CPA $267 last 7 days, reported ROAS 0.87), but it clears the 1.5 target under 4 of 5 attribution models, so we test it rather than cut it.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "watch",
+          "reason": "LinkedIn CPA rose from $156 to $238 (1.52x) after 10/18, but weekly CPA swings between $105 and $265 on 8-20 conversions. The 3-week CPA is up only 18% ($189 vs $159), under the 40% trim threshold. Implied ROAS is 1.13 under last-touch but 1.6-2.11 under the other four models, so it is not below target under every model. Holdout test recommended."
+        }
+      ],
+      "memo_markdown": "*All data here is synthetic.*\n\n## Last week's moves\nFirst run. Nothing to review.\n\n## What's happening\n- **LinkedIn:** the last 7 days had 8 conversions on $2,138 spend (CPA $267, ROAS 0.87). The prior 4-week average was CPA $186 and ROAS 1.03. Daily results are lumpy: 0 conversions on 10/26 and 10/28, and 3 on 10/27. The 3-week CPA is $189 vs $159 earlier (+18%).\n- **Google Search:** CPA is $24.47 (prior 4-week average $26.83) and ROAS is 7.7. The 3-week CPA is down 8%.\n- **Meta:** CPA is $44.44 (prior average $58.02) and ROAS is 4.01. The 3-week CPA is flat at $55.12 vs $55.37.\n- **Email:** CPA is $5.23 and ROAS is 32. It is stable.\n- **Direct:** 7 conversions vs a 4.25 weekly average, on a base of 2-9 per week since August. This is within noise. Self-reported \"AI assistant\" and \"ChatGPT\" answers total 1-4% a week with no trend, so there is no sign of an untracked driver.\n- **Spend:** the latest week's spend is about 5% lower on every channel. Efficiency did not fall with it, so this is not a problem.\n\n## Moves\nNone. Daily budgets stay at Google $600, Meta $500, LinkedIn $300 and Email $40.\n- LinkedIn is above the 1.5 ROAS target under first-touch and Markov (2.11), linear (1.78) and time-decay (1.6). It is below target only under last-touch (1.13). The rule is to cut only if it is below target under every model.\n- Its CPA rise is under the 40% sustained-drop threshold over 3 weeks.\n\n## Where the models disagree\n- **Google:** credit share runs from 29% (first-touch) to 55% (last-touch). Implied ROAS runs from 3.72 to 7.08, above target under every model.\n- **LinkedIn:** implied ROAS runs from 1.13 to 2.11, straddling the 1.5 target. This is the channel where the decision depends on the model.\n- **Meta and Email:** both are above target under every model. Meta's implied ROAS is 3.38-4.85.\n\n## Test to run\nLinkedIn holdout. Suppress it for 20% of the matched audience for 4 weeks. Measure total conversions and revenue across all channels, including direct and self-reported \"LinkedIn\" answers. Pre-commit to a 30% or larger cut if incremental ROAS comes in below 1.5.\n\n## Confidence\nMedium overall. Three things would change my mind:\n- If LinkedIn's 3-week CPA reaches about $223 or more (+40% vs earlier weeks) next run, I will trim it 15-30% before the test reads out.\n- A sustained rise in direct conversions together with AI-assistant answers would point to an untracked driver.\n- A Google CPA rise would change the picture, but none is visible."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

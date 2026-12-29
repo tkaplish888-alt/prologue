@@ -1,0 +1,64 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:30:12+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions are up 3.6x (5.7 to 20.7/day) with spend flat, and self-reports point to AI assistants, so I made no budget moves and recommended a Google branded-search holdout.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's CPA drop ($14.41 to $10.15) and direct's 3.6x rise come from AI-assistant-driven demand. Branded search is catching buyers it didn't persuade, so its true incremental ROAS is below the 18x reported.",
+      "design": "Geo holdout for 3 weeks. Pause branded search in about 20% of matched regions and keep non-brand running everywhere. Measure total conversions (Google + direct + email) and revenue per region against control. Read self-reported 'Google', 'ChatGPT' and 'AI assistant' shares in both groups. If total conversions fall by less than about 30% of Google's reported conversions, branded search is not incremental and its budget can be cut."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct went from 5.7 to 20.7/day from 10/11 on flat spend (1.00x). Self-reported AI answers went from 18% to 37% (ChatGPT 13.6% to 28.4% by the last week). The untracked driver is real and not paid. The action is a test and no budget scaling, because credit for it can't be assigned to any paid channel."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.7,
+        "direct_per_day_late": 20.7,
+        "ratio": 3.62,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.18,
+        "self_reported_ai_share_late": 0.371
+      },
+      "message": "Direct conversions grew 3.6x (5.7 to 20.7/day) while paid spend moved 1.00x. Self-reported AI answers went from 18% to 37%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "label": "synthetic data",
+  "period": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "sales": 3648,
+  "survey_answers": 931,
+  "reliable": true,
+  "reasons": [],
+  "ai_share": 0.051,
+  "range": [
+    0.039,
+    0.078
+  ],
+  "survey_share": 0.047,
+  "taken_from": {
+    "direct": 0.25,
+    "google_search": 0.75
+  },
+  "part_of_channel": {
+    "direct": 0.92,
+    "google_search": 0.06
+  }
+}

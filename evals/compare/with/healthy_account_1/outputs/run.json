@@ -1,0 +1,63 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:26+00:00",
+  "data_end": "2026-10-31",
+  "headline": "No budget changes this week: LinkedIn is the weak spot (last-touch ROAS 1.13 against a 1.5 target) but 4 of 5 attribution models put it above target, so I'm recommending a holdout test instead of a cut.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's value sits between last-touch ROAS 1.13 (below the 1.5 target) and first-touch/Markov ROAS 2.11 (above target). Pausing it will show whether total sales fall by the share those models credit to it (about 8%).",
+      "design": "Geo holdout. Pause LinkedIn in about 30% of matched regions for 4 weeks and keep the other 70% running. Compare total conversions (all channels, including direct and email) and survey answers that say LinkedIn between held-out and live regions. Decision rule: if held-out regions lose less than about 4% of sales, cut LinkedIn by half or more. If they lose 8% or more, keep it."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "LinkedIn CPA went from $156 to $238 after 2026-10-18 (1.5x). Over the last 3 weeks the rise is only 1.18x ($189 vs $159), below the 40% trim threshold. Daily conversions are 0-3, so the data is noisy. Implied ROAS is 1.13 under last-touch but 1.6-2.11 under the other four models, so a cut isn't justified. A geo holdout test is recommended."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-18",
+      "evidence": {
+        "cpa_before": 156.24,
+        "cpa_after": 237.6,
+        "ratio": 1.52,
+        "days_after": 14
+      },
+      "message": "linkedin CPA rose 1.5x, from $156 to $238, starting 2026-10-18.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 11,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

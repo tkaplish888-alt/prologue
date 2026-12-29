@@ -1,0 +1,99 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:29:47+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Direct and AI-assistant answers are rising, and Google search is getting less efficient.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "Zero conversions since 2026-10-18 (14 days, $8,082 spent) while daily spend rose from ~$510 to ~$645. Prior 4wk CPA was ~$80 / ROAS 2.38. Self-reported Instagram/Facebook share also fell to 0% in the last two weeks, so this is not only a tracking gap. Pause now (cheap to reverse); diagnose pixel/creative/account status before restart.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target on assisted credit (implied ROAS 1.88-2.49 under 4 models) but below it on last-touch (1.41); a holdout will show which is right.",
+      "design": "Geo holdout: pause LinkedIn in ~20% of matched regions for 4 weeks, keep the rest unchanged. Measure total conversions and revenue from all channels (including direct and email) in held-out vs exposed regions. If the lost revenue is under 1.5x the avoided spend, cut LinkedIn."
+    },
+    {
+      "channel": "google_search",
+      "hypothesis": "Google conversions fell from ~233 to ~175/week since Oct 5 on flat spend (CPA $17.9 to $24) while direct and AI-referral answers rose. Some Google demand may be shifting to AI assistants, or brand clicks are being captured elsewhere.",
+      "design": "Split brand and non-brand campaigns and track each. Run a 3-4 week geo holdout of brand search (~15% of regions) and measure total conversions including direct. Compare brand-term impression share and click volume before and after Oct 5."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta has had zero conversions every day since 10/18. Spend rose from ~$510 to ~$645 a day, and the 14-day total is $8,082. Self-reported Instagram/Facebook share is also 0% for the last 2 weeks. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 13/week in early Aug to 31-45/week since mid-Sept, with paid spend flat. Self-reported AI and ChatGPT answers rose from ~6% to ~15-28%. This is an untracked AI-driven source, so I'm not crediting any paid channel for it. Direct has dipped to 31/week in the last two weeks. No budget move is justified, and the Google test covers part of this."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}

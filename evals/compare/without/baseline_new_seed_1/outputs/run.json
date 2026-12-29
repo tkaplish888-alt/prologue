@@ -1,0 +1,147 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:27:44+00:00",
+  "data_end": "2026-10-31",
+  "headline": "LinkedIn spent $5,249 over 14 days with zero conversions and is now paused. Meta CPA has more than doubled ($65 to $144), so it is trimmed 25%. Direct growth is tied to AI-assistant referrals, not paid.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 450.0,
+      "to": 0.0,
+      "reason": "Zero conversions for 14 days (since 10/18) on $5,249 spend while daily spend climbed from ~$290 to ~$423. Prior 4-wk CPA was $185 / ROAS 1.02, already below the 1.5 target on last click. Waste; pausing is easy to reverse.",
+      "confidence": "high",
+      "applied": true
+    },
+    {
+      "channel": "meta",
+      "from": 500.0,
+      "to": 375.0,
+      "reason": "Last-3-week CPA $144 vs $65 earlier (2.2x) on flat spend (~$3.5k/wk); last-click ROAS 1.17-1.35 for 3 weeks, below 1.5 target. Self-reported Instagram/Facebook share fell from ~18% to 6%, supporting a real decline. Trim 25% (500 to 375), not a pause, since all attribution models put Meta at ROAS 2.5-4.1, above target.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "meta",
+      "hypothesis": "Meta's true incremental value is above the 1.5 ROAS target despite last-click CPA rising from $65 to $144 since late Sept; Meta influences buyers who convert via Google/direct.",
+      "design": "Geo holdout: pause Meta in ~20% of matched regions for 3-4 weeks while keeping the trimmed budget in the rest. Measure total conversions and revenue across all channels (including direct and Google) in held-out vs. exposed regions. If held-out regions lose less than ~$1.5 of revenue per $1 of Meta spend, cut further."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "The LinkedIn zero-conversion run since 10/18 is a tracking/pixel break or a real collapse; the channel is worth little either way.",
+      "design": "While paused, audit the LinkedIn conversion tag and UTM/click-ID passthrough. Then relaunch at ~$100/day for 2 weeks to a held-back audience slice and compare tracked conversions plus self-reported 'LinkedIn' share (currently 0% for two weeks). Scale only if CPA is below ~$100 (1.5 ROAS breakeven)."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Zero conversions since 10/18 (14 days, $5,249) while daily spend rose from ~$290 to ~$423. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "act",
+      "reason": "Meta CPA $144 over the last 3 weeks vs $65 earlier (2.2x) on flat spend. Trimmed 25% and geo holdout recommended."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "dismiss",
+      "reason": "The 9/12-9/18 Google spike (~$6.5k/wk) had CPA $22 vs $19 before. CPA fell back to $16-18 afterward and ROAS is 10-11. No lasting damage."
+    },
+    {
+      "flag_id": "F4",
+      "verdict": "watch",
+      "reason": "Direct rose from 1.8 to 7.6/day while paid spend moved 1.03x. Self-reported 'AI assistant' plus 'Asked ChatGPT' went from ~7% to ~27% (week of 10/26). This points to untracked AI-referral demand. No paid channel gets credit and no budget moves."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "linkedin",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 5248.6,
+        "daily_spend_trend": 10.09
+      },
+      "message": "linkedin spent $5,249 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "meta",
+      "severity": "warning",
+      "since": "2026-10-09",
+      "evidence": {
+        "cpa_before": 62.73,
+        "cpa_after": 147.99,
+        "ratio": 2.36,
+        "days_after": 23
+      },
+      "message": "meta CPA rose 2.4x, from $63 to $148, starting 2026-10-09.",
+      "id": "F2"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "review",
+      "since": "2026-09-12",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 7,
+        "spend_vs_median": 1.7,
+        "cpa_during": 23.58,
+        "cpa_before": 19.34,
+        "cpa_ratio": 1.22
+      },
+      "message": "google_search spend jumped for 7 days (2026-09-12 to 2026-09-18); CPA held at $24 vs $19. Likely fine, confirm before acting.",
+      "id": "F3"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.8,
+        "direct_per_day_late": 7.6,
+        "ratio": 4.24,
+        "paid_spend_ratio": 1.03,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.232
+      },
+      "message": "Direct conversions grew 4.2x (1.8 to 7.6/day) while paid spend moved 1.03x. Self-reported AI answers went from 7% to 23%. Something untracked is driving buyers.",
+      "id": "F4"
+    }
+  ],
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 375.0,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}

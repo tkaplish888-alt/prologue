@@ -1,0 +1,167 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 46, \"revenue\": 8486.79, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 43.75, \"revenue_prior4wk_avg\": 8116.72, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 391.24, \"",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"spend_without_results\", \"channel\": \"email\", \"severity\": \"critical\", \"since\": \"2026-10-17\", \"evidence\": {\"days\": 15, \"spend\": 751.79, \"daily_spend_trend\": 1.5}, \"message\": \"email spent $752 over 15 days with zero conversions, and spend is still rising.\", \"id\": \"F1\"}, {\"rule\": \"untracked_lift\", \"channel\": \"direct\", \"severity\": \"review\", \"since\": \"2026-10-11\", \"evidence\": {\"direct_per_day_early\": 3.1, \"direct_per_day_late\": 6.9, \"ratio\": 2.25, \"paid_spend_ratio\": 1.01, \"self_re",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {
+      "weeks": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-08-03\", \"spend\": 277.08, \"conversions\": 9, \"cpa\": 30.79, \"roas\": 6.01}, {\"week_start\": \"2026-08-10\", \"spend\": 283.08, \"conversions\": 17, \"cpa\": 16.65, \"roas\": 12.72}, {\"week_start\": \"2026-08-17\", \"spend\": 280.58, \"conversions\": 13, \"cpa\": 21.58, \"roas\": 8.5}, {\"week_start\": \"2026-08-24\", \"spend\": 282.74, \"conversions\": 15, \"cpa\": 18.85, \"roas\": 9.8}, {\"week_start\": \"2026-08-31\", \"spend\": 281.05, \"conversions\": 17, \"cpa\": 16.53, \"roas\": 10.6",
+    "ok": true,
+    "ms": 11
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 300, \"email\": 60}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.098, \"last_touch\": 0.098, \"linear\": 0.0",
+    "ok": true,
+    "ms": 6
+  },
+  {
+    "step": 7,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.352, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.043, \"Asked ChatGPT\": 0.011, \"Google\": 0.479, \"Instagram or Facebook ad\": 0.16, \"LinkedIn\": 0.021, \"Word of mouth\": 0.181, \"Your newsletter\": 0.106, \"responses\": 94}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.025, \"Asked ChatGPT\": 0.074, \"Google\": 0.541, \"Instagram or Facebook ad\": 0.09, \"LinkedIn\": 0.025, \"Word of mo",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 8,
+    "tool": "estimate_hidden_sources",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"reliable\": false, \"reasons\": [\"the model finds fewer AI buyers than the survey does\"], \"note\": \"The tool can't answer. Treat the AI share as unknown.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 9,
+    "tool": "drill_down",
+    "input": {
+      "channel": "email",
+      "granularity": "day",
+      "periods": 21
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"email\", \"granularity\": \"day\", \"rows\": [{\"date\": \"2026-10-11\", \"spend\": 40.54, \"conversions\": 0, \"revenue\": 0.0, \"cpa\": null, \"roas\": 0.0}, {\"date\": \"2026-10-12\", \"spend\": 40.68, \"conversions\": 3, \"revenue\": 353.91, \"cpa\": 13.56, \"roas\": 8.7}, {\"date\": \"2026-10-13\", \"spend\": 39.38, \"conversions\": 3, \"revenue\": 815.01, \"cpa\": 13.13, \"roas\": 20.7}, {\"date\": \"2026-10-14\", \"spend\": 39.49, \"conversions\": 3, \"revenue\": 726.35, \"cpa\": 13.16, \"roas\": 18.39}, {\"date\": \"2026-10-15\", \"spend\": 4",
+    "ok": true,
+    "ms": 4
+  },
+  {
+    "step": 10,
+    "tool": "drill_down",
+    "input": {
+      "channel": "direct",
+      "granularity": "week",
+      "periods": 13
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"direct\", \"granularity\": \"week\", \"rows\": [{\"week_start\": \"2026-08-03\", \"spend\": 0.0, \"conversions\": 11, \"revenue\": 1971.33, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-10\", \"spend\": 0.0, \"conversions\": 20, \"revenue\": 3918.04, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-17\", \"spend\": 0.0, \"conversions\": 27, \"revenue\": 5195.22, \"cpa\": null, \"roas\": null}, {\"week_start\": \"2026-08-24\", \"spend\": 0.0, \"conversions\": 28, \"revenue\": 5936.26, \"cpa\": null, \"roas\": null}, {\"week",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 11,
+    "tool": "set_budget",
+    "input": {
+      "channel": "email",
+      "daily_budget": 0,
+      "reason": "Zero conversions since 2026-10-17 (15 days, $752 spent), while daily spend rose from $39 to $60. Newsletter self-reports also fell to 0% in the last two weeks, which points to a broken send or tracking. Pausing is cheap to reverse.",
+      "confidence": "high"
+    },
+    "thought": "",
+    "result_preview": "{\"staged\": {\"channel\": \"email\", \"from\": 60.0, \"to\": 0.0, \"reason\": \"Zero conversions since 2026-10-17 (15 days, $752 spent), while daily spend rose from $39 to $60. Newsletter self-reports also fell to 0% in the last two weeks, which points to a broken send or tracking. Pausing is cheap to reverse.\", \"confidence\": \"high\"}, \"applies\": \"after this run\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 12,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "email",
+      "hypothesis": "Email is worth more than its last-click ROAS shows (implied ROAS 7.9 last-touch vs 47.7 first-touch), but the current zero-conversion run is a delivery or tracking fault and not a real demand drop.",
+      "design": "First, audit the send, deliverability and conversion tags from 2026-10-17. After the fix, hold out a random 20% of the list for 4 weeks while the rest is mailed as normal. Measure total orders per recipient in both groups, using tracked and untracked sources, plus the newsletter self-report share. Restart paid budget only if the mailed group converts better."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"email\", \"hypothesis\": \"Email is worth more than its last-click ROAS shows (implied ROAS 7.9 last-touch vs 47.7 first-touch), but the current zero-conversion run is a delivery or tracking fault and not a real demand drop.\", \"design\": \"First, audit the send, deliverability and conversion tags from 2026-10-17. After the fix, hold out a random 20% of the list for 4 weeks while the rest is mailed as normal. Measure total orders per recipient in both groups, using tracked and",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 13,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's last-click credit is for buyers who started elsewhere (AI assistants). That is not estimable now, because the hidden-source model was unreliable. Google credit ranges from 36% (first-touch) to 66% (last-touch).",
+      "design": "Run a geo holdout. Cut brand-term Google spend by about 50% in matched regions for 4 weeks and keep the other regions as control. Measure total orders, including direct, and the self-reported AI and Google shares per region."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"google_search\", \"hypothesis\": \"Part of Google's last-click credit is for buyers who started elsewhere (AI assistants). That is not estimable now, because the hidden-source model was unreliable. Google credit ranges from 36% (first-touch) to 66% (last-touch).\", \"design\": \"Run a geo holdout. Cut brand-term Google spend by about 50% in matched regions for 4 weeks and keep the other regions as control. Measure total orders, including direct, and the self-reported AI and Goo",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 14,
+    "tool": "write_memo",
+    "input": {
+      "headline": "Email spent $752 over 15 days with zero conversions, so I paused it. Direct sales are up 2.2x with no matching rise in paid spend, and the AI share can't be estimated.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "Email has had zero conversions since 10-17 (15 days, $752). Daily spend rose from $39 to $60 over the same period. Newsletter self-reports also fell to 0%. I paused the channel."
+        },
+        {
+          "flag_id": "F2",
+          "verdict": "watch",
+          "reason": "Direct rose from 3.1 to 6.9 per day (2.25x) while paid spend moved 1.01x. Survey AI answers (\"An AI assistant recommended you\" plus \"Asked ChatGPT\") rose from about 5-10% to about 13-22%. The AI estimate is unreliable, so I can't size it, and I credited no paid channel for the lift. I changed no budget on it."
+        }
+      ],
+      "memo_markdown": "*All data here is synthetic.*\n\n## Last week's moves\nFirst run. There is nothing to review.\n\n## What's happening\n- **Email:** 0 conversions since 10-17, with $752 spent over 15 days. Daily spend climbed from $39 to $60. Before that, email ran at about $19.60 CPA. Newsletter self-reports dropped from about 10% to 0% in the last two weeks. This looks like a broken send or broken tracking, not weak demand.\n- **Direct:** conversions rose from 3.1 to 6.9 per day. Paid spend was flat at 1.01x. Survey AI-type answers rose from 11% to 22% (the F2 flag's own figures).\n- **AI share:** estimate_hidden_sources returned reliable=false. Its model finds fewer AI buyers than the survey does. I am not giving an AI share of my own. This means I can't adjust Google's CPA of $17.94 and ROAS of 10.26 for sales that started with AI.\n- **Google Search:** CPA is $17.76 over the last 3 weeks vs $18.22 earlier, so it is stable. The last week's spend looks like a partial week.\n- **Meta:** CPA is $55 vs $58 earlier, stable. ROAS is 3.5.\n- **LinkedIn:** CPA is $140 vs $174 earlier. Last-click ROAS is 0.88-1.9 by week. It is below the 1.5 target on last-click, but implied ROAS is above target under the other four models (1.7 to 2.3). So I'm leaving it.\n\n## Moves\n- **Email:** $60/day to $0. It has produced nothing for 15 days, and a pause is easy to reverse.\n- **Google, Meta, LinkedIn:** no change.\n\n## Where the models disagree\n- **Google:** credit share runs from 36% (first-touch) to 66% (last-touch). Implied ROAS is 5.7 to 10.4, above target under every model.\n- **Email:** implied ROAS is 7.9 (last-touch) to 47.7 (first-touch). Its true value is unknown, so I'm not treating the pause as a verdict on email in general.\n- **LinkedIn:** implied ROAS is 1.14 to 2.33, so it straddles the 1.5 target.\n\n## Test to run\n1. **Email:** audit the send and tags, then run a 20% holdout for 4 weeks.\n2. **Google:** run a geo holdout with about a 50% brand-spend cut for 4 weeks. Measure total orders, including direct, and the survey AI share per region.\n\n## Confidence\nMedium overall. I'm highly confident in the email pause. The direct lift is unexplained. I would revisit if email conversions come back once tracking is fixed. I would also revisit if the AI estimate becomes reliable, or if the Google holdout shows a real drop in total orders."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

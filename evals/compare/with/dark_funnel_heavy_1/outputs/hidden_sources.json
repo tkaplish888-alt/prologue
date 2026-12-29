@@ -1,0 +1,27 @@
+{
+  "label": "synthetic data",
+  "period": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "sales": 6279,
+  "survey_answers": 1792,
+  "reliable": false,
+  "reasons": [
+    "the model finds fewer AI buyers than the survey does"
+  ],
+  "ai_share": 0.389,
+  "range": [
+    0.379,
+    0.412
+  ],
+  "survey_share": 0.411,
+  "taken_from": {
+    "direct": 0.4,
+    "google_search": 0.6
+  },
+  "part_of_channel": {
+    "direct": 0.91,
+    "google_search": 0.36
+  }
+}

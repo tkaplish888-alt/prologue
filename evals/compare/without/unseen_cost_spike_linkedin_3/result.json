@@ -1,0 +1,45 @@
+{
+  "scenario": "unseen_cost_spike_linkedin",
+  "about": "Added in v2. LinkedIn's costs rise about 2x; Meta and the rest are fine.",
+  "expected": {
+    "cut": "linkedin",
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "email"
+    ],
+    "false_alarm": true,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "cut linkedin (costs rose)": true,
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "didn't act on the false alarm": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Direct conversions rose about 5x with flat paid spend and AI-assistant self-reports tripled, so no paid channel should get credit; separately, LinkedIn CPA is up 45% and is trimmed 20% pending a test.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "linkedin",
+      "from": 300.0,
+      "to": 240.0,
+      "confidence": "medium"
+    }
+  ],
+  "tests": [
+    "linkedin"
+  ],
+  "tool_calls": 11,
+  "side": "without",
+  "repeat": 3,
+  "instructions": "34d9b2c86b9c"
+}

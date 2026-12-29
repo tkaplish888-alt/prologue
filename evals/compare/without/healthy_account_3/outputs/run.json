@@ -1,0 +1,63 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:31:40+00:00",
+  "data_end": "2026-10-31",
+  "headline": "No budget moves this week: LinkedIn is the one channel to watch (CPA $267 last 7 days, reported ROAS 0.87), but it clears the 1.5 target under 4 of 5 attribution models, so we test it rather than cut it.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn's incremental ROAS is at or above the 1.5 target (first-touch/Markov say 2.11) rather than the 0.87-1.13 that last click shows.",
+      "design": "Geo or audience holdout: suppress LinkedIn for 20% of the target audience (matched by region/company-size) for 4 weeks. Measure total conversions and revenue from the held-out vs exposed group across all channels, including direct and self-reported 'LinkedIn' answers. Pre-agree to cut LinkedIn by 30% or more if the incremental ROAS estimate is below 1.5."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "LinkedIn CPA rose from $156 to $238 (1.52x) after 10/18, but weekly CPA swings between $105 and $265 on 8-20 conversions. The 3-week CPA is up only 18% ($189 vs $159), under the 40% trim threshold. Implied ROAS is 1.13 under last-touch but 1.6-2.11 under the other four models, so it is not below target under every model. Holdout test recommended."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-18",
+      "evidence": {
+        "cpa_before": 156.24,
+        "cpa_after": 237.6,
+        "ratio": 1.52,
+        "days_after": 14
+      },
+      "message": "linkedin CPA rose 1.5x, from $156 to $238, starting 2026-10-18.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 11,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

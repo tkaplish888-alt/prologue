@@ -1,0 +1,99 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:31:46+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Separately, about 22% of sales started with AI and were recorded as Google or direct.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "Zero conversions and $0 revenue since 2026-10-18 (14 days, $8,082 spent) while daily spend rose from ~$510 to ~$644. Prior 4-wk CPA was $80 and ROAS 2.38. Survey 'Instagram or Facebook ad' answers also fell to 0% in the last 2 weeks, so this looks like real delivery/creative failure or broken tracking. Either way, spend with no recorded return is waste. Pause is cheap to reverse once tracking/creative is verified.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's last-click ROAS (7.6) is inflated by sales that started with AI (about 22% of Google conversions per estimate, range-based). True incremental ROAS stays well above the 1.5 target, but could be as low as the first-touch 4.89.",
+      "design": "Geo holdout: pause non-brand Google search in ~20% of matched regions for 3 weeks, leaving brand terms on. Measure total conversions (all channels, including direct) in held-out vs. control regions. Also tag the survey by region."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target under 4 of 5 models (1.88 to 2.49) but below it under last-touch (1.41). Its last-3-week CPA is $168 vs $128 earlier (+31%). The true value is unknown.",
+      "design": "Audience holdout: exclude a random 25% of the LinkedIn target audience for 4 weeks at the same budget. Measure total conversions from that audience across all channels, including direct and email, against the exposed group."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta had 0 conversions and $0 revenue from 10/18 to 10/31 while daily spend rose from $526 to $644. Paused. Survey Instagram/Facebook answers also fell to 0% in the last 2 weeks. Check tracking before restarting."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.2 to 5.4/day while paid spend was flat (1.02x). Self-reported AI answers rose from 7% to 22%. The AI estimate is 22.5% (range 19.9-23.7%) against a survey share of 21%. It explains the untracked lift, so no paid channel should get credit for it. No budget move is needed."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}

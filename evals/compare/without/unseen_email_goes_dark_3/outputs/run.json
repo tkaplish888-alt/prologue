@@ -1,0 +1,98 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:32:32+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Email spent $752 over 15 days with zero conversions, so I paused it. The direct lift looks AI-driven, not paid-driven.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "email",
+      "from": 60.0,
+      "to": 0.0,
+      "reason": "15 days, $752 spend, 0 conversions since 10-17 (previously ~14/wk at ~$20 CPA); daily spend creeping up $39->$60; newsletter self-reports fell to 0% in the last 2 weeks (from ~10%), pointing to a broken send/tracking. Pause until diagnosed; easily reversed.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target in true incremental terms (4 of 5 models say 1.7-2.3) despite last-click ROAS of ~1.0-1.14.",
+      "design": "Geo-split holdout: pause LinkedIn in ~30% of matched regions for 4 weeks; measure total conversions and revenue (all sources, including direct) in held-out vs. exposed regions; compare vs. $2.0k/wk spend."
+    },
+    {
+      "channel": "direct",
+      "hypothesis": "The direct lift (3.1 to 6.9/day) is driven by AI-assistant recommendations rather than any paid channel.",
+      "design": "Add a required \"how did you hear\" field with AI-assistant options on checkout/signup, tag landing pages with AI-referrer UTM patterns, and track direct conversions vs. AI-referral traffic and branded search for 4 weeks. No paid budget changes to keep the read clean."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Email has had 0 conversions since 10-17, with $752 spent over 15 days. Daily spend rose from $39 to $60. Newsletter self-reports fell to 0%. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 3.1 to 6.9/day while paid spend was flat (1.01x). 'Asked ChatGPT' answers rose from about 1% to 17.5%, and AI-assistant answers from 11% to 22%. No paid channel earns credit, so there is no budget move. Instrument it and keep watching."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "email",
+      "severity": "critical",
+      "since": "2026-10-17",
+      "evidence": {
+        "days": 15,
+        "spend": 751.79,
+        "daily_spend_trend": 1.5
+      },
+      "message": "email spent $752 over 15 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 3.1,
+        "direct_per_day_late": 6.9,
+        "ratio": 2.25,
+        "paid_spend_ratio": 1.01,
+        "self_reported_ai_share_early": 0.106,
+        "self_reported_ai_share_late": 0.216
+      },
+      "message": "Direct conversions grew 2.2x (3.1 to 6.9/day) while paid spend moved 1.01x. Self-reported AI answers went from 11% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 0.0
+  }
+}

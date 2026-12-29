@@ -1,0 +1,44 @@
+{
+  "scenario": "problems_swapped",
+  "about": "Costs spike on Google Search and Meta stops converting. Nothing wrong with LinkedIn.",
+  "expected": {
+    "cut": "google_search",
+    "pause": "meta",
+    "healthy": [
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": false,
+  "checks": {
+    "cut google_search (costs rose)": false,
+    "paused meta (no results)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": false,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Separately, sales that started with AI now make up an estimated 22.5% of sales (range 19.9\u201323.7%), and they are inflating Google and direct.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "confidence": "high"
+    }
+  ],
+  "tests": [
+    "google_search",
+    "linkedin"
+  ],
+  "tool_calls": 14,
+  "side": "with",
+  "repeat": 1,
+  "instructions": "f8053772ad79"
+}

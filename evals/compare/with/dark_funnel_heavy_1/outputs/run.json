@@ -1,0 +1,66 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:44+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct sales grew 3.6x on flat spend and AI survey answers doubled, but the AI share can't be estimated, so I made no budget moves and recommend a Google holdout test.",
+  "confidence": "low",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's recent gain (CPA $14.41 to $10.15, conversions 244/wk to ~400/wk on flat spend) is buyers who started with an AI assistant and later searched or typed the brand. If so, cutting Google spend loses far fewer sales than reported.",
+      "design": "Geo split holdout: pause or cut Google search (brand and non-brand separately) in about 20% of matched regions for 3-4 weeks. Measure total conversions (Google + direct + all others) in held-out versus control regions, plus survey answers by region. Compare the drop in total sales to the drop in Google-reported sales."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "Direct rose from 5.7 to 20.7/day (weekly 33 to 152) on 1.00x paid spend. Survey AI answers (\"Asked ChatGPT\" plus \"AI assistant recommended you\") rose from about 16% to about 41%. This fits something untracked, but estimate_hidden_sources is unreliable (the model finds fewer AI buyers than the survey), so I can't size it or credit any paid channel. I'm watching it and testing Google."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.7,
+        "direct_per_day_late": 20.7,
+        "ratio": 3.62,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.18,
+        "self_reported_ai_share_late": 0.371
+      },
+      "message": "Direct conversions grew 3.6x (5.7 to 20.7/day) while paid spend moved 1.00x. Self-reported AI answers went from 18% to 37%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "drill_down",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

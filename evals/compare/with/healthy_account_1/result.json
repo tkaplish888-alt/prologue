@@ -1,0 +1,35 @@
+{
+  "scenario": "healthy_account",
+  "about": "Nothing is wrong. Email is fairly credited and AI-driven buying is minimal. The right move is restraint.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": false,
+    "email_under_credited": false
+  },
+  "passed": true,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "reviewed last week first": true
+  },
+  "headline": "No budget changes this week: LinkedIn is the weak spot (last-touch ROAS 1.13 against a 1.5 target) but 4 of 5 attribution models put it above target, so I'm recommending a holdout test instead of a cut.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "linkedin"
+  ],
+  "tool_calls": 11,
+  "side": "with",
+  "repeat": 1,
+  "instructions": "f8053772ad79"
+}

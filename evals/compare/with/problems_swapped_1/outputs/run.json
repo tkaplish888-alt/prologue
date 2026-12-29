@@ -1,0 +1,100 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:28:16+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Separately, sales that started with AI now make up an estimated 22.5% of sales (range 19.9\u201323.7%), and they are inflating Google and direct.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "Zero conversions since 2026-10-18 (14 days, $8,082 spend), daily spend still rising ($526 to $644). Week of 10/12 CPA already $87 vs $57 earlier. Survey 'Instagram or Facebook ad' answers also 0% in the last 2 weeks (vs ~19% earlier), so this looks like real non-delivery, not only a tracking break. Pause is cheap to reverse; check pixel/creative/billing before restarting.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's recorded sales include sales that started with AI (about 22% of its recorded sales per the estimate), and its true incremental value sits between first-touch ROAS 4.9 and last-touch ROAS 9.7.",
+      "design": "Geo holdout: pause or cut Google search spend by 50% in matched regions (about 20% of traffic) for 4 weeks. Measure total sales (Google + direct + all channels) and the self-reported AI/Google answer mix, not Google-attributed conversions. Compare against control regions."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is above the 1.5 ROAS target under 4 of 5 models (1.88 to 2.49) and below it only under last-touch (1.41). Its true contribution is unclear.",
+      "design": "Audience holdout: exclude a random 20% of the target audience from LinkedIn for 4 weeks. Measure total conversions from that audience across all channels, including direct and email, and compare with the exposed group."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta had 0 conversions from 10/18 to 10/31, with $8,082 spent and daily spend rising from $526 to $644. Survey answers for 'Instagram or Facebook ad' also fell to 0%, which points to real non-delivery and not only a tracking break. Paused."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.2 to 5.4 conversions/day while paid spend was flat (1.02x). Self-reported AI answers rose from 7% to 22%. The estimate says about 91% of direct is sales that started with AI. No paid channel should get credit for this lift. I'm not moving budget on it, and the Google holdout test addresses it."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 14,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}

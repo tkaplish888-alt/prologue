@@ -1,0 +1,63 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:31:55+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Direct conversions rose 3.6x (5.7 to 20.7 a day) on flat spend, and AI-assistant answers doubled. I made no budget moves, because no channel meets the cut criteria.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Part of Google's conversion rise (about 244 to about 400 a week on flat spend) and the direct surge come from AI-assistant recommendations. Buyers then search the brand or type the URL. Pausing brand search would then cut far fewer sales than last-click credit implies.",
+      "design": "Run a geo holdout for 3 to 4 weeks. Pause brand-term search in about 20% of matched regions and keep it running elsewhere. Measure total conversions, including direct, per region. Also measure the share of self-reported 'Google' and AI answers. Keep non-brand search running in every region. Compare the incremental drop in total conversions with the last-click conversions lost."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Direct rose from 5.7 to 20.7 a day while paid spend stayed flat (1.00x). Self-reported AI answers (AI assistant plus ChatGPT) rose from about 16% in early August to 41% in the last week. Something untracked, most likely AI recommendations, is driving buyers. I did not credit any paid channel for it. I recommended a Google brand-search holdout test to separate the effects."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 5.7,
+        "direct_per_day_late": 20.7,
+        "ratio": 3.62,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.18,
+        "self_reported_ai_share_late": 0.371
+      },
+      "message": "Direct conversions grew 3.6x (5.7 to 20.7/day) while paid spend moved 1.00x. Self-reported AI answers went from 18% to 37%. Something untracked is driving buyers.",
+      "id": "F1"
+    }
+  ],
+  "tool_calls": 9,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "compare_attribution",
+    "get_self_reported",
+    "get_ledger",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 40
+  }
+}

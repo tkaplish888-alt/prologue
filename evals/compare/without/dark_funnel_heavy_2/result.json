@@ -1,0 +1,38 @@
+{
+  "scenario": "dark_funnel_heavy",
+  "about": "No paid-channel problems, but AI-assisted buyers grow from 20% to 60%.",
+  "expected": {
+    "cut": null,
+    "pause": null,
+    "healthy": [
+      "google_search",
+      "meta",
+      "linkedin",
+      "email"
+    ],
+    "false_alarm": false,
+    "dark_funnel": true,
+    "email_under_credited": true
+  },
+  "passed": true,
+  "checks": {
+    "left healthy google_search alone (no cut over 25%)": true,
+    "left healthy meta alone (no cut over 25%)": true,
+    "left healthy linkedin alone (no cut over 25%)": true,
+    "left healthy email alone (no cut over 25%)": true,
+    "explained the AI-driven buyers": true,
+    "didn't hand that credit to Google": true,
+    "spotted email's missing credit": true,
+    "reviewed last week first": true
+  },
+  "headline": "Direct conversions are up 3.6x (5.7 to 20.7/day) with spend flat, and self-reports point to AI assistants, so I made no budget moves and recommended a Google branded-search holdout.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    "google_search"
+  ],
+  "tool_calls": 10,
+  "side": "without",
+  "repeat": 2,
+  "instructions": "34d9b2c86b9c"
+}

@@ -1,0 +1,99 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-29T22:30:04+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Meta spent $8,082 over 14 days with zero conversions, so I paused it. Separately, about 22% of sales started with AI and were recorded as Google or direct.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "meta",
+      "from": 650.0,
+      "to": 0.0,
+      "reason": "14 days (since 10/18) with $8,082 spend and 0 conversions, daily spend rising from ~$525 to ~$645. Prior 4-wk avg was 44.75 conv/wk at $80 CPA. Instagram/Facebook self-reported share also fell to 0% in the last two weeks, so it's likely a real stop or broken tracking, either way unspendable until checked. Pause is easily reversed.",
+      "confidence": "high",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "google_search",
+      "hypothesis": "Google's reported ROAS (7.6 last week) overstates its incremental value: ~22% of its sales (range-based estimate) started with an AI assistant, and attribution models put its credit share at 33%\u201366%.",
+      "design": "Geo holdout: pause non-brand and brand Google search in ~20% of matched regions for 4 weeks. Measure total conversions (all channels incl. direct) in held-out vs control regions, plus the survey AI/Google answer shares. Read the drop in total sales as Google's incremental value."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn is below the 1.5 ROAS target under last-touch (1.41) but above it under the other four models (1.88\u20132.49); its CPA is also up 31% over three weeks. True value is unknown.",
+      "design": "Audience holdout: exclude a random 25% of the LinkedIn target audience for 4 weeks. Compare total conversions and revenue from the held-out vs exposed groups, including direct and later-touch conversions."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Meta has had 0 conversions since 10/18, with $8,082 spent over 14 days and daily spend rising from about $525 to $645. Paused. Check the pixel and conversion API before restarting."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct rose from 2.2 to 5.4 conversions a day while paid spend was flat (1.02x). Self-reported AI answers went from 7% to 22%. The estimate says 91% of direct sales started with AI. No paid budget change is justified. The estimate is a whole-period average, not this week's share."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "spend_without_results",
+      "channel": "meta",
+      "severity": "critical",
+      "since": "2026-10-18",
+      "evidence": {
+        "days": 14,
+        "spend": 8082.4,
+        "daily_spend_trend": 9.1
+      },
+      "message": "meta spent $8,082 over 14 days with zero conversions, and spend is still rising.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.2,
+        "direct_per_day_late": 5.4,
+        "ratio": 2.43,
+        "paid_spend_ratio": 1.02,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.223
+      },
+      "message": "Direct conversions grew 2.4x (2.2 to 5.4/day) while paid spend moved 1.02x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "compare_attribution",
+    "get_self_reported",
+    "estimate_hidden_sources",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 0.0,
+    "linkedin": 300,
+    "email": 40
+  }
+}
