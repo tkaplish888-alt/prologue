@@ -121,3 +121,7 @@ python -m evals.suite --compare           # the agent with and without the tool.
     - *Email's missing credit: spotted in 18 of 21 runs with the tool and 19 of 21 without.* The estimate only covers AI, so it can't show which sales email started.
     - The tool refused to answer in 4 of the 8 scenarios.
 - **One check was corrected after the runs.** "Explained the AI-driven buyers" looked for words such as "ChatGPT" and missed "started with AI", the wording the tool's instructions ask for. Before the correction, the tool side scored 176. Both sides were re-scored with the same check, without new agent runs.
+- **Possible next improvement, not built.** Tonishqa's idea: break the one estimate down by month. Train on all the survey answers together, then add up each person's AI chance month by month, so the agent can see a recent change that one average hides.
+    - Each month's total covers fewer people, so its range would be wider.
+    - It assumes AI buyers behave the same from month to month.
+    - The adjustment for skipping uses one AI share for everyone who skipped. When the share is changing, it would need to be redone for each month.
