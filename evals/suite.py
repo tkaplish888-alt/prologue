@@ -119,6 +119,11 @@ _KINDS = [
 BUDGET_SCENARIOS = {f"{kind}_{seed}": {"about": about, "demo": {**demo, "seed": seed}}
                     for kind, about, demo, seeds in _KINDS for seed in seeds}
 ALL_SCENARIOS = {**SCENARIOS, **BUDGET_SCENARIOS}
+# Claude Sonnet 5.5, dollars per million tokens, checked 2026-12-29.
+PRICE = {"input": 2.0, "output": 10.0}
+# No new run starts once the budget test has spent this much. Runs already going
+# can add about a dollar.
+BUDGET_LIMIT = 10.0
 SIDES = {"without": False, "with": True, "survey": "survey_only"}
 
 # Fixed 2026-12-29, before any budget test run.
@@ -261,7 +266,8 @@ def instructions_id(with_estimate: bool) -> str:
 
 
 def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int = 4,
-            sides=("without", "with"), folder_name: str = "compare") -> dict:
+            sides=("without", "with"), folder_name: str = "compare",
+            limit: float = float("inf")) -> dict:
     """Each scenario with and without the AI estimate, `repeats` times each.
 
     Both sides get the same account, so the tool is the only planned difference.
@@ -269,12 +275,19 @@ def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int
     """
     top, write_up = {"compare": (COMPARE, compare_report), "budget": (BUDGET, budget_report)}[folder_name]
 
+    spent = []
+
     def one(job):
         side, name, n = job
         folder = top / side / f"{name}_{n}"
         done = folder / "result.json"
         if done.exists():
-            return json.loads(done.read_text())
+            r = json.loads(done.read_text())
+            spent.append(dollars(r.get("tokens")))
+            return r
+        if sum(spent) >= limit:
+            print(f"SKIPPED {side} {name} {n}: spending limit reached", flush=True)
+            return None
         cfg = copy.deepcopy(base_cfg)
         cfg["agent"]["ai_estimate"] = SIDES[side]
         try:
@@ -282,9 +295,10 @@ def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int
         except Exception as e:  # one failed run shouldn't lose the others
             print(f"FAILED {side} {name} {n}: {type(e).__name__}: {str(e)[:200]}", flush=True)
             return None
+        spent.append(dollars(r["tokens"]))
         r.update({"side": side, "repeat": n, "instructions": instructions_id(side != "without")})
         done.write_text(json.dumps(r, indent=2))
-        print(f"{side} {name} {n}: {sum(r['checks'].values())}/{len(r['checks'])}", flush=True)
+        print(f"{side} {name} {n}: {sum(r['checks'].values())}/{len(r['checks'])}, ${sum(spent):.2f} so far", flush=True)
         return r
 
     jobs = [(side, name, n) for n in range(1, repeats + 1) for name in names for side in sides]
@@ -293,6 +307,10 @@ def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int
     top.mkdir(parents=True, exist_ok=True)
     (top / "RESULTS.md").write_text(write_up(finished, len(jobs)))
     return {"finished": len(finished), "planned": len(jobs)}
+
+
+def dollars(tokens: dict | None) -> float:
+    return sum((tokens or {}).get(k, 0) * PRICE[k] for k in PRICE) / 1e6
 
 
 def right_google_call(result: dict) -> bool:
@@ -338,7 +356,7 @@ def budget_report(finished: list[dict], planned: int) -> str:
     versions = {side: sorted({r["instructions"] for r in finished if r["side"] == side}) for side in names}
     lines += ["", "Instructions used, by fingerprint: " + "; ".join(f"{s} {', '.join(v)}" for s, v in versions.items()) + ".",
               "", f"Tokens: {sum(r['tokens']['input'] for r in finished):,} in, "
-                  f"{sum(r['tokens']['output'] for r in finished):,} out."]
+                  f"{sum(r['tokens']['output'] for r in finished):,} out, about ${sum(dollars(r['tokens']) for r in finished):.2f}."]
     return "\n".join(lines) + "\n"
 
 
@@ -444,7 +462,7 @@ def main():
         import anthropic
         client = anthropic.Anthropic(max_retries=5)
     if args.budget:
-        done = compare(client, base, names, 1, sides=tuple(SIDES), folder_name="budget")
+        done = compare(client, base, names, 1, sides=tuple(SIDES), folder_name="budget", limit=BUDGET_LIMIT)
         print((BUDGET / "RESULTS.md").read_text())
         if done["finished"] < done["planned"]:
             raise SystemExit(1)

@@ -201,6 +201,9 @@ def test_budget_run_covers_all_three_sides(cfg, tmp_path, monkeypatch):
                for s in ("with", "survey")}
     assert methods == {"with": None, "survey": "survey only"}
     assert "| Shop |" in (tmp_path / "RESULTS.md").read_text()
+    # At the spending limit nothing new starts, and finished runs are kept.
+    done = suite.compare(None, cfg, [shop], 2, sides=("with",), folder_name="budget", limit=0)
+    assert done == {"finished": 1, "planned": 2}
 
 
 def test_budget_verdict():
