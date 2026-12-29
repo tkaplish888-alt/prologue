@@ -32,6 +32,7 @@ CHECK_SEEDS = range(100, 120)  # 20 fresh company histories
 SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
 STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
+RULE_SEEDS = range(500, 510)  # 10 more, for checking when the tool should refuse
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
 
@@ -374,15 +375,58 @@ def grade_models_seed(seed: int, answers) -> list[dict]:
     return rows
 
 
+def on_every_seed(grade_one, *args) -> pd.DataFrame:
+    """Run one of the tests above on all 20 histories."""
+    with ProcessPoolExecutor() as pool:
+        jobs = [pool.submit(grade_one, seed, *args) for seed in STRESS_SEEDS]
+        table = pd.DataFrame([row for job in jobs for row in job.result()])
+    estimate = "share" if "share" in table else "model"
+    table[f"{estimate}_miss"] = (table[estimate] - table["true"]).abs()
+    table["survey_miss"] = (table["survey"] - table["true"]).abs()
+    return table
+
+
+def grade_rule(table: pd.DataFrame) -> pd.Series:
+    """How often "I can't answer" is right. A bad estimate is off by more than
+    10 points, about 500 people out of 5,100."""
+    from .stress import reasons_not_to_answer
+
+    refused = pd.Series([bool(reasons_not_to_answer(r.answers, r.low / 100, r.high / 100))
+                         for r in table.itertuples()], index=table.index)
+    bad = table["model_miss"] > 10
+    return pd.Series({"estimates": len(table), "bad": bad.sum(),
+                      "bad_blocked": (bad & refused).sum(), "usable": (~bad).sum(),
+                      "usable_blocked": (~bad & refused).sum()})
+
+
 def stress_main() -> None:
     from .stress import ANSWERS, MISSING, STRENGTHS
 
     print("SYNTHETIC DATA. The corrected model under stress, 20 fresh histories each.")
+    print("All numbers are percentages of the unclear sign-ups. The full grid takes a while.")
+
+    print("\n=== AI buyers who skip act less and less like those who answer")
+    split = on_every_seed(grade_split_seed, [1.0, 0.5, 0.25, 0.0])
+    print(split.groupby("skipper_strength").mean().drop(columns=["seed", "signups"]).round(1).to_string())
+
+    print("\n=== Train on one company, test on another")
+    pairs = on_every_seed(grade_companies_seed).groupby(["test", "train"])
+    print(pairs[["true", "survey", "model", "model_miss"]].mean().round(1).to_string())
+    print(pairs["model"].agg(["min", "max"]).round(1).to_string())
+
+    print("\n=== Logistic regression against gradient boosting")
+    models = pd.concat([on_every_seed(grade_models_seed, ANSWERS), on_every_seed(grade_models_seed, [8000])])
+    print(models.pivot_table(index=["data", "answers"], columns="model",
+                             values=["auc", "share_miss"]).round(2).to_string())
+
+    print("\n=== Every combination of clue strength, answers and missing visits")
     table = grade_stress(STRENGTHS, ANSWERS, MISSING)
-    table.round(2).to_csv(DATA / "stress_results.csv", index=False)
     summary = table.groupby(["missing", "answers", "strength"])[
         ["model_miss", "survey_miss", "model_closer", "truth_in_range", "range_width"]].mean()
     print(summary.round(2).to_string())
+
+    print("\n=== Does \"I can't answer\" block the bad estimates? On 10 histories not used to choose it")
+    print(grade_rule(grade_stress(STRENGTHS, ANSWERS, [0.0], RULE_SEEDS)).to_string())
 
 
 def main() -> None:

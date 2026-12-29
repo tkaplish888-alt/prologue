@@ -11,7 +11,7 @@ from hidden_source.correct import compare_models
 from hidden_source.generate import add_combinations, generate, generate_split, load_config
 from hidden_source.model import clue_columns, fit_and_estimate, weights
 from hidden_source.stress import (VISIT_CLUES, company_config, estimates, hide_visits, keep_answers,
-                                  mark_unknown_clues, stress_config, transfer_share)
+                                  mark_unknown_clues, reasons_not_to_answer, stress_config, transfer_share)
 from test_hidden_source_model import toy
 
 
@@ -102,3 +102,15 @@ def test_combinations_move_clues_without_adding_any():
     assert after.loc[ai, "viewed_comparison"].sum() == before.loc[ai, "viewed_comparison"].sum()
     together = after.loc[ai, "viewed_comparison"] & after.loc[ai, "first_visit"]
     assert together.sum() == after.loc[ai, "viewed_comparison"].sum()
+
+
+def test_tool_refuses_few_answers_and_wide_ranges():
+    assert reasons_not_to_answer(500, 0.25, 0.35) == []
+    assert len(reasons_not_to_answer(499, 0.25, 0.35)) == 1
+    assert len(reasons_not_to_answer(2000, 0.10, 0.30)) == 1
+    assert len(reasons_not_to_answer(100, 0.05, 0.60)) == 2
+
+
+def test_tool_cannot_catch_a_narrow_wrong_range():
+    """The known blind spot: the truth is 35%, but nothing visible says so."""
+    assert reasons_not_to_answer(1700, 0.048, 0.059) == []

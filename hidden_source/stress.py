@@ -33,6 +33,11 @@ MISSING = [0.0, 0.2, 0.4, 0.6]
 # as often as most others.
 ANSWER_BOOST = 1.35
 
+# When the tool must say "I can't answer". Chosen 2026-12-29 from the stress test.
+# 0.15 is 15 percentage points, or about 770 people out of 5,100 sign-ups.
+MIN_ANSWERS = 500
+MAX_RANGE_WIDTH = 0.15
+
 VISIT_CLUES = ["first_visit", "earlier_touches", "days_to_signup", "viewed_comparison",
                "review_site_visit", "pages_viewed", "return_visits"]
 
@@ -102,3 +107,17 @@ def transfer_share(trained: Result, unclear: pd.DataFrame) -> float:
     people who skipped, because two companies rarely have the same share."""
     p = trained.model.predict_proba(clue_columns(unclear))[:, 1]
     return float(shift_to_fit(p, trained.train["label"].mean()).mean())
+
+
+def reasons_not_to_answer(answers: int, low: float, high: float) -> list[str]:
+    """Why the tool can't answer, or an empty list if it can.
+
+    It uses only what a real company can see. It can't notice when AI buyers who
+    skip behave differently from those who answer: that range is narrow and wrong.
+    """
+    reasons = []
+    if answers < MIN_ANSWERS:
+        reasons.append(f"only {answers} survey answers, and it needs {MIN_ANSWERS}")
+    if high - low > MAX_RANGE_WIDTH:
+        reasons.append("the range is too wide to act on")
+    return reasons

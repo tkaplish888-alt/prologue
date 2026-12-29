@@ -65,3 +65,27 @@ Average estimate over 10 fresh histories, in percent. The true share is about 35
 - **Logistic regression is kept over gradient boosting.** On held-back answers it scores 0.76 against 0.73 on Strong, and it scored higher in 9 of 10 fresh histories at every level. The clues here work mostly on their own, so there are few combinations to learn. Compare the two again on real data.
 - **Calibration.** On held-back survey answers the probabilities match on Strong, so they aren't rescaled. For people who skipped they run far too low until the correction, then slightly low. A real company could only run the first check, so a pass there doesn't prove the second.
 - The test of a decision model against the keyword rules moved to version 6. Perfect sorting would raise the estimate by about one point.
+
+**Version 5: stress test.** Makes the model's life harder one way at a time, to find where it stops being reliable.
+
+```bash
+python -m hidden_source.grade --stress   # every test below, 20 fresh histories each. Slow: expect 30 minutes or more
+```
+
+Typical miss in percentage points, by clue strength (0 = AI buyers act like everyone else, 1 = strong clues). The survey alone always misses by about 19.
+
+| Survey answers | 0 | 0.2 | 0.4 | 0.6 | 0.8 | 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 | 17 | 19 | 17 | 19 | 13 | 16 |
+| 250 | 17 | 18 | 16 | 13 | 10 | 7 |
+| 500 | 19 | 15 | 12 | 7 | 8 | 5 |
+| 1,000 | 17 | 16 | 12 | 6 | 6 | 5 |
+| 2,000 | 16 | 13 | 8 | 5 | 4 | 4 |
+
+- **It needs enough answers and clues that differ.** Plenty of one doesn't make up for lacking the other.
+- **Random missing visits do little harm when the rest is strong.** With 2,000 answers, strong clues and 60% of visits hidden, it still beats the survey in 20 of 20 histories. With fewer answers or weaker clues, missing visits hurt more.
+- **It fails without warning when AI buyers who skip act like everyone else.** It estimates 5%, against a true 35% and 16% for the survey, with a range of 5 to 6. No range can show this. A real company could contact a random group of people who skipped and ask them.
+- **A borrowed model isn't safe.** Trained on the B2B tool and tested on the $180 shop (`shop.yaml`), estimates run from 0% to 56% (true share 29%). The other way round, they were too high in all 20 histories (47% on average, true share 35%), partly because only AI buyers arrive direct in the shop. Retrained on its own answers, each company's typical miss is about 3 points.
+- **Neither model is best everywhere.** On a dataset where clues only work in pairs, gradient boosting gets closer from about 1,000 to 2,000 answers and overfits below that. On the usual data, logistic regression gives closer totals. Compare both on each company's own answers.
+
+**When the tool says "I can't answer":** fewer than 500 survey answers, or a range wider than 15 points. On 300 estimates that weren't used to choose the rule, it blocked 140 of the 146 bad ones (off by more than 10 points) and 107 of the 154 usable ones. With 60% of visits hidden, it blocked 371 of 385 bad ones and 175 of 215 usable ones. It can't catch the case where skippers behave differently.
