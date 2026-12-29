@@ -38,6 +38,7 @@ class ToolBox:
     tests: list = field(default_factory=list)
     memo: dict | None = None
     ai_estimate: dict | None = None  # version 6: saved by hidden_source/account.py before the run
+    tokens: dict | None = None       # what the run used, for working out its cost
 
     def __post_init__(self):
         self.paid = self.data.meta["paid_channels"]
@@ -165,11 +166,18 @@ class ToolBox:
         e = self.ai_estimate
         note = ("Synthetic data. An average over the whole period, not this week. "
                 "It says where sales started, not what caused them.")
+        cost = dict(e.get("google_cost") or {"can_compare": False, "reason": "no data"})
         if not e["reliable"]:
+            # The AI share stays hidden, inside the cost comparison too. The change in
+            # cost has its own safeguard: two methods must agree before it counts.
+            for period in ("before", "now"):
+                if period in cost:
+                    cost[period] = {k: v for k, v in cost[period].items() if k != "ai_part"}
             return {"reliable": False, "reasons": e["reasons"],
-                    "note": "The tool can't answer. Treat the AI share as unknown."}
+                    "note": "The tool can't say how big the AI share is. Treat it as unknown.",
+                    "google_cost": cost}
         keep = ("reliable", "period", "ai_share", "range", "survey_share", "taken_from", "part_of_channel")
-        return {**{k: e[k] for k in keep}, "note": note}
+        return {**{k: e[k] for k in keep}, "note": note, "google_cost": cost}
 
     def get_ledger(self) -> dict:
         return {"mode": self.cfg["action_mode"], "daily_budgets": self.ledger["daily_budgets"],
@@ -256,4 +264,4 @@ TOOLS = [
 ]
 
 # Offered only when agent.ai_estimate is true in config.yaml.
-ESTIMATE_TOOL = {"name": "estimate_hidden_sources", "description": "Estimated share of all sales that started with an AI assistant but were recorded as Google or direct, from survey answers and website behavior. Returns the share with its range, the survey's own share for comparison, where those sales were recorded (taken_from), and how much of each channel's recorded sales they make up (part_of_channel). When reliable is false it gives reasons and no numbers.", "input_schema": _schema({})}
+ESTIMATE_TOOL = {"name": "estimate_hidden_sources", "description": "Estimated share of all sales that started with an AI assistant but were recorded as Google or direct, from survey answers and website behavior. Returns the share with its range, the survey's own share for comparison, where those sales were recorded (taken_from), and how much of each channel's recorded sales they make up (part_of_channel). When reliable is false it gives reasons and no share. google_cost compares what each real Google sale cost in the last 3 weeks with the weeks before, after taking out sales that started with AI and sales another channel touched first. rose_40_percent is true when that cost is up about 40% or more.", "input_schema": _schema({})}

@@ -17,6 +17,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --stress   (version 5, slow)
      python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
      python -m hidden_source.grade --account  (version 6)
+     python -m hidden_source.grade --cost     (version 6, does it spot Google's hidden cost rise?)
      python -m hidden_source.grade --sorter   (version 6, keyword rules against Claude. Needs an API key)
 """
 
@@ -481,6 +482,71 @@ def grade_account_seed(seed: int, changes: dict | None = None, name: str = "fres
             "low": low * 100, "high": high * 100, "reliable": e["reliable"], "reasons": "; ".join(e["reasons"])}
 
 
+NO_PROBLEMS = {name: {"enabled": False} for name in ("meta_cpa_doubles", "linkedin_no_results", "google_promo_spike")}
+
+
+def _google_problem(efficiency: float) -> dict:
+    return {**NO_PROBLEMS, "meta_cpa_doubles": {"enabled": True, "channel": "google_search",
+                                                "efficiency": efficiency, "from_day": 60}}
+
+
+# Google's real cost per sale goes up by 1 / efficiency from day 60 of 90.
+COST_CASES = {
+    "Google's real cost doubles": {"planted": _google_problem(0.5)},
+    "Google's real cost rises 54%": {"planted": _google_problem(0.65)},
+    "healthy, AI grows from 5% to 40%": {"planted": NO_PROBLEMS},
+    "healthy, AI grows from 20% to 60%": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.2, "agent_share_end": 0.6}},
+    "healthy, AI steady at 25%": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.25, "agent_share_end": 0.25}},
+    "healthy, almost no AI": {"planted": NO_PROBLEMS, "dark_funnel": {"agent_share_start": 0.02, "agent_share_end": 0.05}},
+    "Google fine, Meta and LinkedIn in trouble": {},
+}
+COST_SEEDS = range(920, 960)  # 40 more. Seeds 900 to 919 were used while building it
+
+
+def grade_cost_seed(case: str, seed: int) -> dict:
+    """Does the before-and-now comparison spot Google's real cost rise? The case says
+    whether there was one, so truth_conversions.csv isn't needed."""
+    import tempfile
+    from pathlib import Path
+
+    import yaml
+
+    from evals.suite import _merge
+    from sources.demo_generator import generate_history
+    from sources.demo_visits import write_visits
+
+    from .account import google_cost_change, load_account
+
+    demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
+    demo = _merge({**demo, "seed": seed}, COST_CASES[case])
+    with tempfile.TemporaryDirectory() as folder:
+        generate_history(demo, Path(folder))
+        write_visits(demo, Path(folder))
+        daily = pd.read_csv(Path(folder) / "daily.csv")
+        c = google_cost_change(load_account(folder), daily, seed)
+    google = daily[daily["channel"] == "google_search"].groupby("date")[["spend", "conversions"]].sum()
+    week = pd.to_datetime(google.index) - pd.to_timedelta(pd.to_datetime(google.index).weekday, unit="D")
+    recent = week >= sorted(week.unique())[-3]
+    cost = lambda rows: rows["spend"].sum() / rows["conversions"].sum()
+    return {"case": case, "seed": seed, "reported": cost(google[recent]) / cost(google[~recent]), **c}
+
+
+def cost_main() -> None:
+    print("SYNTHETIC DATA. Google's cost per sale, last 3 weeks against before. 40 new shops per case.")
+    jobs = [(case, seed) for case in COST_CASES for seed in COST_SEEDS]
+    with ProcessPoolExecutor() as pool:
+        table = pd.DataFrame(list(pool.map(grade_cost_seed, *zip(*jobs), chunksize=8)))
+    table["alarm_reported"] = table["reported"] >= 1.4
+    table["alarm_ai_left_in"] = table["change_with_ai_left_in"] >= 1.4
+    table["alarm"] = table["rose_40_percent"].fillna(False).astype(bool)
+    table["alarm_survey_only"] = table["change_using_survey_only"] >= 1.4
+    by_case = table.groupby("case", sort=False)
+    print("\nAverage change (1.00 = no change)")
+    print(by_case[["reported", "change_with_ai_left_in", "change", "change_using_survey_only"]].mean().round(2).to_string())
+    print("\nHow many of 40 shops raise the 40% alarm")
+    print(by_case[["can_compare", "alarm_reported", "alarm_ai_left_in", "alarm", "alarm_survey_only"]].sum().to_string())
+
+
 def account_main() -> None:
     from evals.suite import SCENARIOS
 
@@ -591,7 +657,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--sorter" in sys.argv:
+    if "--cost" in sys.argv:
+        cost_main()
+    elif "--sorter" in sys.argv:
         sorter_main()
     elif "--account" in sys.argv:
         account_main()

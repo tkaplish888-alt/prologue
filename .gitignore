@@ -6,3 +6,5 @@ evals/runs/*/data/
 evals/runs/*/state/
 evals/compare/*/*/data/
 evals/compare/*/*/state/
+evals/budget/*/*/data/
+evals/budget/*/*/state/

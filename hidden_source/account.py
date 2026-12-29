@@ -16,12 +16,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .correct import corrected_range, skipper_probabilities
-from .model import fit_and_estimate
-from .stress import reasons_not_to_answer
-from .survey import count_answers, unclear_only
+from .correct import corrected_range, shift_to_fit, skipper_probabilities
+from .model import clue_columns, fit_and_estimate
+from .stress import MIN_ANSWERS, reasons_not_to_answer
+from .survey import bootstrap_range, count_answers, unclear_only
 
 RECORDED_AS = {"google_search": "google", "direct": "direct"}
+
+# Google's cost, now against before (Tonishqa's idea: split the estimate by period).
+NOW_WEEKS = 3        # "now" is the last 3 weeks, the same as the agent's own cost rule
+ALL_WEEKS = 13       # "before" is the rest of the last 13 weeks
+COST_RISE = 1.4      # the agent's existing rule: a cost rise of about 40%
+MIN_GOOGLE_ANSWERS = 100  # survey answers needed from Google buyers in the last 3 weeks
 
 
 def load_account(data_dir: Path) -> pd.DataFrame:
@@ -88,10 +94,105 @@ def estimate_account(sales: pd.DataFrame, seed: int, repeats: int = 200) -> dict
     }
 
 
-def save_estimate(data_dir: Path, out_file: Path, seed: int) -> dict:
+def _week(dates) -> pd.Series:
+    days = pd.to_datetime(dates)
+    return days - pd.to_timedelta(days.dt.weekday, unit="D")
+
+
+def google_cost_change(sales: pd.DataFrame, daily: pd.DataFrame, seed: int, survey_only: bool = False) -> dict:
+    """What each real Google sale cost in the last 3 weeks, against the weeks before.
+
+    One average can't show a recent change. So the model still learns from every
+    answer, but each 3-week block of people who skipped gets its own adjustment,
+    and the chances are added up separately for "before" and "now".
+
+    A Google sale counts here if no other channel's click came first, minus its
+    chance of having started with AI. That leaves out people like Ana, who came
+    from the newsletter and then searched on Google.
+
+    The same sum is done a second time with survey answers alone. The rise only
+    counts if both agree, so one shaky number can't cut a budget.
+
+    `survey_only` is the rival in the budget test: the same alarm without the model.
+    """
+    unclear = unclear_only(sales)
+    answers = count_answers(unclear)["with_followup"]
+    if answers.sum() < 5:
+        return {"can_compare": False, "reason": "too few survey answers name AI"}
+    google = daily[daily["channel"] == "google_search"]
+    google = google.assign(week=_week(google["date"]))
+    weeks = sorted(google["week"].unique())[-ALL_WEEKS:]
+    position = _week(unclear["date"]).map({w: i for i, w in enumerate(reversed(weeks))})
+    unclear, position = unclear[position.notna()], position.dropna()
+    block = position // NOW_WEEKS
+    skipped = unclear["survey_answer"] == ""
+    alone = (unclear["recorded_source"] == "google") & (unclear["earlier_touches"] == 0)
+    if (alone & ~skipped & (block == 0)).sum() < MIN_GOOGLE_ANSWERS or block.nunique() < 2:
+        return {"can_compare": False, "reason": "too few recent survey answers from Google buyers"}
+
+    fitted = fit_and_estimate(unclear_only(sales), seed, "with_followup")
+    learned_share = fitted.train["label"].mean()
+    p = pd.Series(fitted.model.predict_proba(clue_columns(fitted.skipped))[:, 1], index=fitted.skipped.index)
+    by_model = answers.astype(float).reindex(unclear.index)
+    by_survey = pd.Series(0.0, index=unclear.index)
+    for b in block.unique():
+        people = skipped & (block == b)
+        if people.any():
+            by_model[people] = shift_to_fit(p[unclear.index[people]].to_numpy(), learned_share)
+        people = alone & (block == b)
+        if (people & ~skipped).any():
+            by_survey[people] = answers.reindex(unclear.index[people & ~skipped]).mean()
+
+    def cost(is_now: bool, ai_chance: pd.Series) -> float:
+        people = alone & ((block == 0) == is_now)
+        spend = google.loc[google["week"].isin(weeks[-NOW_WEEKS:] if is_now else weeks[:-NOW_WEEKS]), "spend"].sum()
+        return float(spend / (1 - ai_chance[people]).sum())
+
+    # Looked up when called, so `used` below decides whose chances these are.
+    def ai_part(is_now: bool) -> float:
+        return round(float(used[alone & ((block == 0) == is_now)].mean()), 2)
+
+    used = by_survey if survey_only else by_model
+    nobody = pd.Series(0.0, index=unclear.index)
+    model, survey, uncorrected = (cost(True, x) / cost(False, x) for x in (by_model, by_survey, nobody))
+    return {
+        "can_compare": True,
+        "before": {"from": str(weeks[0].date()), "ai_part": ai_part(False), "cost_per_sale": round(cost(False, used), 2)},
+        "now": {"from": str(weeks[-NOW_WEEKS].date()), "ai_part": ai_part(True), "cost_per_sale": round(cost(True, used), 2)},
+        "change": round(survey if survey_only else model, 2),
+        "change_using_survey_only": round(survey, 2),
+        "change_with_ai_left_in": round(uncorrected, 2),
+        "rose_40_percent": bool(survey >= COST_RISE and (survey_only or model >= COST_RISE)),
+    }
+
+
+def survey_estimate(sales: pd.DataFrame, seed: int) -> dict:
+    """The rival in the budget test: the survey with its follow-up, and no model.
+    It assumes people who skipped have the same mix as people who answered."""
+    unclear = unclear_only(sales)
+    answers = count_answers(unclear)["with_followup"]
+    low, high = bootstrap_range(answers, np.random.default_rng(seed))
+    of_all = len(unclear) / len(sales)
+    source = unclear["recorded_source"].replace({"google": "google_search"})
+    part = answers.groupby(source[answers.index]).mean()
+    total = part * source.value_counts()
+    enough = len(answers) >= MIN_ANSWERS
+    return {"label": "synthetic data", "method": "survey only",
+            "period": [sales["date"].min(), sales["date"].max()],
+            "sales": len(sales), "survey_answers": len(answers), "reliable": enough,
+            "reasons": [] if enough else [f"only {len(answers)} survey answers, and it needs {MIN_ANSWERS}"],
+            "ai_share": round(answers.mean() * of_all, 3), "range": [round(low * of_all, 3), round(high * of_all, 3)],
+            "survey_share": round(answers.mean() * of_all, 3),
+            "taken_from": (total / total.sum()).round(2).to_dict(), "part_of_channel": part.round(2).to_dict()}
+
+
+def save_estimate(data_dir: Path, out_file: Path, seed: int, survey_only: bool = False) -> dict:
     """The weekly step: read the shop's files, estimate, save."""
     if (Path(data_dir) / "visits.csv").exists():
-        result = estimate_account(load_account(data_dir), seed)
+        sales = load_account(data_dir)
+        result = survey_estimate(sales, seed) if survey_only else estimate_account(sales, seed)
+        result["google_cost"] = google_cost_change(sales, pd.read_csv(Path(data_dir) / "daily.csv"),
+                                                   seed, survey_only)
     else:
         result = {"reliable": False, "reasons": ["there is no website behavior data for this account"]}
     Path(out_file).write_text(json.dumps(result, indent=2))

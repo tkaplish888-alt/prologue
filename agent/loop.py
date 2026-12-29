@@ -45,7 +45,9 @@ The AI estimate (estimate_hidden_sources). Call it once per run, before you judg
 - Sales that started with AI but were recorded as Google flatter Google's numbers. Use part_of_channel to work out what Google's CPA and ROAS look like without them.
 - When the estimate and survey_share differ, don't assume the survey is the wrong one. Give both and say the truth could be either.
 - It is an average over the whole period. Don't present it as this week's share.
-- If reliable is false, say in the memo that the AI share can't be estimated and why. Don't give a number of your own.
+- google_cost.rose_40_percent decides your 40% cost rule for Google, because Google's reported CPA can look flat while AI-started sales hide a rise. If it is true, trim Google 15 to 30% now and recommend a test, even if its ROAS is above target and its reported CPA is flat. If it is false, don't cut Google for rising cost unless its reported CPA breaks the 40% rule by itself. Its cost_per_sale counts fewer sales than Google's reported CPA, so compare before with now, never with the reported CPA.
+- It mostly catches big jumps, around a doubling, and often misses smaller rises. If it is false, say so in the memo in one line.
+- If reliable is false, say in the memo that the AI share can't be estimated and why. Don't give a number of your own. google_cost still applies.
 - Say "started with AI", never "caused by AI"."""
 
 
@@ -62,6 +64,7 @@ def run_loop(client, box: ToolBox, model: str, max_tool_calls: int, kickoff: str
     """Run until write_memo succeeds. Returns the trace."""
     messages = [{"role": "user", "content": kickoff}]
     trace, calls = [], 0
+    box.tokens = {"input": 0, "output": 0}
     system = SYSTEM + (ESTIMATE_RULES if box.ai_estimate is not None else "")
     forced = False
     while box.memo is None:
@@ -69,6 +72,9 @@ def run_loop(client, box: ToolBox, model: str, max_tool_calls: int, kickoff: str
         # Past the step cap we nudge in text and give it a few more turns.
         resp = client.messages.create(model=model, max_tokens=8000, system=system,
                                       tools=box.tools, messages=messages)
+        if usage := getattr(resp, "usage", None):
+            box.tokens["input"] += usage.input_tokens
+            box.tokens["output"] += usage.output_tokens
         # Send the assistant turn back exactly as returned. Thinking blocks carry
         # a signature the API checks, so they must not be rebuilt or stripped.
         messages.append({"role": "assistant", "content": resp.content})

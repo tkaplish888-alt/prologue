@@ -66,7 +66,8 @@ def _ai_estimate(cfg: dict, data_dir: Path, out_dir: Path) -> dict | None:
 
     if cfg["data_source"] == "demo":
         write_visits(cfg["demo"], data_dir)
-    return save_estimate(data_dir, out_dir / "hidden_sources.json", cfg["demo"]["seed"])
+    return save_estimate(data_dir, out_dir / "hidden_sources.json", cfg["demo"]["seed"],
+                         survey_only=cfg["agent"]["ai_estimate"] == "survey_only")
 
 
 def run(client, cfg: dict, root: Path = ROOT) -> dict:
@@ -103,7 +104,7 @@ def run(client, cfg: dict, root: Path = ROOT) -> dict:
         "confidence": box.memo["overall_confidence"],
         "moves": [{**m, "applied": applied} for m in moves], "tests": box.tests,
         "flag_verdicts": box.memo["flag_verdicts"], "flags": box.flags,
-        "tool_calls": len(trace), "tools_used": [t["tool"] for t in trace],
+        "tokens": box.tokens, "tool_calls": len(trace), "tools_used": [t["tool"] for t in trace],
     }
     log.append(entry)
     (STATE / "agent_log.json").write_text(json.dumps(log, indent=2))

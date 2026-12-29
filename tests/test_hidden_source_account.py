@@ -135,3 +135,82 @@ def test_compare_runs_both_sides_and_resumes(cfg, tmp_path, monkeypatch):
     sides = {s: json.loads((tmp_path / s / "healthy_account_1" / "result.json").read_text())["instructions"]
              for s in ("with", "without")}
     assert sides["with"] != sides["without"]
+
+
+# ---------- the before-and-now alarm ----------
+
+@pytest.fixture(scope="module")
+def expensive(cfg, tmp_path_factory):
+    """A shop used while building the alarm, where Google's real cost doubles."""
+    folder = tmp_path_factory.mktemp("expensive")
+    off = {"enabled": False}
+    demo = suite._merge({**cfg["demo"], "seed": 901}, {"planted": {
+        "meta_cpa_doubles": {"channel": "google_search", "efficiency": 0.5, "from_day": 60},
+        "linkedin_no_results": off, "google_promo_spike": off}})
+    generate_history(demo, folder)
+    write_visits(demo, folder)
+    return folder
+
+
+@pytest.mark.parametrize("survey_only", [False, True])
+def test_alarm_rings_when_googles_real_cost_doubles(expensive, account, tmp_path, survey_only):
+    cost = save_estimate(expensive, tmp_path / "e.json", 901, survey_only)["google_cost"]
+    assert cost["rose_40_percent"] and cost["change"] >= 1.4 > cost["change_with_ai_left_in"]
+    calm = save_estimate(account, tmp_path / "e.json", 42, survey_only)["google_cost"]
+    assert calm["can_compare"] and not calm["rose_40_percent"]
+
+
+def test_alarm_needs_enough_recent_answers(expensive):
+    from hidden_source.account import google_cost_change
+    sales = load_account(expensive)
+    recent = sales["date"] >= "2026-10-12"
+    sales.loc[recent, ["survey_answer", "followup_answer"]] = ""
+    assert google_cost_change(sales, pd.read_csv(expensive / "daily.csv"), 901)["can_compare"] is False
+
+
+def test_hidden_share_stays_hidden_in_the_cost_comparison(cfg, expensive, tmp_path):
+    e = save_estimate(expensive, tmp_path / "e.json", 901)
+    data = DemoSource(cfg, expensive).load()
+    shown = ToolBox(data, cfg, {"daily_budgets": {}}, [], ai_estimate={
+        **e, "reliable": False, "reasons": ["r"]}).call("estimate_hidden_sources", {})
+    assert shown["google_cost"]["rose_40_percent"]
+    assert "ai_part" not in json.dumps(shown) and "ai_share" not in shown
+
+
+def test_budget_rules():
+    problem = {"cut": "google_search"}
+    call = lambda exp, change: suite.right_google_call({"expected": exp, "google_change": change})
+    assert call(problem, -0.2) and not call(problem, 0) and not call(problem, -1)
+    assert call({"cut": None}, 0) and not call({"cut": "meta"}, -0.1)
+
+
+def test_budget_shops_are_new_and_balanced():
+    from hidden_source.grade import ACCOUNT_SEEDS, COST_SEEDS
+    seeds = {s["demo"]["seed"] for s in suite.BUDGET_SCENARIOS.values()}
+    assert len(seeds) == 12
+    assert not seeds & ({*ACCOUNT_SEEDS, *COST_SEEDS, *range(900, 920)} | {s["demo"]["seed"] for s in suite.SCENARIOS.values()})
+
+
+def test_budget_run_covers_all_three_sides(cfg, tmp_path, monkeypatch):
+    monkeypatch.setattr(suite, "BUDGET", tmp_path)
+    shop = "google_doubles_901"  # not one of the 12, so the real test stays unseen
+    monkeypatch.setitem(suite.ALL_SCENARIOS, shop, {"about": "x", "demo": {"seed": 901}})
+    done = suite.compare(ScriptedClaude(PLAN), cfg, [shop], 1, sides=tuple(suite.SIDES), folder_name="budget")
+    assert done == {"finished": 3, "planned": 3}
+    methods = {s: json.loads((tmp_path / s / f"{shop}_1/outputs/hidden_sources.json").read_text()).get("method")
+               for s in ("with", "survey")}
+    assert methods == {"with": None, "survey": "survey only"}
+    assert "| Shop |" in (tmp_path / "RESULTS.md").read_text()
+
+
+def test_budget_verdict():
+    def shop(side, i, change):
+        expensive = i < 6
+        return {"scenario": f"s{i}", "side": side, "google_change": change, "instructions": side,
+                "expected": {"cut": "google_search" if expensive else None}, "tokens": {"input": 1, "output": 1}}
+    runs = [shop(side, i, -0.2 if i < 6 and side != "without" else 0.0) for side in suite.SIDES for i in range(12)]
+    report = suite.budget_report(runs, 36)
+    assert "The alarm passes" in report and "does not earn" in report
+    # One healthy shop cut is enough to fail.
+    runs[23]["google_change"] = -0.2
+    assert "does not pass" in suite.budget_report(runs, 36)

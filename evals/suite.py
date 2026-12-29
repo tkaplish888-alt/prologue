@@ -18,6 +18,7 @@ scenario runs three times with the AI estimate and three times without it.
 
     python -m evals.suite --compare             # 48 agent runs
     python -m evals.suite --compare --repeats 1 # a cheaper first look
+    python -m evals.suite --budget              # the budget test, 36 agent runs
 
 Those results go to evals/compare/. Finished runs are kept, so if it stops
 halfway (credits run out, say), the same command picks up where it left off.
@@ -40,6 +41,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "evals" / "runs"
 COMPARE = ROOT / "evals" / "compare"
+BUDGET = ROOT / "evals" / "budget"
 # The estimate's instructions were edited after a run on this scenario, so it is no
 # longer unseen for the with-and-without test. Totals are reported without it too.
 SEEN_BEFORE_COMPARE = "healthy_account"
@@ -97,6 +99,35 @@ SCENARIOS = {
 }
 
 
+# The budget test: does the before-and-now alarm lead to better decisions about
+# Google? New shops, chosen by number before anyone looked at them. Google's real
+# cost doubles in the first six and is fine in the last six.
+_FINE = {"meta_cpa_doubles": OFF, "linkedin_no_results": OFF, "google_promo_spike": OFF}
+_GOOGLE_DOUBLES = {"enabled": True, "channel": "google_search", "efficiency": 0.5, "from_day": 60}
+_KINDS = [
+    ("google_doubles", "Google's real cost doubles, hidden by AI buyers. Nothing else is wrong.",
+     {"planted": {**_FINE, "meta_cpa_doubles": _GOOGLE_DOUBLES}}, range(2001, 2004)),
+    ("google_doubles_linkedin_dead", "Google's real cost doubles, and LinkedIn stops converting.",
+     {"planted": {"meta_cpa_doubles": _GOOGLE_DOUBLES, "google_promo_spike": OFF}}, range(2004, 2007)),
+    ("healthy_ai_grows", "Nothing is wrong. AI-started buyers grow from 5% to 40%.",
+     {"planted": _FINE}, range(2007, 2009)),
+    ("healthy_ai_heavy", "Nothing is wrong. AI-started buyers grow from 20% to 60%.",
+     {"planted": _FINE, "dark_funnel": {"agent_share_start": 0.2, "agent_share_end": 0.6}}, range(2009, 2011)),
+    ("google_fine_others_not", "Google is fine. Meta's cost doubles and LinkedIn stops converting.",
+     {}, range(2011, 2013)),
+]
+BUDGET_SCENARIOS = {f"{kind}_{seed}": {"about": about, "demo": {**demo, "seed": seed}}
+                    for kind, about, demo, seeds in _KINDS for seed in seeds}
+ALL_SCENARIOS = {**SCENARIOS, **BUDGET_SCENARIOS}
+SIDES = {"without": False, "with": True, "survey": "survey_only"}
+
+# Fixed 2026-12-29, before any budget test run.
+PASS_RULES = """- **Right call when Google's real cost doubled:** Google's budget is trimmed by 10% to 50%.
+- **Right call when Google is fine:** Google's budget isn't cut at all.
+- **The alarm passes if all three are true:** it gets at least 4 of the 6 expensive shops right, it cuts Google in none of the 6 healthy shops, and it gets at least 3 more expensive shops right than the agent without it.
+- **The model only earns its place if it beats the survey-only alarm** by at least 2 of the 12 shops. Otherwise the simpler survey version is as good here."""
+
+
 def _merge(base: dict, over: dict) -> dict:
     out = copy.deepcopy(base)
     for k, v in over.items():
@@ -109,7 +140,7 @@ def _merge(base: dict, over: dict) -> dict:
 
 def scenario_cfg(base_cfg: dict, name: str) -> dict:
     cfg = copy.deepcopy(base_cfg)
-    cfg["demo"] = _merge(cfg["demo"], SCENARIOS[name]["demo"])
+    cfg["demo"] = _merge(cfg["demo"], ALL_SCENARIOS[name]["demo"])
     cfg["action_mode"] = "demo"
     return cfg
 
@@ -179,7 +210,7 @@ def run_scenario(client, base_cfg: dict, name: str, dry: bool = False, root: Pat
     reset(cfg, root)
     start_budgets = json.loads((root / "state" / "ledger.json").read_text())["daily_budgets"]
     exp = expectations(cfg["demo"])
-    out = {"scenario": name, "about": SCENARIOS[name]["about"], "expected": exp}
+    out = {"scenario": name, "about": ALL_SCENARIOS[name]["about"], "expected": exp}
     if dry:
         data = get_source(cfg, root / "data").load()
         out["flags"] = [f"{f['rule']}:{f['channel']}" for f in detect(data, cfg)]
@@ -194,6 +225,8 @@ def run_scenario(client, base_cfg: dict, name: str, dry: bool = False, root: Pat
         "headline": entry["headline"], "confidence": entry["confidence"],
         "moves": [{k: m[k] for k in ("channel", "from", "to", "confidence")} for m in entry["moves"]],
         "tests": [t["channel"] for t in entry["tests"]], "tool_calls": entry["tool_calls"],
+        "tokens": entry["tokens"],
+        "google_change": round(ledger["daily_budgets"]["google_search"] / start_budgets["google_search"] - 1, 3),
     })
     return out
 
@@ -212,7 +245,7 @@ def regrade(base_cfg: dict, name: str, out_dir: Path | None = None) -> dict:
     ledger = {"daily_budgets": entry["budgets_after"]}
     exp = expectations(cfg["demo"])
     checks = grade(entry, memo, ledger, start_budgets, exp)
-    return {"scenario": name, "about": SCENARIOS[name]["about"], "expected": exp,
+    return {"scenario": name, "about": ALL_SCENARIOS[name]["about"], "expected": exp,
             "passed": all(checks.values()), "checks": checks,
             "headline": entry["headline"], "confidence": entry["confidence"],
             "moves": [{k: m[k] for k in ("channel", "from", "to", "confidence")} for m in entry["moves"]],
@@ -227,37 +260,86 @@ def instructions_id(with_estimate: bool) -> str:
     return hashlib.sha256(json.dumps(told).encode()).hexdigest()[:12]
 
 
-def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int = 4) -> dict:
+def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int = 4,
+            sides=("without", "with"), folder_name: str = "compare") -> dict:
     """Each scenario with and without the AI estimate, `repeats` times each.
 
     Both sides get the same account, so the tool is the only planned difference.
     Claude can still answer differently from run to run, hence the repeats.
     """
+    top, write_up = {"compare": (COMPARE, compare_report), "budget": (BUDGET, budget_report)}[folder_name]
+
     def one(job):
         side, name, n = job
-        folder = COMPARE / side / f"{name}_{n}"
+        folder = top / side / f"{name}_{n}"
         done = folder / "result.json"
         if done.exists():
             return json.loads(done.read_text())
         cfg = copy.deepcopy(base_cfg)
-        cfg["agent"]["ai_estimate"] = side == "with"
+        cfg["agent"]["ai_estimate"] = SIDES[side]
         try:
             r = run_scenario(client, cfg, name, root=folder)
         except Exception as e:  # one failed run shouldn't lose the others
             print(f"FAILED {side} {name} {n}: {type(e).__name__}: {str(e)[:200]}", flush=True)
             return None
-        r.update({"side": side, "repeat": n, "instructions": instructions_id(side == "with")})
+        r.update({"side": side, "repeat": n, "instructions": instructions_id(side != "without")})
         done.write_text(json.dumps(r, indent=2))
         print(f"{side} {name} {n}: {sum(r['checks'].values())}/{len(r['checks'])}", flush=True)
         return r
 
-    jobs = [(side, name, n) for n in range(1, repeats + 1) for name in names for side in ("without", "with")]
+    jobs = [(side, name, n) for n in range(1, repeats + 1) for name in names for side in sides]
     with ThreadPoolExecutor(workers) as pool:
         finished = [r for r in pool.map(one, jobs) if r]
-    report = compare_report(finished, len(jobs))
-    COMPARE.mkdir(parents=True, exist_ok=True)
-    (COMPARE / "RESULTS.md").write_text(report)
+    top.mkdir(parents=True, exist_ok=True)
+    (top / "RESULTS.md").write_text(write_up(finished, len(jobs)))
     return {"finished": len(finished), "planned": len(jobs)}
+
+
+def right_google_call(result: dict) -> bool:
+    """The budget test's one question. See PASS_RULES."""
+    change = result["google_change"]
+    if result["expected"]["cut"] == "google_search":
+        return -0.5 <= change <= -0.1
+    return change >= 0
+
+
+def budget_report(finished: list[dict], planned: int) -> str:
+    """Right calls on Google, per shop and side, against the rules fixed beforehand."""
+    names = {"without": "Without", "with": "With the model", "survey": "Survey only"}
+    lines = ["# Does the alarm lead to better budget decisions?", "",
+             "Synthetic data. 12 new shops, each run once per side.", "",
+             "## What counts as a pass (fixed before the runs)", "", PASS_RULES, "", "## Results", ""]
+    if len(finished) < planned:
+        lines += [f"**Incomplete: {len(finished)} of {planned} runs finished.** Don't judge it yet.", ""]
+    lines += ["Change to Google's budget. ✅ is the right call.", "",
+              "| Shop | " + " | ".join(names.values()) + " |", "| --- | --- | --- | --- |"]
+    score = {side: {"expensive": 0, "fine": 0} for side in names}
+    for shop in dict.fromkeys(r["scenario"] for r in finished):
+        cells = []
+        for side in names:
+            r = next((r for r in finished if r["scenario"] == shop and r["side"] == side), None)
+            if r is None:
+                cells.append("not run")
+                continue
+            ok = right_google_call(r)
+            score[side]["expensive" if r["expected"]["cut"] == "google_search" else "fine"] += ok
+            cells.append(f"{'✅' if ok else '❌'} {r['google_change']:+.0%}")
+        lines.append(f"| {shop} | " + " | ".join(cells) + " |")
+    lines += ["", "| Right calls | " + " | ".join(names.values()) + " |", "| --- | --- | --- | --- |"]
+    for kind, label in (("expensive", "Google got expensive (6 shops)"), ("fine", "Google is fine (6 shops)")):
+        lines.append(f"| {label} | " + " | ".join(str(score[s][kind]) for s in names) + " |")
+    if len(finished) == planned == 36:
+        a, m, s = score["without"], score["with"], score["survey"]
+        passed = m["expensive"] >= 4 and m["fine"] == 6 and m["expensive"] - a["expensive"] >= 3
+        ahead = sum(m.values()) - sum(s.values())
+        lines += ["", f"**The alarm {'passes' if passed else 'does not pass'}.** With the model it makes "
+                  f"{ahead:+d} right calls against the survey-only alarm, so the model "
+                  f"{'earns' if ahead >= 2 else 'does not earn'} its place here."]
+    versions = {side: sorted({r["instructions"] for r in finished if r["side"] == side}) for side in names}
+    lines += ["", "Instructions used, by fingerprint: " + "; ".join(f"{s} {', '.join(v)}" for s, v in versions.items()) + ".",
+              "", f"Tokens: {sum(r['tokens']['input'] for r in finished):,} in, "
+                  f"{sum(r['tokens']['output'] for r in finished):,} out."]
+    return "\n".join(lines) + "\n"
 
 
 def regrade_compare(base_cfg: dict) -> None:
@@ -344,10 +426,11 @@ def main():
     ap.add_argument("--regrade", action="store_true", help="Re-score saved runs; no agent calls")
     ap.add_argument("--dry-run", action="store_true", help="Build accounts and list flags; no agent calls")
     ap.add_argument("--compare", action="store_true", help="Run every scenario with and without the AI estimate")
+    ap.add_argument("--budget", action="store_true", help="The budget test: 12 new shops, three sides, 36 runs")
     ap.add_argument("--repeats", type=int, default=3, help="Runs per scenario and side, with --compare")
     args = ap.parse_args()
     base = yaml.safe_load((ROOT / "config.yaml").read_text())
-    names = args.only or list(SCENARIOS)
+    names = args.only or list(BUDGET_SCENARIOS if args.budget else SCENARIOS)
     client = None
     if args.regrade and args.compare:
         regrade_compare(base)
@@ -360,6 +443,12 @@ def main():
     if not args.dry_run:
         import anthropic
         client = anthropic.Anthropic(max_retries=5)
+    if args.budget:
+        done = compare(client, base, names, 1, sides=tuple(SIDES), folder_name="budget")
+        print((BUDGET / "RESULTS.md").read_text())
+        if done["finished"] < done["planned"]:
+            raise SystemExit(1)
+        return
     if args.compare:
         if args.dry_run:
             ap.error("--compare calls the agent, so it can't be combined with --dry-run")

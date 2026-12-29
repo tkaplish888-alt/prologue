@@ -59,4 +59,5 @@ agent:
   max_tool_calls: 15
   # Version 6: give the agent the estimate of sales that started with AI. Off until
   # the with-and-without test is done. Needs hidden_source/requirements.txt installed.
+  # "survey_only" is the same tool without the model, for the budget test.
   ai_estimate: false

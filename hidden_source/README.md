@@ -121,7 +121,18 @@ python -m evals.suite --compare           # the agent with and without the tool.
     - *Email's missing credit: spotted in 18 of 21 runs with the tool and 19 of 21 without.* The estimate only covers AI, so it can't show which sales email started.
     - The tool refused to answer in 4 of the 8 scenarios.
 - **One check was corrected after the runs.** "Explained the AI-driven buyers" looked for words such as "ChatGPT" and missed "started with AI", the wording the tool's instructions ask for. Before the correction, the tool side scored 176. Both sides were re-scored with the same check, without new agent runs.
-- **Possible next improvement, not built.** Tonishqa's idea: break the one estimate down by month. Train on all the survey answers together, then add up each person's AI chance month by month, so the agent can see a recent change that one average hides.
-    - Each month's total covers fewer people, so its range would be wider.
-    - It assumes AI buyers behave the same from month to month.
-    - The adjustment for skipping uses one AI share for everyone who skipped. When the share is changing, it would need to be redone for each month.
+
+**Version 6, second attempt: compare before with now.** Tonishqa's idea: one average can't show a change, so split it by period. The model still learns from every answer. The AI chances are then added up separately for the last 3 weeks and the weeks before.
+
+```bash
+python -m hidden_source.grade --cost   # does the alarm spot Google's hidden cost rise? Under a minute
+python -m evals.suite --budget         # does it lead to better budget decisions? 36 paid agent runs
+```
+
+- **The alarm:** Google's real cost per sale is up 40% or more, the agent's existing rule. It counts Google sales with no earlier click from another channel, minus AI. The survey-only version of the sum has to agree.
+- **Without the agent, on 40 new shops per case:** when Google's real cost doubles, it rings in 30 of 40. With AI left in, it rings in 0 of 40. When the cost rises 54%, it rings in only 3 of 40, so it's an alarm for big jumps.
+- **No false alarms in 164 healthy shops.** In another 36 healthy shops, almost all with very little AI, it couldn't compare, because fewer than 100 Google buyers had answered the survey in the last 3 weeks.
+- **The survey alone does slightly better here.** The same alarm without the model rings in 34 of 40 and 9 of 40, also with no false alarms. AI buyers in this shop answer as often as everyone else, so the survey has little to correct.
+- **Limits:** each period covers fewer people than the whole. It assumes AI buyers behave the same over time. The demo shop always records an earlier click for someone who came from an email or another ad first, and real tracking would miss some.
+- **When the overall share isn't reliable, the agent still sees the cost comparison,** because two methods must agree before the alarm rings. The share itself stays hidden.
+- **The budget test isn't run yet.** Its 12 shops are new, its instructions are frozen, and what counts as a pass was fixed first (`PASS_RULES` in `evals/suite.py`). It has three sides: no alarm, the alarm with the model, and the survey-only alarm.
