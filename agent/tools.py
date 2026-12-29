@@ -37,6 +37,7 @@ class ToolBox:
     staged: dict = field(default_factory=dict)
     tests: list = field(default_factory=list)
     memo: dict | None = None
+    ai_estimate: dict | None = None  # version 6: saved by hidden_source/account.py before the run
 
     def __post_init__(self):
         self.paid = self.data.meta["paid_channels"]
@@ -158,6 +159,18 @@ class ToolBox:
                 "response_rate": round(len(c) / len(self.data.conversions), 3),
                 "weekly_answer_share": _records(table)}
 
+    def estimate_hidden_sources(self) -> dict:
+        """The saved estimate. If it isn't reliable, the numbers are held back, so
+        the agent can't lean on them."""
+        e = self.ai_estimate
+        note = ("Synthetic data. An average over the whole period, not this week. "
+                "It says where sales started, not what caused them.")
+        if not e["reliable"]:
+            return {"reliable": False, "reasons": e["reasons"],
+                    "note": "The tool can't answer. Treat the AI share as unknown."}
+        keep = ("reliable", "period", "ai_share", "range", "survey_share", "taken_from", "part_of_channel")
+        return {**{k: e[k] for k in keep}, "note": note}
+
     def get_ledger(self) -> dict:
         return {"mode": self.cfg["action_mode"], "daily_budgets": self.ledger["daily_budgets"],
                 "min_roas_target": self.cfg.get("targets", {}).get("min_roas"),
@@ -201,9 +214,14 @@ class ToolBox:
 
     # ---------- dispatch ----------
 
+    @property
+    def tools(self) -> list[dict]:
+        """The tools Claude is offered. The estimate only appears when it's switched on."""
+        return TOOLS + ([ESTIMATE_TOOL] if self.ai_estimate is not None else [])
+
     def call(self, name: str, args: dict) -> dict:
         fn = getattr(self, name, None)
-        if name not in {t["name"] for t in TOOLS} or fn is None:
+        if name not in {t["name"] for t in self.tools} or fn is None:
             return {"error": f"Unknown tool {name}"}
         try:
             return fn(**args)
@@ -236,3 +254,6 @@ TOOLS = [
         "memo_markdown": {"type": "string"},
         "overall_confidence": CONF}, ["headline", "flag_verdicts", "memo_markdown", "overall_confidence"])},
 ]
+
+# Offered only when agent.ai_estimate is true in config.yaml.
+ESTIMATE_TOOL = {"name": "estimate_hidden_sources", "description": "Estimated share of all sales that started with an AI assistant but were recorded as Google or direct, from survey answers and website behavior. Returns the share with its range, the survey's own share for comparison, where those sales were recorded (taken_from), and how much of each channel's recorded sales they make up (part_of_channel). When reliable is false it gives reasons and no numbers.", "input_schema": _schema({})}

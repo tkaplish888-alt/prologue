@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import time
 
-from .tools import TOOLS, ToolBox
+from .tools import ToolBox
 
 SYSTEM = """You are Spend Agent, an autonomous analyst for a paid media account. You run once a week with no human in the loop. Nobody will answer questions; decide for yourself.
 
@@ -37,6 +37,17 @@ The memo (memo_markdown), under 350 words, for a growth lead to forward:
 Cite specific numbers for every claim. No vague lines like "performance is mixed". This account uses synthetic data; say so once at the top."""
 
 
+# Added to the instructions only when the estimate is switched on.
+ESTIMATE_RULES = """
+
+The AI estimate (estimate_hidden_sources). Call it once per run, before you judge any channel's efficiency:
+- Use the range, not only the single number. If a decision changes between the low and high end, recommend a test.
+- Sales that started with AI but were recorded as Google flatter Google's numbers. Use part_of_channel to work out what Google's CPA and ROAS look like without them.
+- It is an average over the whole period. Don't present it as this week's share.
+- If reliable is false, say in the memo that the AI share can't be estimated and why. Don't give a number of your own.
+- Say "started with AI", never "caused by AI"."""
+
+
 def _block(b) -> dict:
     """SDK content block -> plain dict we can store and send back."""
     if b.type == "text":
@@ -50,12 +61,13 @@ def run_loop(client, box: ToolBox, model: str, max_tool_calls: int, kickoff: str
     """Run until write_memo succeeds. Returns the trace."""
     messages = [{"role": "user", "content": kickoff}]
     trace, calls = [], 0
+    system = SYSTEM + (ESTIMATE_RULES if box.ai_estimate is not None else "")
     forced = False
     while box.memo is None:
         # No forced tool_choice: it isn't allowed alongside extended thinking.
         # Past the step cap we nudge in text and give it a few more turns.
-        resp = client.messages.create(model=model, max_tokens=8000, system=SYSTEM,
-                                      tools=TOOLS, messages=messages)
+        resp = client.messages.create(model=model, max_tokens=8000, system=system,
+                                      tools=box.tools, messages=messages)
         # Send the assistant turn back exactly as returned. Thinking blocks carry
         # a signature the API checks, so they must not be rebuilt or stripped.
         messages.append({"role": "assistant", "content": resp.content})

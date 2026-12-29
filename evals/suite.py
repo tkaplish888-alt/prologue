@@ -12,6 +12,16 @@ against what that scenario actually planted.
     python -m evals.suite --dry-run    # build accounts and check flags, no agent
 
 Results go to evals/results.json and evals/RESULTS.md.
+
+Version 6 of the hidden source model adds a with-and-without test: every
+scenario runs three times with the AI estimate and three times without it.
+
+    python -m evals.suite --compare             # 48 agent runs
+    python -m evals.suite --compare --repeats 1 # a cheaper first look
+
+Those results go to evals/compare/. Finished runs are kept, so if it stops
+halfway (credits run out, say), the same command picks up where it left off.
+Delete evals/compare/ to start again.
 """
 
 from __future__ import annotations
@@ -20,6 +30,7 @@ import argparse
 import copy
 import json
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,6 +38,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "evals" / "runs"
+COMPARE = ROOT / "evals" / "compare"
 
 OFF = {"enabled": False}
 LOW_DARK_FUNNEL = {"agent_share_start": 0.02, "agent_share_end": 0.05}
@@ -149,13 +161,13 @@ def grade(entry: dict, memo: str, ledger: dict, start_budgets: dict, exp: dict) 
     return checks
 
 
-def run_scenario(client, base_cfg: dict, name: str, dry: bool = False) -> dict:
+def run_scenario(client, base_cfg: dict, name: str, dry: bool = False, root: Path | None = None) -> dict:
     from agent.run_week import reset, run
     from analysis.anomalies import run_all as detect
     from sources import get_source
 
     cfg = scenario_cfg(base_cfg, name)
-    root = RUNS / name
+    root = root or RUNS / name
     if root.exists():
         shutil.rmtree(root)
     reset(cfg, root)
@@ -201,6 +213,71 @@ def regrade(base_cfg: dict, name: str) -> dict:
             "tests": [t["channel"] for t in entry["tests"]], "tool_calls": entry["tool_calls"]}
 
 
+def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int = 4) -> dict:
+    """Each scenario with and without the AI estimate, `repeats` times each.
+
+    Both sides get the same account, so the tool is the only planned difference.
+    Claude can still answer differently from run to run, hence the repeats.
+    """
+    def one(job):
+        side, name, n = job
+        folder = COMPARE / side / f"{name}_{n}"
+        done = folder / "result.json"
+        if done.exists():
+            return json.loads(done.read_text())
+        cfg = copy.deepcopy(base_cfg)
+        cfg["agent"]["ai_estimate"] = side == "with"
+        try:
+            r = run_scenario(client, cfg, name, root=folder)
+        except Exception as e:  # one failed run shouldn't lose the others
+            print(f"FAILED {side} {name} {n}: {type(e).__name__}: {str(e)[:200]}", flush=True)
+            return None
+        r.update({"side": side, "repeat": n})
+        done.write_text(json.dumps(r, indent=2))
+        print(f"{side} {name} {n}: {sum(r['checks'].values())}/{len(r['checks'])}", flush=True)
+        return r
+
+    jobs = [(side, name, n) for n in range(1, repeats + 1) for name in names for side in ("without", "with")]
+    with ThreadPoolExecutor(workers) as pool:
+        finished = [r for r in pool.map(one, jobs) if r]
+    report = compare_report(finished, len(jobs))
+    COMPARE.mkdir(parents=True, exist_ok=True)
+    (COMPARE / "RESULTS.md").write_text(report)
+    return {"finished": len(finished), "planned": len(jobs)}
+
+
+def compare_report(finished: list[dict], planned: int) -> str:
+    """Checks passed on each side, per scenario, and every check that differs."""
+    def side(rows, which):
+        return [r for r in rows if r["side"] == which]
+
+    def passed(rows):
+        return f"{sum(sum(r['checks'].values()) for r in rows)} of {sum(len(r['checks']) for r in rows)}"
+
+    lines = ["# With and without the AI estimate", "",
+             "Synthetic data. The same scenarios, run with and without the estimate_hidden_sources tool.", ""]
+    if len(finished) < planned:
+        lines += [f"**Incomplete: {len(finished)} of {planned} runs finished.** Don't compare the totals yet.", ""]
+    lines += ["| Scenario | Checks passed without | Checks passed with |", "| --- | --- | --- |"]
+    names = list(dict.fromkeys(r["scenario"] for r in finished))
+    for name in names + [None]:
+        rows = [r for r in finished if name in (r["scenario"], None)]
+        lines.append(f"| {name or '**All**'} | {passed(side(rows, 'without'))} | {passed(side(rows, 'with'))} |")
+    lines += ["", "## Checks that came out differently", ""]
+    before = len(lines)
+    for name in names:
+        rows = [r for r in finished if r["scenario"] == name]
+        for check in rows[0]["checks"]:
+            count = {s: (sum(r["checks"][check] for r in side(rows, s)), len(side(rows, s)))
+                     for s in ("without", "with")}
+            (a, n), (b, m) = count["without"], count["with"]
+            if n and m and a / n != b / m:
+                lines.append(f"- {name}, {check}: passed {a} of {n} without, {b} of {m} with")
+    if len(lines) == before:
+        lines.append("None.")
+    return "\n".join(lines) + "\n"
+
+
 def write_report(results: list[dict]) -> None:
     graded = [r for r in results if "passed" in r]
     n_pass = sum(r["passed"] for r in graded)
@@ -232,6 +309,8 @@ def main():
     ap.add_argument("--only", nargs="*", help="Scenario names to run")
     ap.add_argument("--regrade", action="store_true", help="Re-score saved runs; no agent calls")
     ap.add_argument("--dry-run", action="store_true", help="Build accounts and list flags; no agent calls")
+    ap.add_argument("--compare", action="store_true", help="Run every scenario with and without the AI estimate")
+    ap.add_argument("--repeats", type=int, default=3, help="Runs per scenario and side, with --compare")
     args = ap.parse_args()
     base = yaml.safe_load((ROOT / "config.yaml").read_text())
     names = args.only or list(SCENARIOS)
@@ -242,7 +321,15 @@ def main():
         return
     if not args.dry_run:
         import anthropic
-        client = anthropic.Anthropic()
+        client = anthropic.Anthropic(max_retries=5)
+    if args.compare:
+        if args.dry_run:
+            ap.error("--compare calls the agent, so it can't be combined with --dry-run")
+        done = compare(client, base, names, args.repeats)
+        print((COMPARE / "RESULTS.md").read_text())
+        if done["finished"] < done["planned"]:
+            raise SystemExit(1)
+        return
     results = []
     for n in names:
         print(f"== {n}", flush=True)

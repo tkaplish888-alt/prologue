@@ -4,3 +4,5 @@ __pycache__/
 .env
 evals/runs/*/data/
 evals/runs/*/state/
+evals/compare/*/*/data/
+evals/compare/*/*/state/

@@ -1,5 +1,6 @@
 """The only file allowed to open truth.csv. SYNTHETIC DATA.
 
+Version 6 (add --account) checks the ad account's estimate on fresh $180 shops.
 Version 5 (add --stress) finds where the corrected model stops being reliable.
 Version 4 (add --correct) checks each correction to the model, one at a time.
 Version 3 (add --model) checks how well the first model scores unseen sign-ups.
@@ -15,6 +16,7 @@ Run: python -m hidden_source.grade            (version 1)
      python -m hidden_source.grade --correct  (version 4)
      python -m hidden_source.grade --stress   (version 5, slow)
      python -m hidden_source.grade --warning  (version 5, the "below the survey" check)
+     python -m hidden_source.grade --account  (version 6)
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ SURVEY_SEEDS = range(200, 210)  # 10 more, for grading the survey
 MODEL_SEEDS = range(300, 310)  # 10 more, for grading the model
 STRESS_SEEDS = range(400, 420)  # 20 more, for the stress test
 RULE_SEEDS = range(500, 510)  # 10 more, for checking when the tool should refuse
+ACCOUNT_SEEDS = range(700, 720)  # 20 more, for the ad account
 WARNING_SEEDS = range(600, 620)  # 20 more, for the "below the survey" warning
 SURVEY_COLUMNS = ["survey_answer", "followup_answer"]
 
@@ -443,6 +446,53 @@ def warning_main() -> None:
     print(grade_warning(grade_stress(STRENGTHS, ANSWERS, [0.0], WARNING_SEEDS)).to_string())
 
 
+def grade_account_seed(seed: int, changes: dict | None = None, name: str = "fresh shops") -> dict:
+    """Build one demo ad account, estimate it as the weekly run would, and compare.
+    Shares are percentages of ALL the shop's sales. `changes` is an eval scenario."""
+    import tempfile
+    from pathlib import Path
+
+    import yaml
+
+    from evals.suite import _merge
+    from sources.demo_generator import generate_history
+    from sources.demo_visits import write_visits
+
+    from .account import estimate_account, load_account
+
+    demo = yaml.safe_load((Path(__file__).parents[1] / "config.yaml").read_text())["demo"]
+    demo = _merge({**demo, "seed": seed}, changes or {})
+    with tempfile.TemporaryDirectory() as folder:
+        generate_history(demo, Path(folder))
+        write_visits(demo, Path(folder))
+        e = estimate_account(load_account(folder), demo["seed"], repeats=100)
+        truth = pd.read_csv(Path(folder) / "truth_conversions.csv")
+    low, high = e.get("range", (np.nan, np.nan))
+    return {"account": name, "seed": demo["seed"], "answers": e["survey_answers"],
+            "true": (truth["cause"] == "ai_agent").mean() * 100,
+            "survey": e.get("survey_share", np.nan) * 100, "model": e.get("ai_share", np.nan) * 100,
+            "low": low * 100, "high": high * 100, "reliable": e["reliable"], "reasons": "; ".join(e["reasons"])}
+
+
+def account_main() -> None:
+    from evals.suite import SCENARIOS
+
+    print("SYNTHETIC DATA. The ad account's estimate, as a percentage of all its sales.")
+    with ProcessPoolExecutor() as pool:
+        fresh = [pool.submit(grade_account_seed, seed) for seed in ACCOUNT_SEEDS]
+        evals = [pool.submit(grade_account_seed, 0, s["demo"], name) for name, s in SCENARIOS.items()]
+        fresh, evals = (pd.DataFrame([job.result() for job in jobs]) for jobs in (fresh, evals))
+    miss = pd.DataFrame({name: (fresh[name] - fresh["true"]).abs() for name in ("survey", "model")})
+    print("\n=== 20 fresh shops")
+    print(fresh.drop(columns=["account", "reasons"]).round(1).to_string(index=False))
+    print(f"Typical miss: survey {miss['survey'].mean():.1f} points, model {miss['model'].mean():.1f}. "
+          f"Model closer in {(miss['model'] < miss['survey']).sum()} of {len(fresh)}. "
+          f"Answered in {fresh['reliable'].sum()} of {len(fresh)}.")
+    print("Reasons for not answering:", fresh.loc[~fresh["reliable"], "reasons"].value_counts().to_dict())
+    print("\n=== The held-out scenarios the agent is tested on")
+    print(evals.drop(columns="seed").round(1).to_string(index=False))
+
+
 def stress_main() -> None:
     from .stress import ANSWERS, MISSING, STRENGTHS
 
@@ -487,7 +537,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--warning" in sys.argv:
+    if "--account" in sys.argv:
+        account_main()
+    elif "--warning" in sys.argv:
         warning_main()
     elif "--stress" in sys.argv:
         stress_main()
