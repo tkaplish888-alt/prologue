@@ -131,3 +131,7 @@ def test_compare_runs_both_sides_and_resumes(cfg, tmp_path, monkeypatch):
     # A failed run is reported as missing, not counted.
     assert suite.compare(None, cfg, names, repeats=2) == {"finished": 2, "planned": 4}
     assert "Incomplete: 2 of 4" in (tmp_path / "RESULTS.md").read_text()
+    assert "All except healthy_account" in (tmp_path / "RESULTS.md").read_text()
+    sides = {s: json.loads((tmp_path / s / "healthy_account_1" / "result.json").read_text())["instructions"]
+             for s in ("with", "without")}
+    assert sides["with"] != sides["without"]

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import shutil
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +40,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "evals" / "runs"
 COMPARE = ROOT / "evals" / "compare"
+# The estimate's instructions were edited after a run on this scenario, so it is no
+# longer unseen for the with-and-without test. Totals are reported without it too.
+SEEN_BEFORE_COMPARE = "healthy_account"
 
 OFF = {"enabled": False}
 LOW_DARK_FUNNEL = {"agent_share_start": 0.02, "agent_share_end": 0.05}
@@ -213,6 +217,14 @@ def regrade(base_cfg: dict, name: str) -> dict:
             "tests": [t["channel"] for t in entry["tests"]], "tool_calls": entry["tool_calls"]}
 
 
+def instructions_id(with_estimate: bool) -> str:
+    """A short fingerprint of what Claude is told, to prove every run got the same."""
+    from agent.loop import ESTIMATE_RULES, SYSTEM
+    from agent.tools import ESTIMATE_TOOL, TOOLS
+    told = [SYSTEM, TOOLS] + ([ESTIMATE_RULES, ESTIMATE_TOOL] if with_estimate else [])
+    return hashlib.sha256(json.dumps(told).encode()).hexdigest()[:12]
+
+
 def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int = 4) -> dict:
     """Each scenario with and without the AI estimate, `repeats` times each.
 
@@ -232,7 +244,7 @@ def compare(client, base_cfg: dict, names: list[str], repeats: int, workers: int
         except Exception as e:  # one failed run shouldn't lose the others
             print(f"FAILED {side} {name} {n}: {type(e).__name__}: {str(e)[:200]}", flush=True)
             return None
-        r.update({"side": side, "repeat": n})
+        r.update({"side": side, "repeat": n, "instructions": instructions_id(side == "with")})
         done.write_text(json.dumps(r, indent=2))
         print(f"{side} {name} {n}: {sum(r['checks'].values())}/{len(r['checks'])}", flush=True)
         return r
@@ -263,6 +275,12 @@ def compare_report(finished: list[dict], planned: int) -> str:
     for name in names + [None]:
         rows = [r for r in finished if name in (r["scenario"], None)]
         lines.append(f"| {name or '**All**'} | {passed(side(rows, 'without'))} | {passed(side(rows, 'with'))} |")
+    unseen = [r for r in finished if r["scenario"] != SEEN_BEFORE_COMPARE]
+    lines.append(f"| **All except {SEEN_BEFORE_COMPARE}** | {passed(side(unseen, 'without'))} | {passed(side(unseen, 'with'))} |")
+    versions = {s: sorted({r.get("instructions", "not recorded") for r in side(finished, s)}) for s in ("without", "with")}
+    lines += ["", f"The estimate's instructions were edited after a first run on {SEEN_BEFORE_COMPARE}, so that scenario "
+              "isn't unseen. The last row leaves it out.",
+              "", f"Instructions used, by fingerprint: without {', '.join(versions['without'])}; with {', '.join(versions['with'])}."]
     lines += ["", "## Checks that came out differently", ""]
     before = len(lines)
     for name in names:
