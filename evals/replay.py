@@ -8,7 +8,8 @@ those decisions used it. This starts the same shop again and runs the weeks in
 order. Each week's budgets shape the next week's sales, as they did live.
 
 Everything goes in evals/replay/. The live shop (data/, state/, outputs/) is only
-read, never changed.
+read, never changed. On 2026-12-30 the owner chose to carry the live shop on from
+this replay, so its files were copied over. The first history is in git at b69ff71.
 
 Rules fixed before the run:
 - The first complete replay is the one that counts, whatever it shows. A finished
@@ -63,9 +64,12 @@ def replay(client, cfg: dict, root: Path = REPLAY, weeks: int = WEEKS) -> list:
             shutil.copytree(work, root)
         cost = spent + dollars(entry["tokens"])
         print(f"week {entry['run']}: {describe(entry['moves'])}, ${cost:.2f} so far", flush=True)
+    # What the agent did the first time, so the page can show both. Written once: the
+    # live shop now carries on from the replay, so its log no longer holds the first time.
+    if (root / "first_time.json").exists():
+        return _log(root)
     live = json.loads((ROOT / "state" / "agent_log.json").read_text())[:weeks]
     (root / "RESULTS.md").write_text(report(_log(root), live))
-    # What the agent did the first time, so the page can show both.
     (root / "first_time.json").write_text(json.dumps(
         [{"run": e["run"], "moves": [{k: m[k] for k in ("channel", "from", "to")} for m in e["moves"]]} for e in live], indent=2))
     evaluate.main(root)  # only now, after every decision is made

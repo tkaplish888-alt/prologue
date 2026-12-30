@@ -1,29 +1,26 @@
-*All data in this report is synthetic.*
+*Synthetic data throughout.*
 
 ## Last week's moves
-None were made in run 2, so there is nothing to judge. Account conversions were 363 on $7.4k spend, up from 325 on $7.3k the week before.
+None were made last run. Account spend was 7,348 the week before and 7,407 the week after. Conversions rose from 325 to 363. No move to judge.
 
 ## What's happening
-- **Google Search:** CPA is $15.38 and ROAS 12.17. Spend is $4.2k a week. CPA over the last 3 weeks is $17.61 vs $17.57 earlier, so it is stable.
-- **Meta:** Weekly spend fell from $3.5k to $2.5k. CPA was $83.57 last week, down from $103.74 two weeks earlier. The last 3 weeks are up 18% on earlier weeks, under the 40% trigger. ROAS is 2.16 against the 1.5 target.
-- **LinkedIn:** Paused, $0 spend. It had 0 tracked conversions on about $5k of spend in the two weeks before the pause. Self-reported share has been 0% for 4 weeks.
-- **Email:** CPA rose from $13.45 (week of 10-05) to $23.89. Spend is flat at about $280 a week, and the 3-week CPA is up 23%. Watch it, no action yet.
-- **Direct:** Conversions went 38, 41, 49, 50, 53, 71, 60, 43 over the last 8 weeks. Self-reported AI answers (assistant plus ChatGPT) were 19% last week. They were 4% in the week of 08-03. Paid spend did not rise.
+- **Google:** the last 7 days show 273 conversions at CPA 15.38 and ROAS 12.17. The 3-week CPA is flat at 17.61 vs 17.57. The AI estimate says 22% of Google's recorded sales started with AI. Excluding them, ROAS is roughly 9.5 at last-click value. The AI-adjusted cost per sale rose 1.28x (47.85 to 61.07), under the 40% rule (rose_40_percent false). The estimate mostly catches doublings, so a smaller rise could be missed.
+- **Meta:** CPA 94.57 vs 79.88 on last click (1.18x), 1.06x on first touch. ROAS is 2.03 vs the 1.5 target. cost_rise is none.
+- **Email:** CPA is 21.71 vs 17.69 (1.23x). Every model shows a rise of 1.09 to 1.13x. cost_rise is none and spend is only about $280 a week.
+- **LinkedIn:** paused, 0 spend for 2 weeks after 0 sales on about $5.0k spend.
+- **Direct:** 46 conversions vs a 58 weekly average, so it is cooling. The earlier jump matches the rise in AI answers. The estimate is 24.5% (22.7-25.8%) against 23.6% from the survey. Either could be right. These are whole-period averages, not this week's share.
 
 ## Moves
-None. Meta, Google and email are all above the 1.5 ROAS target, and LinkedIn is already at $0.
+No budget changes. Google 600/day, Meta 400/day, email 40/day, LinkedIn 0.
 
 ## Where the models disagree
-- Google Search credit ranges from 39% (first-touch) to 69% (last-touch). ROAS ranges from 5.9 to 10.2, above target in every model.
-- Email credit ranges from 4% (last-touch) to 22% (first-touch). ROAS is 9.7 to 52.6.
-- Meta ROAS is 2.7 to 4.2.
-- LinkedIn is 1.04 under last-touch, but 1.57 to 2.24 under the other four models. Its value is unknown.
+- Google's share of credit runs from 39% (first touch) to 69% (last touch). Implied ROAS is 5.9 to 10.2, all above target.
+- Email's share runs from 4% to 22%. Implied ROAS is 9.7 to 52.6.
+- Meta's implied ROAS is 2.7 to 4.2.
+- LinkedIn's implied ROAS is 1.04 to 2.24. It is below target on last click only.
 
 ## Test to run
-Run a Google geo holdout: cut spend 50% in about 20% of matched regions for 3 to 4 weeks. Measure total conversions, including direct, in test vs control regions. This checks how much of Google's last-click credit is incremental. The LinkedIn tracking audit and the geo holdout from last run are still pending. Relaunch LinkedIn at about $100 a day only if tracking is fixed.
+Geo holdout on branded Google. Pause it in about 15% of matched regions for 4 weeks. Measure total sales and the AI-answer share against control regions. Run Meta's holdout in separate regions.
 
 ## Confidence
-Medium. I would change my mind if:
-- Meta CPA goes back above $100 for 2 weeks.
-- Email CPA passes $28.
-- Direct stays near 43 a week, which would mean the AI-driven lift was temporary.
+Medium. Nothing is flagged as confirmed. I would change my mind if Google's AI-adjusted cost per sale rose by 40% or more. I would also change it if the holdout shows total sales falling much less than Google's credited sales.

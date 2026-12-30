@@ -372,7 +372,10 @@ def budget_report(finished: list[dict], planned: int) -> str:
 
 
 def set_up_replay(root: Path, run_no: int) -> tuple[list, dict]:
-    """Put the live demo account back to how it was just before a past run."""
+    """Put the live demo account back to how it was just before a past run.
+
+    The live account's first six weeks are now the replay (evals/replay.py). The email
+    test used the first history, which is in git at b69ff71."""
     import pandas as pd
     log = json.loads((ROOT / "state" / "agent_log.json").read_text())
     ledger = json.loads((ROOT / "state" / "ledger.json").read_text())

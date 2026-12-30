@@ -40,7 +40,7 @@ def test_app_data(tmp_path, monkeypatch):
         if d["replayed"]:
             est = json.loads((build_app.SHOP / "outputs" / "runs" / f"run_{r['run']}" / "hidden_sources.json").read_text())
             assert est["period"][1] == r["end"] and r["story"]["model"]["share"] == est["ai_share"]
-            assert r["first_time"] is not None
+            assert (r["first_time"] is not None) == (r["run"] <= 6)  # later weeks happened once
 
     # the model's estimate is there, or it says why not
     m = d["model"]
