@@ -1,0 +1,31 @@
+"""The public app's numbers: they add up, and they match what the agent and the answer key say."""
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("build_app", ROOT / "site" / "build_app.py")
+build_app = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(build_app)
+
+
+def test_app_data(tmp_path, monkeypatch):
+    monkeypatch.setattr(build_app, "OUT", tmp_path / "data.js")
+    monkeypatch.setattr(build_app.export, "OUT", tmp_path / "dashboard.json")
+    d = build_app.main()
+    assert (tmp_path / "data.js").read_text().endswith(";\n")
+
+    # 100 dots, and AI never gets credit from clicks
+    assert sum(n for *_, n in d["of_100"]) == 100
+    assert not any(credit == "ai_agent" for credit, *_ in d["of_100"])
+    truth = json.loads((ROOT / "data" / "ground_truth.json").read_text())["channels"]
+    ai = sum(n for _, cause, n in d["of_100"] if cause == "ai_agent")
+    assert abs(ai - 100 * truth["ai_agent"]["true_share"]) < 2
+
+    # every budget change the agent made is shown, and graded
+    ledger = json.loads((ROOT / "state" / "ledger.json").read_text())
+    moves = [m for h in ledger["history"] for m in h["moves"]]
+    shown = [m for r in d["runs"] for m in r["moves"]]
+    assert [(m["channel"], m["from"], m["to"]) for m in moves] == [(m["channel"], m["from"], m["to"]) for m in shown]
+    assert all(isinstance(m["grade"]["right"], bool) for m in shown)
+    assert {c["id"]: c["now"] for c in d["channels"]} == ledger["daily_budgets"]

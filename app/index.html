@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Spend Agent</title>
+<meta name="description" content="A demo of an AI agent that looks after a shop's ad budget every week, explains each decision in plain English, and shows where it got things wrong.">
+<meta property="og:title" content="Ad Spend Agent">
+<meta property="og:description" content="An AI agent that looks after a shop's ad budget, explains each decision, and shows where it got things wrong. Demo with made-up data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p class="demo">Demo shop. Every number here is made up.</p>
+
+<header>
+  <a class="brand" href="#top">Ad Spend Agent</a>
+  <nav aria-label="Sections">
+    <a href="#decisions">Decisions</a>
+    <a href="#blind-spot">Blind spot</a>
+    <a href="#report-card">Report card</a>
+    <a href="#marketers">For marketers</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="intro">
+    <h1>An AI agent that looks after a shop's ad budget</h1>
+    <p class="lead">Shops pay for ads in several places, and some stop working. Once a week, this agent checks which ads still bring in sales, cuts back the ones that don't, and explains why.</p>
+    <p><a class="button" href="#decisions">See its latest decision</a></p>
+  </div>
+  <figure class="money">
+    <figcaption id="money-title"></figcaption>
+    <div id="figures" class="figures"></div>
+    <div id="spend" class="spend" role="img" aria-labelledby="money-title"></div>
+    <div id="spend-key" class="key"></div>
+    <p id="spend-read" class="read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="decisions">
+  <h2>What it decided</h2>
+  <p class="sub">Pick a week to see what the agent changed and what happened next.</p>
+  <div id="weeks" class="weeks" role="group" aria-label="Weeks"></div>
+  <div id="week" aria-live="polite"></div>
+  <h3>Where the ad money goes now</h3>
+  <div id="channels" class="channels"></div>
+</section>
+
+<section id="blind-spot" class="tint">
+  <h2>What it can't see</h2>
+  <p class="sub">Shops judge an ad by its clicks. That misses anyone who asked an AI assistant first.</p>
+  <ol class="story">
+    <li><b>Priya asks ChatGPT what to buy.</b> It suggests this shop.</li>
+    <li><b>She Googles the shop's name</b> and clicks the first result.</li>
+    <li><b>She buys.</b> The shop's records say the sale came from Google. ChatGPT isn't mentioned.</li>
+  </ol>
+  <h3>Now picture 100 sales</h3>
+  <div class="toggle" role="group" aria-label="Choose a view">
+    <button id="see-clicks" aria-pressed="true">What the clicks say</button>
+    <button id="see-truth" aria-pressed="false">Where they really started</button>
+  </div>
+  <div class="hundred">
+    <div id="dots" class="dots" aria-hidden="true"></div>
+    <div>
+      <p id="dots-say" class="say" aria-live="polite"></p>
+      <ul id="tally" class="tally"></ul>
+    </div>
+  </div>
+  <div class="whatif">
+    <label for="share">What if more people ask AI first?</label>
+    <input id="share" type="range" min="0" max="6" step="1" value="3">
+    <p id="share-say" aria-live="polite"></p>
+  </div>
+  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. So the agent looks at what buyers say when asked how they heard about the shop, and treats clicks as clues instead of proof.</p>
+</section>
+
+<section id="report-card">
+  <h2>Did it make good decisions?</h2>
+  <p class="sub" id="grade-sub"></p>
+  <ul id="grades" class="grades"></ul>
+  <h3 id="practice-title"></h3>
+  <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
+  <ul id="practice" class="practice"></ul>
+</section>
+
+<section id="marketers">
+  <h2>For marketers</h2>
+  <p class="sub">The same week with the usual terms and the working behind it.</p>
+  <details><summary>The agent's full memo this week</summary><div id="memo" class="memo"></div></details>
+  <details><summary>Who gets credit under five attribution models</summary><div id="models"></div></details>
+  <details><summary>The test it wants to run</summary><div id="tests"></div></details>
+  <details><summary>Every step it took this week</summary><ol id="steps"></ol></details>
+  <details><summary>What the terms mean</summary>
+    <dl>
+      <dt>CPA, cost per acquisition</dt><dd>What the shop paid in ads for each sale. This page calls it "ad cost per sale".</dd>
+      <dt>ROAS, return on ad spend</dt><dd id="roas"></dd>
+      <dt>Attribution</dt><dd>Deciding which ad gets credit for a sale.</dd>
+      <dt>Last-touch</dt><dd>Giving all the credit to the last thing a buyer clicked. "What the clicks say" uses this rule.</dd>
+      <dt>Dark funnel</dt><dd>Everything that leads to a sale but leaves no click, such as asking ChatGPT.</dd>
+      <dt>Holdout test</dt><dd>Switching an ad off for some people to see if sales drop.</dd>
+    </dl>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Built by <a href="https://tonishqakaplish.com">Tonishqa Kaplish</a>. <a href="https://github.com/tkaplish888-alt/spend-agent">See the code</a>.</p>
+  <p id="updated"></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
