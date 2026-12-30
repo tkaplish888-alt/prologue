@@ -132,7 +132,7 @@ def of_100_sales(conv: pd.DataFrame, truth: pd.DataFrame) -> list:
 
 
 # The first time the agent read the estimate: the practice run on Dec 29, 2026, which saved nothing.
-# https://github.com/tkaplish888-alt/spend-agent/actions/runs/52639918483
+# https://github.com/tkaplish888-alt/prologue/actions/runs/52639918483
 PRACTICE_RUN = {"practice": True, "end": "2026-12-12", "ai_share": 0.277, "part_of_google": 0.25,
                 "google_return": 11.04, "cost_change": 1.10, "alarm": False, "google_moved": False}
 

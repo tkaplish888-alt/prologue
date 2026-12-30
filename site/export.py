@@ -210,7 +210,7 @@ def main(root: Path = ROOT, home: Path = ROOT) -> dict:
                            {"name": "Meta Ads", "status": "planned"},
                            {"name": "LinkedIn Ads", "status": "planned"},
                            {"name": "HubSpot", "status": "planned"}],
-            "repo": "https://github.com/tkaplish888-alt/spend-agent",
+            "repo": "https://github.com/tkaplish888-alt/prologue",
         },
     }
     if root == home:  # site/dashboard.json stays with the live shop
