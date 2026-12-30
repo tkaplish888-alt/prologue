@@ -116,6 +116,8 @@ def run(client, cfg: dict, root: Path = ROOT, advance: bool = True) -> dict:
     archive.mkdir(parents=True, exist_ok=True)
     (archive / "memo.md").write_text(box.memo["memo_markdown"])
     (archive / "trace.json").write_text(json.dumps(trace, indent=2, default=str))
+    if box.ai_estimate is not None:  # what the model said that week
+        shutil.copy(OUT / "hidden_sources.json", archive)
     (OUT / "trace.json").write_text(json.dumps(trace, indent=2, default=str))
     (OUT / "flags.json").write_text(json.dumps(box.flags, indent=2))
     credit = box.credit

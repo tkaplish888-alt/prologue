@@ -40,6 +40,7 @@ def _log(root: Path) -> list:
 
 def replay(client, cfg: dict, root: Path = REPLAY, weeks: int = WEEKS) -> list:
     """Run the weeks still missing. Returns the replay's log."""
+    from agent import evaluate
     from agent.run_week import reset, run
 
     if cfg["action_mode"] != "demo" or cfg["data_source"] != "demo" or cfg["agent"]["ai_estimate"] is not True:
@@ -57,15 +58,17 @@ def replay(client, cfg: dict, root: Path = REPLAY, weeks: int = WEEKS) -> list:
             else:
                 reset(cfg, work)
             entry = run(client, cfg, work)
-            week = work / "outputs" / "runs" / f"run_{entry['run']}"
-            for name in ("hidden_sources.json", "attribution.json"):  # as they stood that week
-                shutil.copy(work / "outputs" / name, week / name)
             if root.exists():
                 shutil.rmtree(root)
             shutil.copytree(work, root)
         cost = spent + dollars(entry["tokens"])
         print(f"week {entry['run']}: {describe(entry['moves'])}, ${cost:.2f} so far", flush=True)
-    (root / "RESULTS.md").write_text(report(_log(root), json.loads((ROOT / "state" / "agent_log.json").read_text())))
+    live = json.loads((ROOT / "state" / "agent_log.json").read_text())[:weeks]
+    (root / "RESULTS.md").write_text(report(_log(root), live))
+    # What the agent did the first time, so the page can show both.
+    (root / "first_time.json").write_text(json.dumps(
+        [{"run": e["run"], "moves": [{k: m[k] for k in ("channel", "from", "to")} for m in e["moves"]]} for e in live], indent=2))
+    evaluate.main(root)  # only now, after every decision is made
     return _log(root)
 
 

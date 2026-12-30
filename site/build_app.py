@@ -29,6 +29,24 @@ sys.path.insert(0, str(ROOT / "site"))
 import export  # noqa: E402
 
 OUT = ROOT / "app" / "data.js"
+REPLAY = ROOT / "evals" / "replay"
+
+
+def _log(shop: Path) -> list:
+    path = shop / "state" / "agent_log.json"
+    return json.loads(path.read_text()) if path.exists() else []
+
+
+def which_shop() -> Path:
+    """The page shows the replay (evals/replay.py), because the first six weeks ran
+    without the model. If the live shop ever takes over the replay's history, its
+    first week is the same week, and the page follows the live shop again."""
+    new, live = _log(REPLAY), _log(ROOT)
+    finished = (REPLAY / "first_time.json").exists()
+    return REPLAY if finished and new[0]["ran_at"] != live[0]["ran_at"] else ROOT
+
+
+SHOP = which_shop()
 PAID = ["google_search", "meta", "email", "linkedin"]
 SOURCES = PAID + ["ai_agent", "direct"]
 
@@ -50,7 +68,7 @@ MISSED = {
 
 
 def _csv(name: str) -> pd.DataFrame:
-    df = pd.read_csv(ROOT / "data" / name, parse_dates=["date"])
+    df = pd.read_csv(SHOP / "data" / name, parse_dates=["date"])
     df["week"] = (df["date"] - df["date"].dt.weekday.map(lambda d: pd.Timedelta(days=d)))
     return df
 
@@ -113,7 +131,7 @@ def credit_of_100(conv: pd.DataFrame, truth: pd.DataFrame, ch: str, end: pd.Time
     """The source's credit out of 100 sales so far: by last click, by the most generous
     of the five attribution models the agent compares, and by the answer key."""
     conv = conv[conv["date"] <= end].drop(columns="week")
-    credit = export.attribution.run_models(conv, pd.read_csv(ROOT / "data" / "journeys.csv"))
+    credit = export.attribution.run_models(conv, pd.read_csv(SHOP / "data" / "journeys.csv"))
     share = 100 * (credit / credit.sum()).loc[ch]
     true = 100 * (truth.loc[truth["date"] <= end, "cause"] == ch).mean()
     return {"last_click": round(share["last_touch"]), "highest": round(share.max()), "true": round(true)}
@@ -150,9 +168,9 @@ def model_estimate(end: str) -> tuple[dict, dict]:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for name in ["conversions", "journeys", "daily", "truth_conversions"]:
-            shutil.copy(ROOT / "data" / f"{name}.csv", tmp)
+            shutil.copy(SHOP / "data" / f"{name}.csv", tmp)
         write_visits(demo, tmp)  # invents the website clues; the model never opens the truth file
-        saved = ROOT / "outputs" / "hidden_sources.json"
+        saved = SHOP / "outputs" / "hidden_sources.json"
         est = json.loads(saved.read_text()) if saved.exists() else {}
         if est.get("period", [None, None])[1] != end:
             est = save_estimate(tmp, tmp / "estimate.json", demo["seed"])
@@ -186,13 +204,42 @@ def model_section(d: dict, daily: pd.DataFrame, truth: pd.DataFrame, dots: list)
             "dots": {c: round(k * est["part_of_channel"].get(c, 0)) for c, k in n.items()}, "use": use, **behind}
 
 
+def week_story(run: int, end: pd.Timestamp, conv: pd.DataFrame, truth: pd.DataFrame, cfg: dict) -> dict:
+    """What the clicks and the model said in one week, using only data up to that week."""
+    from agent.tools import ToolBox
+    from sources.base import SpendData
+
+    upto = lambda df: df[df["date"] <= end]
+    daily, conv, truth = upto(_csv("daily.csv")).drop(columns="week"), upto(conv), upto(truth)
+    j = pd.read_csv(SHOP / "data" / "journeys.csv")
+    data = SpendData(daily=daily, conversions=conv.drop(columns="week"), journeys=j[j["conversion_id"].isin(conv["conversion_id"])],
+                     meta={"paid_channels": ["google_search", "meta", "linkedin", "email"], "untracked_channel": "direct"})
+    trends = ToolBox(data, cfg, {}, []).get_trends()["channels"]
+    clicks = {c: {"last": [t["cpa_change_by_model"]["last_touch"][k] for k in ("earlier", "last_3_weeks")],
+                  "first": [t["cpa_change_by_model"]["first_touch"][k] for k in ("earlier", "last_3_weeks")],
+                  "rise": t["cost_rise"]} for c, t in trends.items()}
+    story = {"clicks": clicks, "of_100": of_100_sales(conv, truth), "model": None,
+             "true_ai": round(100 * float((truth["cause"] == "ai_agent").mean()))}
+    saved = SHOP / "outputs" / "runs" / f"run_{run}" / "hidden_sources.json"
+    if saved.exists():
+        e = json.loads(saved.read_text())
+        cost = e.get("google_cost", {})
+        story["model"] = {"reliable": e["reliable"], "reasons": e.get("reasons", []),
+                          "cost_change": cost.get("change"), "alarm": cost.get("rose_40_percent", False)}
+        if e["reliable"]:
+            n = {c: sum(k for credit, _, k in story["of_100"] if credit == c) for c in ("google_search", "direct")}
+            story["model"].update(share=e["ai_share"], range=e["range"], part_of_google=e["part_of_channel"]["google_search"],
+                                  dots={c: round(k * e["part_of_channel"].get(c, 0)) for c, k in n.items()})
+    return story
+
+
 def _tools(run: int) -> list:
-    log = json.loads((ROOT / "state" / "agent_log.json").read_text())
+    log = _log(SHOP)
     return next(e["tools_used"] for e in log if e["run"] == run)
 
 
 def main() -> dict:
-    d = export.main(ROOT)
+    d = export.main(SHOP, ROOT)
     daily, conv, truth = _csv("daily.csv"), _csv("conversions.csv"), _csv("truth_conversions.csv")
 
     weekly = []
@@ -202,19 +249,25 @@ def main() -> dict:
         weekly.append({"week": str(wk.date()), "sales": round(g["conversions"].sum() / days, 1),
                        "spend": {c: round(float(by["spend"].sum().get(c, 0)) / days) for c in PAID}})
 
-    first = pd.Timestamp(d["moves_history"][0]["data_end"])
+    first = pd.Timestamp(d["runs"][-1]["data_end"])
     def period(end):
         g = daily[(daily["date"] > end - pd.Timedelta(days=21)) & (daily["date"] <= end)]
         return {"spend": round(float(g["spend"].sum()) / 21), "sales": round(g["conversions"].sum() / 21, 1)}
 
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
+    first_time = REPLAY / "first_time.json"
+    before = {e["run"]: e["moves"] for e in json.loads(first_time.read_text())} if first_time.exists() else {}
+    replayed = bool(before) and _log(REPLAY)[0]["ran_at"] == _log(SHOP)[0]["ran_at"]
     runs = []
     for r in reversed(d["runs"]):
         end = pd.Timestamp(r["data_end"])
         runs.append({"run": r["run"], "end": r["data_end"], "sure": r["confidence"], "steps": r["tool_calls"],
                      "used_model": "estimate_hidden_sources" in _tools(r["run"]),
+                     "story": week_story(r["run"], end, conv, truth, cfg),
+                     "first_time": before.get(r["run"]) if replayed else None,
                      "moves": [{"channel": m["channel"], "from": m["from"], "to": m["to"], "sure": m["confidence"],
                                 "why": why(daily, m["channel"], end), "after": after(daily, m["channel"], end),
-                                "grade": {**grade(daily, truth, m, end), "credit": credit_of_100(conv, truth, m["channel"], end)}} for m in r["moves"]]})
+                                "grade": {**grade(daily, truth, m, end), "credit": credit_of_100(conv, truth, m["channel"], end)}} for m in r["moves"] if m["from"] != m["to"]]})
 
     last = daily["date"].max()
     recent = daily[daily["date"] > last - pd.Timedelta(days=21)].groupby("channel")[["spend", "conversions"]].sum()
@@ -224,7 +277,8 @@ def main() -> dict:
     model = model_section(d, daily, truth, dots)
     model["answers_per_sale"] = round(model["answered"] / len(conv), 3)  # survey answers the model can learn from
     data = {
-        "start_run": d["moves_history"][0]["data_end"],
+        "replayed": _log(REPLAY)[-1]["ran_at"][:10] if replayed else None,
+        "start_run": d["runs"][-1]["data_end"],
         "updated": d["run"]["data_end"],
         "before": period(first), "now": period(last),
         "weekly": weekly, "runs": runs,
