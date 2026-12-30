@@ -243,18 +243,18 @@ showShare();
   const T = D.software, C = T.companies, n = x => x.toLocaleString('en-US'), ten = x => n(Math.round(x / 10) * 10);
   const mean = name => C.reduce((sum, c) => sum + c[name], 0) / C.length;
   const closer = C.filter(c => Math.abs(c.model - c.true) < Math.abs(c.survey - c.true)).length;
-  $('test-lead').textContent = `We tested it on ${C.length} made-up software companies. At each one, about ${n(Math.round(T.signups / 100) * 100)} sign-ups were recorded as coming from Google or straight to the website. About ${ten(mean('true'))} of those people had really asked an AI assistant first.`;
+  $('test-lead').textContent = `We tested it on ${C.length} synthetic software companies. A real company never learns its true number of AI buyers, so synthetic data is what lets us check the count. At each company, about ${n(Math.round(T.signups / 100) * 100)} sign-ups were recorded as coming from Google or straight to the website. About ${ten(mean('true'))} of those people had really asked an AI assistant first.`;
   const row = (name, about, id, color) => `<div style="--n:${100 * mean(id) / mean('true')};--c:var(--${color})"><span><b>${name}</b>${about}</span><i></i><strong>${ten(mean(id))}</strong></div>`;
   $('counts').innerHTML = row('The survey alone', 'People whose own answers pointed to AI', 'survey', 'direct')
     + row('The model', 'Those answers, plus how the people who skipped behaved on the website', 'model', 'ai_agent')
-    + row('The truth', 'We know it because we made the companies up', 'true', 'ink');
+    + row('The truth', 'How many AI buyers there really were', 'true', 'ink');
   const span = id => `${ten(Math.min(...C.map(c => c[id])))} to ${ten(Math.max(...C.map(c => c[id])))}`;
   $('counts-note').textContent = `Each bar is the average of ${C.length} companies. From company to company, the survey counted ${span('survey')}, the model ${span('model')}, and the truth was ${span('true')}.`;
   $('test-result').innerHTML = `<b>The model's count was ${ten(mean('true') - mean('model'))} short on average, and closer than the survey at ${closer === C.length ? `all ${C.length}` : `${closer} of the ${C.length}`} companies.</b> The survey's was ${ten(mean('true') - mean('survey'))} short.`;
   $('test-shop').textContent = 'AI buyers answer the survey about as often as everyone else. ' + (D.model.reliable
     ? `So the survey is already close: it says ${Math.round(100 * D.model.survey)} of every 100 sales, and the truth is ${D.runs.at(-1).story.true_ai}. There's little left for the model to fix.` : 'So there is less for the model to fix.');
   $('test-fail').textContent = `If all of them did, the model would count about ${ten(T.blend_in.model)} of ${ten(T.blend_in.true)}, and the survey's ${ten(T.blend_in.survey)} would be closer. The model now refuses to answer when it counts fewer than the survey. ${T.blend_in_below_survey === C.length ? `That caught it at all ${C.length} companies` : `That caught it at ${T.blend_in_below_survey} of ${C.length} companies`}, but a milder version could slip through.`;
-  $('home-test').innerHTML = `<p><b>The model matters more when AI buyers skip the survey.</b> At ${C.length} made-up software companies where they did, the survey counted ${ten(mean('survey'))} of about ${ten(mean('true'))} AI buyers. The model counted ${ten(mean('model'))}.</p><a class="button quiet" href="#test">See the model test</a>`;
+  $('home-test').innerHTML = `<p><b>The model matters more when AI buyers skip the survey.</b> In a test on ${C.length} synthetic software companies where they did, the survey counted ${ten(mean('survey'))} of about ${ten(mean('true'))} AI buyers. The model counted ${ten(mean('model'))}.</p><a class="button quiet" href="#test">See the model test</a>`;
 
   // Typical miss by how differently AI buyers behave.
   const lines = [['The survey alone', T.miss.survey, 'direct', ''], ['Model, 500 answers', T.miss['500'], 'ai_agent', '5 5'], ['Model, 2,000 answers', T.miss['2000'], 'ai_agent', '']];
