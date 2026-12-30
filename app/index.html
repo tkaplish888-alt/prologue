@@ -18,7 +18,7 @@
 <aside class="side">
   <a class="brand" href="#welcome">Ad Spend Agent</a>
   <nav aria-label="Screens">
-    <a href="#home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></svg>This week</a>
+    <a href="#home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></svg>Overview</a>
     <a href="#decisions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Decisions</a>
     <a href="#sales"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7h-7z"/></svg>Where sales start</a>
     <a href="#results"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>Track record</a>
@@ -58,27 +58,41 @@
 
 <section class="screen" id="home">
   <h1 id="home-title"></h1>
-  <p class="lead" id="home-sub"></p>
-  <div id="inbox"></div>
-  <a class="tip" href="#sales" id="tip"></a>
-  <h2>Ad money and sales</h2>
+  <p class="lead proof" id="proof"></p>
   <figure class="money">
-      <figcaption></figcaption>
+      <figcaption hidden></figcaption>
       <div class="figures"></div>
       <div class="spend"></div>
       <div class="key"></div>
       <p class="read" aria-live="polite"></p>
     </figure>
-  <h2>Where the ad money goes now</h2>
-  <div id="channels" class="channels"></div>
+
+  <h2>What it decided, and why</h2>
+  <div id="choices"></div>
+  <p class="sub"><a href="#decisions">See it week by week</a></p>
+
+  <h2>How the model helped</h2>
+  <div id="helped"></div>
+  <details><summary>How does it know?</summary><div>
+    <p>Some buyers answer "How did you hear about us?" The model compares how AI buyers and other buyers in that group behaved on the website.</p>
+    <p>Then it looks at everyone who skipped the question, and estimates how many of them started with an AI assistant too.</p>
+    <p id="cost-check"></p>
+    <p><a href="#model">See how it works, how it was built and its trade-offs</a></p>
+  </div></details>
+
+  <h2>Was it right?</h2>
+  <p class="lead">This shop is made up, so we know where every sale really started. The agent and the model never see that.</p>
+  <div id="check"></div>
+  <ul class="trade" id="verdict"></ul>
+  <p class="sub"><a href="#results">See the full track record</a></p>
 </section>
 
 <section class="screen" id="decisions">
   <h1>Decisions</h1>
-  <p class="lead">Pick a week to see what the clicks said, what the model said, and what the agent decided.</p>
-  <p class="sub" id="replay-note"></p>
+  <p class="lead">Pick a week to see what the agent did and why.</p>
   <div id="weeks" class="weeks" role="group" aria-label="Weeks"></div>
   <div id="week" aria-live="polite"></div>
+  <p class="sub" id="replay-note"></p>
 
   <h2 id="marketers">For marketers</h2>
   <p class="sub">The latest week with the usual terms and the working behind it.</p>
@@ -121,10 +135,7 @@
     </div>
   </div>
   <h3>What the agent does with this</h3>
-  <p id="use-sub" class="sub"></p>
-  <ol id="use" class="story"></ol>
-  <p id="use-end" class="say"></p>
-  <p class="sub"><a href="#decisions">See it week by week</a></p>
+  <div id="use"></div>
   <div class="whatif">
     <label for="share">What if more people ask AI first?</label>
     <input id="share" type="range" min="0" max="6" step="1" value="3">
@@ -138,14 +149,14 @@
   <p class="sub" id="grade-sub"></p>
   <ul id="grades" class="grades"></ul>
   <div id="versus-box" hidden>
-    <h3>What changed from the first time</h3>
-    <p class="sub">The agent ran these six weeks once without the model, then again with it. The replay also had a fix for how the newsletter gets credit. This is one replay, and the fix was built after seeing week 6, so it isn't proof. Don't read much into small differences in sales either: they move by chance from week to week.</p>
+    <h3>Did the AI estimate change its decisions?</h3>
+    <p class="sub">We ran the first six weeks twice: once without the AI estimate, then again with it. The second run also had a fix for how the newsletter gets credit, built after seeing its week 6 mistake. So this is one comparison, not proof. Don't read much into small differences in sales either: they move by chance from week to week.</p>
     <ul id="versus" class="grades"></ul>
   </div>
   <h3 id="practice-title"></h3>
   <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
   <ul id="practice" class="practice"></ul>
-  <p class="note">A real shop has no answer key. There, this screen would show what happened after each change, and the results of tests such as switching an ad off for some people.</p>
+  <p class="note">With a real shop, nobody knows the right answers. There, this screen would show what happened after each change, and the results of tests such as switching an ad off for some people.</p>
 </section>
 
 <section class="screen" id="model">
@@ -162,7 +173,7 @@
     <div style="--n:9"><span>First model</span><i></i><b>9</b><small>Worse than the survey. It ignored that second question, so it counted many AI buyers as Google buyers.</small></div>
     <div style="--n:16"><span>Taught it the second question</span><i></i><b>16</b><small>Now people who said "Google", then "yes, an AI tool helped", count as AI buyers.</small></div>
     <div style="--n:30"><span>Adjusted for people who skip</span><i></i><b>30</b><small>It stopped assuming that people who skip are like people who answer.</small></div>
-    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>From the answer key.</small></div>
+    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>Known because the company was made up.</small></div>
   </div>
   <p class="note">Then it was tested until it broke, retrained for this shop, and connected to the agent. In 12 more practice shops, Google ads had quietly become twice as expensive in 6. With the model's warning, the agent caught all 6. Without it, it caught none. A simpler warning built from survey answers alone also caught all 6. In a larger check the warning rang in 30 of 40 such shops, so it can miss some.</p>
 

@@ -191,17 +191,22 @@ def model_section(d: dict, daily: pd.DataFrame, truth: pd.DataFrame, dots: list)
     n = {c: sum(k for credit, _, k in dots if credit == c) for c in ("google_search", "direct")}
     use = PRACTICE_RUN
     if "estimate_hidden_sources" in _tools(d["run"]["run"]):
-        g = daily[(daily["channel"] == "google_search") & (daily["date"] > daily["date"].max() - pd.Timedelta(days=7))]
         cost = est["google_cost"]
         use = {"practice": False, "end": d["run"]["data_end"], "ai_share": est["ai_share"],
                "part_of_google": est["part_of_channel"]["google_search"],
-               "google_return": round(float(g["revenue"].sum() / g["spend"].sum()), 2),
+               "google_return": _google_return(daily),
                "cost_change": cost.get("change"), "alarm": cost.get("rose_40_percent", False),
                "google_moved": any(m["channel"] == "google_search" for m in d["runs"][0]["moves"])}
     return {"reliable": True, "share": est["ai_share"], "range": est["range"], "survey": est["survey_share"],
             "people": round(est["ai_share"] * est["sales"]), "survey_people": round(est["survey_share"] * est["sales"]),
             "true_people": int((truth["cause"] == "ai_agent").sum()),
             "dots": {c: round(k * est["part_of_channel"].get(c, 0)) for c, k in n.items()}, "use": use, **behind}
+
+
+def _google_return(daily: pd.DataFrame) -> float:
+    """What Google ads brought back for each $1 in the last 7 days, by its own report."""
+    g = daily[(daily["channel"] == "google_search") & (daily["date"] > daily["date"].max() - pd.Timedelta(days=7))]
+    return round(float(g["revenue"].sum() / g["spend"].sum()), 2)
 
 
 def week_story(run: int, end: pd.Timestamp, conv: pd.DataFrame, truth: pd.DataFrame, cfg: dict) -> dict:
@@ -219,6 +224,7 @@ def week_story(run: int, end: pd.Timestamp, conv: pd.DataFrame, truth: pd.DataFr
                   "first": [t["cpa_change_by_model"]["first_touch"][k] for k in ("earlier", "last_3_weeks")],
                   "rise": t["cost_rise"]} for c, t in trends.items()}
     story = {"clicks": clicks, "of_100": of_100_sales(conv, truth), "model": None,
+             "google_return": _google_return(daily),
              "true_ai": round(100 * float((truth["cause"] == "ai_agent").mean()))}
     saved = SHOP / "outputs" / "runs" / f"run_{run}" / "hidden_sources.json"
     if saved.exists():
