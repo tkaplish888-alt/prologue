@@ -22,6 +22,7 @@
   <nav aria-label="Sections">
     <a href="#decisions">Decisions</a>
     <a href="#blind-spot">Blind spot</a>
+    <a href="#model">The model</a>
     <a href="#report-card">Report card</a>
     <a href="#marketers">For marketers</a>
   </nav>
@@ -62,14 +63,16 @@
     <li><b>She buys.</b> The shop's records say the sale came from Google. ChatGPT isn't mentioned.</li>
   </ol>
   <h3>Now picture 100 sales</h3>
-  <div class="toggle" role="group" aria-label="Choose a view">
-    <button id="see-clicks" aria-pressed="true">What the clicks say</button>
-    <button id="see-truth" aria-pressed="false">Where they really started</button>
+  <div id="views" class="toggle" role="group" aria-label="Choose a view">
+    <button data-view="clicks">What the clicks say</button>
+    <button data-view="model">What the model estimates</button>
+    <button data-view="truth">What really happened</button>
   </div>
   <div class="hundred">
     <div id="dots" class="dots" aria-hidden="true"></div>
     <div>
       <p id="dots-say" class="say" aria-live="polite"></p>
+      <p id="dots-from" class="sub"></p>
       <ul id="tally" class="tally"></ul>
     </div>
   </div>
@@ -78,7 +81,47 @@
     <input id="share" type="range" min="0" max="6" step="1" value="3">
     <p id="share-say" aria-live="polite"></p>
   </div>
-  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. So the agent looks at what buyers say when asked how they heard about the shop, and treats clicks as clues instead of proof.</p>
+  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. That's why the agent needs a model to estimate it.</p>
+</section>
+
+<section id="model">
+  <h2>The model behind it</h2>
+  <p class="sub">A small machine learning model with one job: estimate how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
+
+  <h3>How the agent uses it</h3>
+  <p id="use-sub" class="sub"></p>
+  <ol id="use" class="story"></ol>
+  <p id="use-end" class="say"></p>
+
+  <h3>How it works</h3>
+  <ol id="how" class="how"></ol>
+
+  <h3>How it was built</h3>
+  <p class="sub">First for a made-up software company, one fix at a time. Bars show how many of every 100 sign-ups each version said had started with AI. The right answer was 34.</p>
+  <div class="built">
+    <div style="--n:14"><span>A survey, with no model</span><i></i><b>14</b><small>Anyone who said "Google" was also asked if an AI tool helped. But most people skip surveys, and AI buyers skipped more often.</small></div>
+    <div style="--n:9"><span>First model</span><i></i><b>9</b><small>Worse than the survey. It ignored that second question, so it counted many AI buyers as Google buyers.</small></div>
+    <div style="--n:16"><span>Taught it the second question</span><i></i><b>16</b><small>Now people who said "Google", then "yes, an AI tool helped", count as AI buyers.</small></div>
+    <div style="--n:30"><span>Adjusted for people who skip</span><i></i><b>30</b><small>It stopped assuming that people who skip are like people who answer.</small></div>
+    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>From the answer key.</small></div>
+  </div>
+  <p class="note">Then it was tested until it broke, retrained for this shop, and connected to the agent. In 12 more practice shops, Google ads had quietly become twice as expensive in 6. With the model's warning, the agent caught all 6. Without it, it caught none. A simpler warning built from survey answers alone also caught all 6. In a larger check the warning rang in 30 of 40 such shops, so it can miss some.</p>
+
+  <h3>The trade-offs</h3>
+  <ul class="trade">
+    <li><b>A simple model, not a fancier one.</b><span>The simple one was slightly better at spotting AI buyers and is easier to explain. A fancier one could win on messier data.</span></li>
+    <li><b>It would rather say "I can't answer".</b><span>It refuses if there are too few survey answers, if its range is too wide, or if it finds fewer AI buyers than the survey. That sometimes blocks a good estimate: it refused in 9 of 20 test shops where it was close.</span></li>
+    <li><b>Every company needs its own training.</b><span>A model trained on the software company guessed anywhere from 0 to 56 of every 100 for a shop like this. The right answer was 29. It needs at least 500 survey answers.</span></li>
+    <li><b>Sometimes a survey is enough.</b><span id="survey-enough"></span></li>
+    <li><b>Simple rules read the survey answers.</b><span>They miss typos. On 95 messy answers they got 37 right, and Claude got at least 93. The rules stayed because typos barely changed the total in this data. Real answers could change that.</span></li>
+  </ul>
+
+  <h3>Where it still fails</h3>
+  <ul class="trade">
+    <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
+    <li><b>Mistakes that have nothing to do with AI.</b><span>It can't tell when the newsletter started a sale. That's the kind of mistake the agent made in week 6.</span></li>
+    <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
+  </ul>
 </section>
 
 <section id="report-card">

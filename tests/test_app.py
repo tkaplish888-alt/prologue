@@ -3,6 +3,10 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("sklearn")  # the model's packages are in hidden_source/requirements.txt
+
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("build_app", ROOT / "site" / "build_app.py")
 build_app = importlib.util.module_from_spec(spec)
@@ -29,3 +33,10 @@ def test_app_data(tmp_path, monkeypatch):
     assert [(m["channel"], m["from"], m["to"]) for m in moves] == [(m["channel"], m["from"], m["to"]) for m in shown]
     assert all(isinstance(m["grade"]["right"], bool) for m in shown)
     assert {c["id"]: c["now"] for c in d["channels"]} == ledger["daily_budgets"]
+
+    # the model's estimate is there, or it says why not
+    m = d["model"]
+    assert m["reliable"] or m["reasons"]
+    if m["reliable"]:
+        assert m["range"][0] <= m["share"] <= m["range"][1]
+        assert abs(sum(m["dots"].values()) - 100 * m["share"]) < 2

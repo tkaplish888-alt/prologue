@@ -14,12 +14,16 @@ past decisions for the reader. The agent never sees this file or its output.
 from __future__ import annotations
 
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "site"))
 
 import export  # noqa: E402
@@ -94,13 +98,15 @@ def grade(daily: pd.DataFrame, truth: pd.DataFrame, move: dict, end: pd.Timestam
     weeks = sorted(d["week"].unique())
     def part(ws):
         x, n = d[d["week"].isin(ws)], int(t["week"].isin(ws).sum())
-        return _cost(x, n), round(n / x["date"].nunique(), 1)
+        return _cost(x, n), n / x["date"].nunique()
     (c0, s0), (c1, s1) = part(weeks[:8]), part(weeks[-3:])
+    credit = lambda ws: round(7 * float(d[d["week"].isin(ws)]["conversions"].sum()) / d[d["week"].isin(ws)]["date"].nunique())
     recent14 = t[t["date"] > end - pd.Timedelta(days=14)]
     worse = recent14.empty or c1 is None or c1 >= 1.25 * c0
     cut = move["to"] < move["from"]
     return {"right": bool(worse == cut), "none": bool(recent14.empty),
-            "real_cost": [c0, c1], "real_per_day": [s0, s1]}
+            "real_cost": [c0, c1], "real_per_week": [round(7 * s0), round(7 * s1)],
+            "credited_per_week": [credit(weeks[:8]), credit(weeks[-3:])]}
 
 
 def of_100_sales(conv: pd.DataFrame, truth: pd.DataFrame) -> list:
@@ -112,6 +118,67 @@ def of_100_sales(conv: pd.DataFrame, truth: pd.DataFrame) -> list:
         whole[k] += 1
     pairs = sorted(whole.items(), key=lambda kv: (SOURCES.index(kv[0][0]), SOURCES.index(kv[0][1])))
     return [[c, t, int(k)] for (c, t), k in pairs if k]
+
+
+# The first time the agent read the estimate: the practice run on Dec 29, 2026, which saved nothing.
+# https://github.com/tkaplish888-alt/spend-agent/actions/runs/52639918483
+PRACTICE_RUN = {"practice": True, "end": "2026-12-12", "ai_share": 0.277, "part_of_google": 0.25,
+                "google_return": 11.04, "cost_change": 1.10, "alarm": False, "google_moved": False}
+
+
+def model_estimate(end: str) -> tuple[dict, dict]:
+    """The model's estimate for this shop, and the numbers behind it.
+
+    Uses the estimate the weekly run saved. If that is missing or older than the
+    data, it runs the same model here on a copy, so nothing in the account changes.
+    """
+    from hidden_source.account import load_account, save_estimate
+    from hidden_source.survey import count_answers, unclear_only
+    from sources.demo_visits import write_visits
+
+    demo = yaml.safe_load((ROOT / "config.yaml").read_text())["demo"]
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        for name in ["conversions", "journeys", "daily", "truth_conversions"]:
+            shutil.copy(ROOT / "data" / f"{name}.csv", tmp)
+        write_visits(demo, tmp)  # invents the website clues; the model never opens the truth file
+        saved = ROOT / "outputs" / "hidden_sources.json"
+        est = json.loads(saved.read_text()) if saved.exists() else {}
+        if est.get("period", [None, None])[1] != end:
+            est = save_estimate(tmp, tmp / "estimate.json", demo["seed"])
+        unclear = unclear_only(load_account(tmp))
+    said_ai = count_answers(unclear)["with_followup"]
+    known = unclear.loc[said_ai.index]
+    of_100 = lambda clue: [round(100 * float(clue[said_ai == v].mean())) for v in (True, False)]
+    return est, {"unclear": len(unclear), "answered": len(said_ai), "said_ai": int(said_ai.sum()),
+                 "clues": [["Bought on their first visit", *of_100(known["first_visit"].astype(bool))],
+                           ["Came straight to the site, with no search or ad", *of_100(known["recorded_source"] == "direct")]]}
+
+
+def model_section(d: dict, daily: pd.DataFrame, truth: pd.DataFrame, dots: list) -> dict:
+    est, behind = model_estimate(d["run"]["data_end"])
+    if not est["reliable"]:
+        return {"reliable": False, "reasons": est["reasons"], "use": PRACTICE_RUN, **behind}
+    # Of the 100 dots, how many recorded as Google or unknown the model gives to AI.
+    n = {c: sum(k for credit, _, k in dots if credit == c) for c in ("google_search", "direct")}
+    use = PRACTICE_RUN
+    if "estimate_hidden_sources" in _tools(d["run"]["run"]):
+        g = daily[(daily["channel"] == "google_search") & (daily["date"] > daily["date"].max() - pd.Timedelta(days=7))]
+        cost = est["google_cost"]
+        use = {"practice": False, "end": d["run"]["data_end"], "ai_share": est["ai_share"],
+               "part_of_google": est["part_of_channel"]["google_search"],
+               "google_return": round(float(g["revenue"].sum() / g["spend"].sum()), 2),
+               "cost_change": cost.get("change"), "alarm": cost.get("rose_40_percent", False),
+               "google_moved": any(m["channel"] == "google_search" for m in d["runs"][0]["moves"])}
+    return {"reliable": True, "share": est["ai_share"], "range": est["range"], "survey": est["survey_share"],
+            "people": round(est["ai_share"] * est["sales"]), "survey_people": round(est["survey_share"] * est["sales"]),
+            "true_people": int((truth["cause"] == "ai_agent").sum()),
+            "dots": {c: round(k * est["part_of_channel"].get(c, 0)) for c, k in n.items()}, "use": use, **behind}
+
+
+def _tools(run: int) -> list:
+    log = json.loads((ROOT / "state" / "agent_log.json").read_text())
+    return next(e["tools_used"] for e in log if e["run"] == run)
 
 
 def main() -> dict:
@@ -134,6 +201,7 @@ def main() -> dict:
     for r in reversed(d["runs"]):
         end = pd.Timestamp(r["data_end"])
         runs.append({"run": r["run"], "end": r["data_end"], "sure": r["confidence"], "steps": r["tool_calls"],
+                     "used_model": "estimate_hidden_sources" in _tools(r["run"]),
                      "moves": [{"channel": m["channel"], "from": m["from"], "to": m["to"], "sure": m["confidence"],
                                 "why": why(daily, m["channel"], end), "after": after(daily, m["channel"], end),
                                 "grade": grade(daily, truth, m, end)} for m in r["moves"]]})
@@ -142,6 +210,7 @@ def main() -> dict:
     recent = daily[daily["date"] > last - pd.Timedelta(days=21)].groupby("channel")[["spend", "conversions"]].sum()
     watched = {f["channel"] for f in d["flags"] if f["verdict"] == "watch"}
     ev = d["held_out_evals"]["v2"] or {"results": []}
+    dots = of_100_sales(conv, truth)
     data = {
         "start_run": d["moves_history"][0]["data_end"],
         "updated": d["run"]["data_end"],
@@ -150,7 +219,7 @@ def main() -> dict:
         "channels": [{"id": c, "start": d["budgets"]["starting"][c], "now": d["budgets"]["current"][c],
                       "cost": _cost(recent.loc[[c]], recent.loc[c, "conversions"]) if d["budgets"]["current"][c] else None,
                       "watched": c in watched} for c in PAID],
-        "of_100": of_100_sales(conv, truth),
+        "of_100": dots, "model": model_section(d, daily, truth, dots),
         "what_if": [[s["agent_share"], round(100 * s["misallocated"]["last_touch"])] for s in d["dark_funnel_scenarios"]],
         "practice": [{"about": PRACTICE.get(x["scenario"], x["about"]), "passed": x["passed"],
                       "missed": " ".join(MISSED.get(c, c) for c in x["failed_checks"])} for x in ev["results"]],
