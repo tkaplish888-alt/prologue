@@ -4,6 +4,12 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "ad-spend-agent.vercel.app" }],
+      "destination": "https://tryprologue.vercel.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "ad-spend-agent.vercel.app" }],
       "destination": "https://tryprologue.vercel.app/:path*",
