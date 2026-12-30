@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad Spend Agent</title>
+<meta name="description" content="A demo of an AI agent that looks after a shop's ad budget every week, explains each decision in plain English, and shows where it got things wrong.">
+<meta property="og:title" content="Ad Spend Agent">
+<meta property="og:description" content="An AI agent that looks after a shop's ad budget, explains each decision, and shows where it got things wrong. Demo with made-up data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<p class="demo">Demo shop. Every number here is made up.</p>
+
+<header>
+  <a class="brand" href="#top">Ad Spend Agent</a>
+  <nav aria-label="Sections">
+    <a href="#decisions">Decisions</a>
+    <a href="#blind-spot">Blind spot</a>
+    <a href="#model">The model</a>
+    <a href="#report-card">Report card</a>
+    <a href="#marketers">For marketers</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="intro">
+    <h1>An AI agent that looks after a shop's ad budget</h1>
+    <p class="lead">Shops pay for ads in several places, and some stop working. Once a week, this agent checks which ads still bring in sales, cuts back the ones that don't, and explains why.</p>
+    <p><a class="button" href="#decisions">See its latest decision</a></p>
+  </div>
+  <figure class="money">
+    <figcaption id="money-title"></figcaption>
+    <div id="figures" class="figures"></div>
+    <div id="spend" class="spend" role="img" aria-labelledby="money-title"></div>
+    <div id="spend-key" class="key"></div>
+    <p id="spend-read" class="read" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="decisions">
+  <h2>What it decided</h2>
+  <p class="sub">Pick a week to see what the agent changed and what happened next.</p>
+  <div id="weeks" class="weeks" role="group" aria-label="Weeks"></div>
+  <div id="week" aria-live="polite"></div>
+  <h3>Where the ad money goes now</h3>
+  <div id="channels" class="channels"></div>
+</section>
+
+<section id="blind-spot" class="tint">
+  <h2>What it can't see</h2>
+  <p class="sub">Shops judge an ad by its clicks. That misses anyone who asked an AI assistant first.</p>
+  <ol class="story">
+    <li><b>Priya asks ChatGPT what to buy.</b> It suggests this shop.</li>
+    <li><b>She Googles the shop's name</b> and clicks the first result.</li>
+    <li><b>She buys.</b> The shop's records say the sale came from Google. ChatGPT isn't mentioned.</li>
+  </ol>
+  <h3>Now picture 100 sales</h3>
+  <div id="views" class="toggle" role="group" aria-label="Choose a view">
+    <button data-view="clicks">What the clicks say</button>
+    <button data-view="model">What the model estimates</button>
+    <button data-view="truth">What really happened</button>
+  </div>
+  <div class="hundred">
+    <div id="dots" class="dots" aria-hidden="true"></div>
+    <div>
+      <p id="dots-say" class="say" aria-live="polite"></p>
+      <p id="dots-from" class="sub"></p>
+      <ul id="tally" class="tally"></ul>
+    </div>
+  </div>
+  <div class="whatif">
+    <label for="share">What if more people ask AI first?</label>
+    <input id="share" type="range" min="0" max="6" step="1" value="3">
+    <p id="share-say" aria-live="polite"></p>
+  </div>
+  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. That's why the agent needs a model to estimate it.</p>
+</section>
+
+<section id="model">
+  <h2>The model behind it</h2>
+  <p class="sub">A small machine learning model with one job: estimate how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
+
+  <h3>How the agent uses it</h3>
+  <p id="use-sub" class="sub"></p>
+  <ol id="use" class="story"></ol>
+  <p id="use-end" class="say"></p>
+
+  <h3>How it works</h3>
+  <ol id="how" class="how"></ol>
+
+  <h3>How it was built</h3>
+  <p class="sub">First for a made-up software company, one fix at a time. Bars show how many of every 100 sign-ups each version said had started with AI. The right answer was 34.</p>
+  <div class="built">
+    <div style="--n:14"><span>A survey, with no model</span><i></i><b>14</b><small>Anyone who said "Google" was also asked if an AI tool helped. But most people skip surveys, and AI buyers skipped more often.</small></div>
+    <div style="--n:9"><span>First model</span><i></i><b>9</b><small>Worse than the survey. It ignored that second question, so it counted many AI buyers as Google buyers.</small></div>
+    <div style="--n:16"><span>Taught it the second question</span><i></i><b>16</b><small>Now people who said "Google", then "yes, an AI tool helped", count as AI buyers.</small></div>
+    <div style="--n:30"><span>Adjusted for people who skip</span><i></i><b>30</b><small>It stopped assuming that people who skip are like people who answer.</small></div>
+    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>From the answer key.</small></div>
+  </div>
+  <p class="note">Then it was tested until it broke, retrained for this shop, and connected to the agent. In 12 more practice shops, Google ads had quietly become twice as expensive in 6. With the model's warning, the agent caught all 6. Without it, it caught none. A simpler warning built from survey answers alone also caught all 6. In a larger check the warning rang in 30 of 40 such shops, so it can miss some.</p>
+
+  <h3>The trade-offs</h3>
+  <ul class="trade">
+    <li><b>A simple model, not a fancier one.</b><span>The simple one was slightly better at spotting AI buyers and is easier to explain. A fancier one could win on messier data.</span></li>
+    <li><b>It would rather say "I can't answer".</b><span>It refuses if there are too few survey answers, if its range is too wide, or if it finds fewer AI buyers than the survey. That sometimes blocks a good estimate: it refused in 9 of 20 test shops where it was close.</span></li>
+    <li><b>Every company needs its own training.</b><span>A model trained on the software company guessed anywhere from 0 to 56 of every 100 for a shop like this. The right answer was 29. It needs at least 500 survey answers.</span></li>
+    <li><b>Sometimes a survey is enough.</b><span id="survey-enough"></span></li>
+    <li><b>Simple rules read the survey answers.</b><span>They miss typos. On 95 messy answers they got 37 right, and Claude got at least 93. The rules stayed because typos barely changed the total in this data. Real answers could change that.</span></li>
+  </ul>
+
+  <h3>Where it still fails</h3>
+  <ul class="trade">
+    <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
+    <li><b>It doesn't help with mistakes about other ads.</b><span>The week 6 newsletter cut is one. Newsletter buyers do leave a click, so the agent has to catch that by comparing ways to share credit. This model only looks for AI.</span></li>
+    <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
+  </ul>
+</section>
+
+<section id="report-card">
+  <h2>Did it make good decisions?</h2>
+  <p class="sub" id="grade-sub"></p>
+  <ul id="grades" class="grades"></ul>
+  <h3 id="practice-title"></h3>
+  <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
+  <ul id="practice" class="practice"></ul>
+</section>
+
+<section id="marketers">
+  <h2>For marketers</h2>
+  <p class="sub">The same week with the usual terms and the working behind it.</p>
+  <details><summary>The agent's full memo this week</summary><div id="memo" class="memo"></div></details>
+  <details><summary>Who gets credit under five attribution models</summary><div id="models"></div></details>
+  <details><summary>The test it wants to run</summary><div id="tests"></div></details>
+  <details><summary>Every step it took this week</summary><ol id="steps"></ol></details>
+  <details><summary>What the terms mean</summary>
+    <dl>
+      <dt>CPA, cost per acquisition</dt><dd>What the shop paid in ads for each sale. This page calls it "ad cost per sale".</dd>
+      <dt>ROAS, return on ad spend</dt><dd id="roas"></dd>
+      <dt>Attribution</dt><dd>Deciding which ad gets credit for a sale.</dd>
+      <dt>Last-touch</dt><dd>Giving all the credit to the last thing a buyer clicked. "What the clicks say" uses this rule.</dd>
+      <dt>Dark funnel</dt><dd>Everything that leads to a sale but leaves no click, such as asking ChatGPT.</dd>
+      <dt>Holdout test</dt><dd>Switching an ad off for some people to see if sales drop.</dd>
+    </dl>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <p>Built by <a href="https://tonishqakaplish.com">Tonishqa Kaplish</a>. <a href="https://github.com/tkaplish888-alt/spend-agent">See the code</a>.</p>
+  <p id="updated"></p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

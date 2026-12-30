@@ -94,8 +94,14 @@ python -m agent.evaluate           # score the main account against ground truth
 python -m evals.suite              # held-out scenarios (one agent run each)
 python -m evals.suite --dry-run    # build the scenario accounts and list their flags, no agent
 python -m pytest tests/            # offline tests, no API key needed
-python site/export.py              # bundle outputs into site/dashboard.json for the dashboard
+python site/build_app.py           # refresh the web app's numbers (app/data.js)
 ```
+
+## The web app (`app/`)
+
+A plain-English page for people who don't work in marketing: what the agent changed, what happened next, what clicks can't see, how the hidden source model works, and which decisions were mistakes. The usual terms and the full memo sit in a section at the end.
+
+It's plain HTML, CSS and JavaScript with no build step. `site/build_app.py` (needs `hidden_source/requirements.txt`) works out every number and writes `app/data.js`; `app/app.js` turns those numbers into sentences. The weekly run refreshes the numbers, and Vercel republishes the `app` folder after each push to main.
 
 ## Connecting real data
 
