@@ -266,7 +266,6 @@ def main() -> dict:
     watched = {f["channel"] for f in d["flags"] if f["verdict"] == "watch"}
     dots = of_100_sales(conv, truth)
     model = model_section(d, daily, truth, dots)
-    model["answers_per_sale"] = round(model["answered"] / len(conv), 3)  # survey answers the model can learn from
     data = {
         "replayed": _log(REPLAY)[-1]["ran_at"][:10] if replayed else None,
         "start_run": d["runs"][-1]["data_end"],

@@ -22,7 +22,7 @@
     <a href="#sales"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7h-7z"/></svg>Where sales start</a>
     <a href="#decisions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Decisions</a>
     <a href="#model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9v5M10 6v.5M10 2.5a7.5 7.5 0 1 0 .01 0"/></svg>Model and evals</a>
-    <a class="cta" href="#connect">Use your own data</a>
+    <a class="soon" href="#connect">Your own data <small>Coming soon</small></a>
   </nav>
   <div class="account">
     <b>Demo shop</b>
@@ -38,7 +38,8 @@
     <div>
       <h1>Attribution was built for a <span class="keep">pre-AI</span> internet</h1>
       <p class="lead">Your next customer could ask ChatGPT what to buy, then search your brand on Google. Last-touch credits Google. AI gets nothing. Prologue estimates the part of the story you can't see.</p>
-      <p class="actions"><a class="button" href="#home">Open the demo shop</a><a class="button quiet" href="#connect">See setup for your company</a></p>
+      <p class="actions"><a class="button" href="#home">Open the demo shop</a></p>
+      <p class="sub"><a href="#connect">Connecting your own data</a> is coming soon.</p>
     </div>
     <figure class="path">
       <figcaption>One conversion path</figcaption>
@@ -165,7 +166,7 @@
 <section class="screen" id="model">
   <h1>Model and evals</h1>
   <p class="lead">Two systems, evaluated separately because they fail in different ways. A classifier estimates how many sales started with AI. An LLM agent makes the budget decisions.</p>
-  <p class="jump"><a href="#test">Classifier results</a><a href="#pipeline">Pipeline</a><a href="#choices-made">Design choices</a><a href="#stress">Stress test</a><a href="#evals">Agent evals</a><a href="#results">Demo account</a><a href="#limits">Limits</a></p>
+  <p class="jump"><a href="#test">Classifier results</a><a href="#pipeline">Pipeline</a><a href="#choices-made">Trade-offs</a><a href="#stress">Stress test</a><a href="#evals">Agent evals</a><a href="#results">Demo account</a><a href="#limits">Limits</a></p>
 
   <h2 id="test">The classifier beat the survey on 20 of 20 test companies</h2>
   <p class="lead" id="test-lead"></p>
@@ -182,7 +183,7 @@
   </div>
 
   <h2 id="pipeline">Pipeline</h2>
-  <p class="lead">Retrained before every weekly run, on the demo shop's own data.</p>
+  <p class="lead">Retrained before every weekly run, on the demo shop's own data. It can't open the ground truth, and sale IDs were shuffled because their original order gave away the source.</p>
   <ol id="how" class="how"></ol>
 
   <h3>What each correction added</h3>
@@ -195,14 +196,14 @@
     <div style="--n:35" class="key-row"><span>Ground truth</span><i></i><b>35</b><small>Most of the remaining gap is AI buyers whose answers never mention AI.</small></div>
   </div>
 
-  <h2 id="choices-made">Design choices, and the evidence</h2>
-  <ul class="trade">
-    <li><b>Logistic regression over gradient boosting</b><span>AUC was 0.76 against 0.73 in five-fold cross-validation on the survey answers (0.5 is a coin flip, 1 is perfect), and its weights are easier to explain. Boosting won on a second dataset where features only matter in combination, from about 2,000 answers.</span></li>
-    <li><b>A linear model over a deep tree</b><span>An unrestricted decision tree scored 0.99 AUC on its training data and 0.56 on held-out answers. That's overfitting. Logistic regression scored 0.78 and 0.76.</span></li>
-    <li><b>No leakage from the ground truth</b><span>Only the grading script can open the truth file. Sale IDs were shuffled too, because their original order gave away the source.</span></li>
-    <li><b>Abstain over guess</b><span>No estimate with fewer than 500 survey answers, a 90% range wider than 15 points, or a result below the survey. On 300 new estimates, the first two checks blocked 140 of 146 bad ones. The cost: they also blocked 107 of 154 usable ones. A wrong number can move real budget, so the rule is cautious.</span></li>
-    <li><b>One model per company</b><span>Distribution shift breaks a borrowed model. Trained on B2B and tested on online shops, estimates ran from 0% to 56% (truth: 29%). Trained on shops and tested on B2B, they averaged 47% (truth: 35%). Retrained on its own data, each was off by about 3 points.</span></li>
-    <li><b>Keyword rules over an LLM for typed answers</b><span>On 95 messy answers, the rules sorted 37 correctly and Claude Haiku 5.5 at least 93. The rules stayed because typos are rare in this data and barely moved the total. Real answers could change that.</span></li>
+  <h2 id="choices-made">Trade-offs: what each choice gained and gave up</h2>
+  <ul class="gains">
+    <li><h3>Logistic regression over gradient boosting</h3><p><b>Gained</b>It holds up on people it hasn't seen. AUC was 0.76 against 0.73 in five-fold cross-validation (0.5 is a coin flip, 1 is perfect), and its weights are easier to explain. A more flexible model can overfit: an unrestricted decision tree scored 0.99 in training and 0.56 on held-out answers.</p><p><b>Gave up</b>Patterns that only show up in combination. On a second dataset built that way, boosting won from about 2,000 answers.</p></li>
+    <li><h3>A total over a label for each buyer</h3><p><b>Gained</b>A total can be corrected for non-response, and that's what a budget decision needs.</p><p><b>Gave up</b>Knowing which buyers started with AI. The probabilities aren't sharp enough to label one person.</p></li>
+    <li><h3>Abstain over guess</h3><p><b>Gained</b>Fewer wrong numbers. It gives no estimate with fewer than 500 survey answers, a 90% range wider than 15 points, or a result below the survey. The first two checks blocked 140 of 146 bad estimates on new data.</p><p><b>Gave up</b>Coverage. Those checks also blocked 107 of 154 usable estimates.</p></li>
+    <li><h3>One model per company</h3><p><b>Gained</b>An error of about 3 points. A borrowed model did far worse: trained on B2B and tested on online shops, estimates ran from 0% to 56% (truth: 29%).</p><p><b>Gave up</b>A quick start. Each company needs enough survey answers of its own before it gets an estimate.</p></li>
+    <li><h3>Keyword rules over an LLM for typed answers</h3><p><b>Gained</b>The same result every time, with no API call. Typos are rare in this data and barely moved the total.</p><p><b>Gave up</b>Accuracy on messy answers. On 95 of them, the rules sorted 37 correctly and Claude Haiku 5.5 at least 93. Real answers could tip this the other way.</p></li>
+    <li><h3>Synthetic data over real data</h3><p><b>Gained</b>Ground truth. A real company never knows where every sale started, so its error can't be measured this way.</p><p><b>Gave up</b>Proof that it works at a real company. Real behavior could carry a weaker signal, so these tests show the method can work, not how well it would do.</p></li>
   </ul>
 
   <h2 id="stress">Stress test: where the classifier breaks</h2>
@@ -247,44 +248,19 @@
     <li><b>Label shift correction rests on one assumption</b><span id="test-fail"></span></li>
     <li><b>It only covers AI</b><span>Email leaves a click, so a separate check compares its first-touch and last-touch credit. Podcasts and word of mouth stay hidden.</span></li>
     <li><b>It isn't incrementality</b><span>It estimates where sales started, not whether they would have happened anyway. That takes a holdout test.</span></li>
-    <li><b>It hasn't run on real customer data</b><span>Real behavior could carry a weaker signal. These tests show the method can work, not how well it would do at a real company.</span></li>
   </ul>
 </section>
 
 <section class="screen" id="connect">
-  <p class="badge">Not available yet</p>
-  <h1>Use it with your own data</h1>
-  <p class="lead">This is a plan for how setup would work. Tick the channels and data you have to see what you'd get. Nothing here is saved or sent.</p>
-  <form id="setup" class="setup">
-    <div>
-      <fieldset><legend>Which channels do you use?</legend>
-        <label class="tick"><input type="checkbox" name="google_search" checked><span>Google Search ads</span></label>
-        <label class="tick"><input type="checkbox" name="meta" checked><span>Meta ads</span></label>
-        <label class="tick"><input type="checkbox" name="linkedin" checked><span>LinkedIn ads</span></label>
-        <label class="tick"><input type="checkbox" name="email" checked><span>Email</span></label>
-      </fieldset>
-      <fieldset><legend>What data do you have?</legend>
-        <label class="tick"><input type="checkbox" name="orders" checked><span>Conversions<small>From your store or CRM</small></span></label>
-        <label class="tick"><input type="checkbox" name="visits" checked><span>Web analytics<small>Sessions and touchpoints, such as GA4</small></span></label>
-        <label class="tick"><input type="checkbox" name="survey" checked><span>"How did you hear about us?"<small>Self-reported attribution, asked after they convert</small></span></label>
-      </fieldset>
-      <label class="field" for="monthly">Conversions a month
-        <input id="monthly" type="number" inputmode="numeric" min="1" max="1000000" value="400"></label>
-    </div>
-    <div class="get" aria-live="polite">
-      <h2>What you'd get</h2>
-      <ul id="get"></ul>
-      <button type="button" class="button" disabled>Connect accounts</button>
-      <p class="sub">You can't connect anything yet. First it needs secure sign-in, a privacy plan and testing on real data.</p>
-    </div>
-  </form>
-  <h2>Guardrails</h2>
+  <p class="badge">Coming soon</p>
+  <h1>Prologue on your own data</h1>
+  <p class="lead">You can't connect an account yet. For now, Prologue runs on a demo shop with synthetic data.</p>
   <ul class="trade">
-    <li><b>Suggest, not act</b><span>With real accounts, every budget change waits for your yes. Only this demo shop's agent makes changes by itself.</span></li>
-    <li><b>Capped increases</b><span id="rule-up"></span></li>
-    <li><b>A ROAS target for every channel</b><span id="rule-bar"></span></li>
-    <li><b>It can abstain</b><span>If the data is too weak for an estimate, it says so and doesn't guess.</span></li>
+    <li><b>What it will need</b><span>Ad spend by channel, conversions, web analytics, and a "How did you hear about us?" question with at least 500 answers.</span></li>
+    <li><b>What comes first</b><span>Testing on real data, secure sign-in and a privacy plan.</span></li>
+    <li><b>Who will be in charge</b><span>You. The agent will suggest budget changes, and none will happen without your yes.</span></li>
   </ul>
+  <p class="actions"><a class="button" href="#home">Open the demo shop</a></p>
 </section>
 
 <footer>

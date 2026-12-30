@@ -340,33 +340,7 @@ showShare();
   $('tests').innerHTML = M.test.map(t => `<p><b>${esc(NAMES[t.channel] ?? t.channel)}</b></p><p>${esc(t.hypothesis)}</p><p>${esc(t.design)}</p>`).join('') || '<p>No test this week.</p>';
   $('steps').innerHTML = M.steps.map(s => `<li>${esc(s)}</li>`).join('');
   $('roas').textContent = `Revenue for each $1 of ad spend. The target here is ${times(Number(M.target))}.`;
-  $('rule-up').textContent = `It can't raise a channel's budget by more than ${M.max_increase} in one week.`;
-  $('rule-bar').textContent = `The target here is ${times(Number(M.target))}. You could set your own.`;
   $('updated').textContent = `Data up to ${day(D.updated)}. The agent checks every Monday.`;
-}
-
-// ---- Your accounts: what the agent could do with what a visitor has. Nothing leaves the page. ----
-{
-  const form = $('setup');
-  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
-  const wait = months => months < 1 ? `about ${Math.max(1, Math.round(months * 4.3))} weeks`.replace(/^about 1 weeks/, 'about a week')
-    : months < 1.5 ? 'about a month' : months <= 24 ? `about ${Math.round(months)} months` : 'more than two years';
-  function show() {
-    const has = name => form.elements[name].checked;
-    const ads = ['google_search', 'meta', 'linkedin', 'email'].filter(has).map(id => PLAIN[id]);
-    const monthly = Number($('monthly').value), months = 500 / (monthly * D.model.answers_per_sale), checks = ads.length && has('orders');
-    const rows = [
-      ['A weekly budget review', checks, checks ? `It would watch ${list(ads)}.` : ads.length ? 'It needs conversions to work out CPA and ROAS.' : 'It needs at least one channel.'],
-      ['Attribution across five models', checks && has('visits'), !checks ? 'It needs the weekly review first.' : has('visits') ? 'It would compare first-touch, last-touch and multi-touch credit.' : 'Without web analytics, only last-touch is available.'],
-      ['An estimate of AI-started sales', has('orders') && has('visits') && has('survey') && monthly > 0 && months <= 24,
-        !has('orders') || !has('visits') || !has('survey') ? 'It needs conversions, web analytics and self-reported attribution.'
-          : monthly > 0 ? `It needs at least 500 survey answers it can learn from. At ${monthly.toLocaleString('en-US')} conversions a month, that would take ${wait(months)}, if your buyers answer as often as this demo shop's.` : 'Enter your conversions a month to see how long it would take.'],
-    ];
-    $('get').innerHTML = rows.map(([b, ok, t]) => `<li><span class="mark ${ok ? '' : 'off'}" aria-label="${ok ? 'Yes' : 'Not yet'}">${ok ? '✓' : '–'}</span><div><b>${b}</b><p>${esc(t)}</p></div></li>`).join('');
-  }
-  form.addEventListener('input', show);
-  form.addEventListener('submit', e => e.preventDefault());
-  show();
 }
 
 // ---- Screens: the address after # picks one ----
