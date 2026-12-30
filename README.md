@@ -101,7 +101,7 @@ python site/build_app.py           # refresh the web app's numbers (app/data.js)
 
 A plain-English page for people who don't work in marketing: what the agent changed, what happened next, what clicks can't see, how the hidden source model works, and which decisions were mistakes. The usual terms and the full memo sit in a section at the end.
 
-It's plain HTML, CSS and JavaScript with no build step. `site/build_app.py` (needs `hidden_source/requirements.txt`) works out every number and writes `app/data.js`; `app/app.js` turns those numbers into sentences. On Vercel, set the root directory to `app`.
+It's plain HTML, CSS and JavaScript with no build step. `site/build_app.py` (needs `hidden_source/requirements.txt`) works out every number and writes `app/data.js`; `app/app.js` turns those numbers into sentences. The weekly run refreshes the numbers, and Vercel republishes the `app` folder after each push to main.
 
 ## Connecting real data
 

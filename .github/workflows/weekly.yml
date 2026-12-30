@@ -52,11 +52,17 @@ jobs:
         if: ${{ inputs.practice }}
         run: cat outputs/memo.md outputs/hidden_sources.json outputs/run.json
 
+      # The public page on Vercel. If this step fails, the run is still saved.
+      - name: Refresh the web app's numbers
+        if: ${{ !inputs.practice }}
+        continue-on-error: true
+        run: python site/build_app.py
+
       - name: Commit outputs
         if: ${{ !inputs.practice }}
         run: |
           git config user.name "spend-agent[bot]"
           git config user.email "spend-agent@users.noreply.github.com"
-          git add data state outputs
+          git add data state outputs site/dashboard.json app/data.js
           git diff --cached --quiet || git commit -m "Weekly run $(date -u +%Y-%m-%d)"
           git push
