@@ -58,7 +58,7 @@
 
 <section class="screen" id="home">
   <h1 id="home-title"></h1>
-  <p class="lead" id="home-sub"></p>
+  <p class="lead proof" id="proof"></p>
   <figure class="money">
       <figcaption hidden></figcaption>
       <div class="figures"></div>
@@ -66,12 +66,25 @@
       <div class="key"></div>
       <p class="read" aria-live="polite"></p>
     </figure>
-  <h2 id="inbox-title"></h2>
-  <div id="inbox"></div>
-  <h2 id="latest-title"></h2>
-  <div id="latest"></div>
-  <h2>Where the ad money goes now</h2>
-  <div id="channels" class="channels"></div>
+
+  <h2>What it decided, and why</h2>
+  <div id="choices"></div>
+  <p class="sub"><a href="#decisions">See it week by week</a></p>
+
+  <h2>How the model helped</h2>
+  <div id="helped"></div>
+  <details><summary>How does it know?</summary><div>
+    <p>Some buyers answer "How did you hear about us?" The model compares how AI buyers and other buyers in that group behaved on the website.</p>
+    <p>Then it looks at everyone who skipped the question, and estimates how many of them started with an AI assistant too.</p>
+    <p id="cost-check"></p>
+    <p><a href="#model">See how it works, how it was built and its trade-offs</a></p>
+  </div></details>
+
+  <h2>Was it right?</h2>
+  <p class="lead">This shop is made up, so we know where every sale really started. The agent and the model never see that.</p>
+  <div id="check"></div>
+  <ul class="trade" id="verdict"></ul>
+  <p class="sub"><a href="#results">See the full track record</a></p>
 </section>
 
 <section class="screen" id="decisions">
