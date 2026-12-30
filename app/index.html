@@ -75,7 +75,8 @@
 
 <section class="screen" id="decisions">
   <h1>Decisions</h1>
-  <p class="lead">Pick a week to see what the agent changed and what happened next.</p>
+  <p class="lead">Pick a week to see what the clicks said, what the model said, and what the agent decided.</p>
+  <p class="sub" id="replay-note"></p>
   <div id="weeks" class="weeks" role="group" aria-label="Weeks"></div>
   <div id="week" aria-live="polite"></div>
 
@@ -119,6 +120,11 @@
       <ul id="tally" class="tally"></ul>
     </div>
   </div>
+  <h3>What the agent does with this</h3>
+  <p id="use-sub" class="sub"></p>
+  <ol id="use" class="story"></ol>
+  <p id="use-end" class="say"></p>
+  <p class="sub"><a href="#decisions">See it week by week</a></p>
   <div class="whatif">
     <label for="share">What if more people ask AI first?</label>
     <input id="share" type="range" min="0" max="6" step="1" value="3">
@@ -131,6 +137,11 @@
   <h1>Track record</h1>
   <p class="sub" id="grade-sub"></p>
   <ul id="grades" class="grades"></ul>
+  <div id="versus-box" hidden>
+    <h3>What changed from the first time</h3>
+    <p class="sub">The agent ran these six weeks once without the model, then again with it. The replay also had a fix for how the newsletter gets credit. This is one replay, and the fix was built after seeing week 6, so it isn't proof. Don't read much into small differences in sales either: they move by chance from week to week.</p>
+    <ul id="versus" class="grades"></ul>
+  </div>
   <h3 id="practice-title"></h3>
   <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
   <ul id="practice" class="practice"></ul>
@@ -140,11 +151,6 @@
 <section class="screen" id="model">
   <h1>How it works</h1>
   <p class="lead">The agent checks the ads. A small machine learning model helps it with one job: estimating how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
-
-  <h3>How the agent uses it</h3>
-  <p id="use-sub" class="sub"></p>
-  <ol id="use" class="story"></ol>
-  <p id="use-end" class="say"></p>
 
   <h3>How the model works</h3>
   <ol id="how" class="how"></ol>
@@ -172,7 +178,7 @@
   <h3>Where it still fails</h3>
   <ul class="trade">
     <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
-    <li><b>It doesn't help with mistakes about other ads.</b><span>The week 6 newsletter cut is one. Newsletter buyers do leave a click, so the agent has to catch that by comparing ways to share credit. This model only looks for AI.</span></li>
+    <li><b>It doesn't help with mistakes about other ads.</b><span>The first time through, the agent cut the newsletter by mistake. Newsletter buyers do leave a click, so a separate fix handles that by comparing first and last clicks. This model only looks for AI.</span></li>
     <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
   </ul>
 </section>

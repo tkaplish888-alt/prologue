@@ -21,7 +21,7 @@ for (const box of document.querySelectorAll('.money')) {
   const { before, now, weekly } = D;
   const drop = (a, b) => Math.round(100 * (a - b) / a);
   const less = drop(before.spend, now.spend), sales = drop(before.sales, now.sales);
-  const change = n => n === 0 ? 'the same' : `${Math.abs(n)}% ${n > 0 ? 'lower' : 'higher'}`;
+  const change = n => n === 0 ? 'about the same' : `${Math.abs(n)}% ${n > 0 ? 'lower' : 'higher'}`;
   part('figcaption').textContent = `Since the agent took over, ad spending is ${change(less)} and sales are ${change(sales)}`;
   part('.figures').innerHTML =
     `<div><b>${usd(now.spend)}</b><span>on ads a day, was ${usd(before.spend)}</span></div>` +
@@ -64,10 +64,36 @@ function nextText({ to, after: a }) {
   if (!a.cost[0] || !a.cost[1]) return shop;
   return `A week later, the ad cost for each sale had gone from ${usd(a.cost[0])} to ${usd(a.cost[1])}. ${shop}`;
 }
+// One week as a story: what the clicks said, what the model said, what the agent decided.
+const didIt = m => m.to === 0 ? `stopped ${PLAIN[m.channel]}` : `${m.to < m.from ? 'cut' : 'raised'} ${PLAIN[m.channel]} from ${usd(m.from)} to ${usd(m.to)} a day`;
+const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
+const mini = colors => `<div class="dots mini" aria-hidden="true">${colors.map(id => `<i style="--c:var(--${id})"></i>`).join('')}</div>`;
+function storyHtml(r) {
+  const s = r.story, m = s.model, dots = s.of_100.flatMap(([c, , n]) => Array(n).fill(c)), g = s.clicks.google_search;
+  const jumped = Object.entries(s.clicks).filter(([, c]) => c.rise === 'confirmed' || c.rise === 'last click only');
+  const clicks = `${mini(dots)}<p>Of every 100 sales so far, Google gets credit for <b>${dots.filter(c => c === 'google_search').length}</b>. AI assistants get <b>none</b>.</p>
+    <p>Google looks cheap, at ${usd(g.last[1])} in ads for each sale.</p>
+    ${jumped.map(([id, c]) => `<p>${NAMES[id]} looked worse: the ad cost for each sale went from ${usd(c.last[0])} to ${usd(c.last[1])}.</p>`).join('')}`;
+  let model = '<p>The model wasn\'t switched on this week.</p>';
+  if (m) {
+    const pct = m.cost_change && Math.round(100 * (m.cost_change - 1));
+    model = (m.reliable ? `${mini(modelDots(dots, m.dots))}<p>About <b>${Math.round(100 * m.share)} of every 100</b> sales started with an AI assistant. The answer key says ${s.true_ai}.</p>
+      <p>That includes ${Math.round(100 * m.part_of_google)} of every 100 sales credited to Google.</p>`
+      : `<p><b>"I can't answer this week."</b> ${esc(m.reasons.join('; '))}.</p>`)
+      + (m.cost_change ? `<p>Without AI buyers, Google's cost for each sale is ${pct >= 0 ? `up ${pct}%` : `down ${-pct}%`} lately. ${m.alarm ? 'That\'s past 40%, so <b>the warning rang</b>.' : 'The warning rings at 40%, so it stayed quiet.'}</p>` : '');
+  }
+  const touched = id => r.moves.some(x => x.channel === id);
+  const kept = jumped.filter(([id, c]) => c.rise === 'last click only' && !touched(id)).map(([id, c]) =>
+    `<p>It left ${PLAIN[id]} alone. Counting the first click, the ad cost for each sale only went from $${c.first[0].toFixed(2)} to $${c.first[1].toFixed(2)}. Buyers still started there and clicked something else last.</p>`).join('');
+  const decided = `<p class="say">${r.moves.length ? 'It ' + and(r.moves.map(didIt)) + '.' : 'It changed nothing.'}</p>
+    ${touched('google_search') ? '' : '<p>It left Google alone.</p>'}${kept}
+    ${r.first_time ? `<p class="then">The first time, without the model or the newsletter fix, it ${r.first_time.length ? and(r.first_time.map(didIt)) : 'changed nothing'}.</p>` : ''}`;
+  return `<ol class="story three"><li><b>What the clicks said</b>${clicks}</li><li><b>What the model said</b>${model}</li><li><b>What the agent decided</b>${decided}</li></ol>`;
+}
 function showWeek(run) {
   for (const b of $('weeks').children) b.setAttribute('aria-pressed', b.dataset.run == run);
   const r = D.runs.find(r => r.run == run);
-  $('week').innerHTML = r.moves.length ? r.moves.map(m => `
+  $('week').innerHTML = storyHtml(r) + (r.moves.length ? r.moves.map(m => `
     <article class="move">
       <div><h4>${did(m)} ${PLAIN[m.channel]}</h4>
         <p class="amount">From ${usd(m.from)} a day to <b>${usd(m.to)} a day</b></p></div>
@@ -78,9 +104,9 @@ function showWeek(run) {
         <div><dt>Was it right?</dt><dd class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? 'Yes' : 'No'}, <a href="#results">see why</a></dd></div>
       </dl>
     </article>`).join('')
-    : `<article class="move"><h4>Changed nothing</h4><p>It took ${r.steps} steps to check the ads and left every budget alone. A quiet week is a decision too.</p></article>`;
+    : `<article class="move"><h4>Changed nothing</h4><p>It took ${r.steps} steps to check the ads and left every budget alone. A quiet week is a decision too.</p></article>`);
   $('week').insertAdjacentHTML('beforeend', `<p class="used">${dot('ai_agent')}${r.used_model
-    ? 'The agent read the AI model\'s estimate this week.' : 'The AI model wasn\'t switched on yet this week.'} <a href="#model">What the model does</a></p>`);
+    ? 'The agent read the model\'s estimate before deciding.' : r.story.model ? 'The model\'s estimate was ready, but the agent didn\'t open it this week.' : 'The AI model wasn\'t switched on yet this week.'} <a href="#model">How the model works</a></p>`);
 }
 $('weeks').innerHTML = D.runs.map(r => {
   const n = r.moves.length;
@@ -88,6 +114,7 @@ $('weeks').innerHTML = D.runs.map(r => {
 }).join('');
 $('weeks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showWeek(b.dataset.run); });
 showWeek(D.runs.at(-1).run);
+if (D.replayed) $('replay-note').textContent = `This is a replay. The agent first ran these weeks without the model. On ${day(D.replayed)}, the same made-up shop started again with the model on and a fix for how the newsletter gets credit. Each week, the agent saw only what had happened so far.`;
 
 {
   const max = Math.max(...D.channels.map(c => c.now));
@@ -103,7 +130,7 @@ showWeek(D.runs.at(-1).run);
 {
   const r = D.runs.at(-1), n = r.moves.length;
   $('home-title').textContent = n ? `This week: ${n} ${n > 1 ? 'changes' : 'change'} to look at` : 'This week: nothing to change';
-  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.`;
+  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.${D.replayed ? ' From a replay with the model switched on.' : ''}`;
   $('inbox').innerHTML = r.moves.map((m, i) => `
     <article class="ask" data-i="${i}">
       <h2>${did(m)} ${PLAIN[m.channel]}</h2>
@@ -112,7 +139,8 @@ showWeek(D.runs.at(-1).run);
       <p class="try">If this were your shop, what would you do?</p>
       <div class="actions"><button class="button" data-say="yes">Approve it</button><button class="button quiet" data-say="no">Leave it alone</button></div>
       <p class="answer" aria-live="polite"></p>
-    </article>`).join('') || '<p class="ask">The agent checked every ad and left the budgets alone.</p>';
+    </article>`).join('');
+  $('inbox').insertAdjacentHTML('beforeend', storyHtml(r));
   $('inbox').addEventListener('click', e => {
     const b = e.target.closest('[data-say]'); if (!b) return;
     const card = b.closest('.ask'), good = r.moves[card.dataset.i].grade.right, yes = b.dataset.say === 'yes';
@@ -132,15 +160,15 @@ const google = v => DOTS.filter(d => d[v] === 'google_search').length;
 const VIEWS = {
   clicks: { from: 'From the shop\'s own records, which credit the last click', color: DOTS.map(d => d[0]),
     say: () => `Google gets credit for ${google(0)} of them. AI assistants get none.` },
-  model: { from: 'An estimate. The model never sees the right answer', color: modelDots(),
+  model: { from: 'An estimate. The model never sees the right answer', color: modelDots(DOTS.map(d => d[0]), D.model.dots),
     say: n => `The model estimates that ${n.ai_agent} started with an AI assistant. It moves those off Google and "Unknown".` },
   truth: { from: 'The answer key. Only possible because this shop is made up', color: DOTS.map(d => d[1]),
     say: n => `${n.ai_agent} really started with an AI assistant. Google ads started ${google(1)}, not ${google(0)}.` },
 };
 // The model says how many, not which ones. These dots show the right number, not named buyers.
-function modelDots() {
-  const color = DOTS.map(d => d[0]);
-  for (const [id, n] of Object.entries(D.model.dots ?? {})) {
+function modelDots(credit, moved) {
+  const color = [...credit];
+  for (const [id, n] of Object.entries(moved ?? {})) {
     const last = color.lastIndexOf(id);
     color.fill('ai_agent', last - n + 1, last + 1);
   }
@@ -177,7 +205,7 @@ showShare();
   const M = D.model, U = M.use, n = x => x.toLocaleString('en-US'), back = x => '$' + x.toFixed(2);
   $('use-sub').textContent = U.practice
     ? `It was switched on after the six weeks under Decisions, so none of those decisions used it. This is its first use, in a practice run on data up to ${day(U.end)}. The first saved week follows with the next Monday run.`
-    : `From this week's run, on data up to ${day(U.end)}.`;
+    : `From week ${D.runs.at(-1).run}, on data up to ${day(U.end)}.`;
   const rose = Math.round(100 * (U.cost_change - 1));
   $('use').innerHTML = [
     ['Google looks very good', `By its own report, Google ads bring back ${back(U.google_return)} for every $1 spent.`],
@@ -217,6 +245,18 @@ showShare();
   };
   $('grades').innerHTML = all.reverse().map(m => `<li><span class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? '✓ Good call' : '✗ Mistake'}</span>
     <div><strong>Week ${m.run}: ${did(m).toLowerCase()} ${PLAIN[m.channel]}</strong><p>${reason(m)}</p></div></li>`).join('');
+
+  // The replay against the first time, both ways: mistakes it avoided and good changes it skipped.
+  if (D.replayed) {
+    const skipped = D.runs.flatMap(r => r.skipped.map(m => ({ ...m, run: r.run })));
+    const quiet = D.runs.every(r => r.story.model && !r.story.model.alarm) && !all.some(m => m.channel === 'google_search');
+    const row = (ok, title, text) => `<li><span class="mark ${ok ? '' : 'no'}">${ok ? '✓ Better' : '✗ Worse'}</span><div><strong>${title}</strong><p>${text}</p></div></li>`;
+    $('versus').innerHTML = skipped.map(m => row(!m.grade.right, `Week ${m.run}: it didn't cut ${PLAIN[m.channel]} this time`, m.grade.right
+      ? `By the answer key, that cut was right. Each sale really cost ${usd(m.grade.real_cost[1])} in ads, up from ${usd(m.grade.real_cost[0])} at the start. The agent saw that the cost had stopped rising and the ad still earned more than its target, so it asked for a test.`
+      : `By the answer key, that cut was a mistake. Each sale really cost about ${usd(m.grade.real_cost[1])} in ads the whole time.`)).join('')
+      + (quiet ? `<li><span class="mark off">– Same</span><div><strong>Google: left alone both times</strong><p>The model's warning stayed quiet every week, so it didn't change any budget. It did show the agent that Google still earns well above its target without the AI buyers.</p></div></li>` : '');
+    $('versus-box').hidden = false;
+  }
 
   const P = D.practice;
   $('practice-title').textContent = `It handled ${P.filter(p => p.passed).length} of ${P.length} practice shops correctly`;

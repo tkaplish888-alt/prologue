@@ -82,6 +82,16 @@ It still misses about a quarter of real doublings, mostly because last click mis
 
 Then the real agent, 6 runs (`python -m evals.suite --email`, [`evals/email/RESULTS.md`](evals/email/RESULTS.md)): it left healthy email alone in all 3 replays of week 6, and trimmed email 20% to 25% in all 3 shops where its cost doubled. Those 3 shops were picked because the rise was confirmed, so this shows what the agent does with a confirmed rise, not how often it finds one.
 
+### The six weeks again, with the model and the email fix
+
+The demo's first six weeks ran before the AI estimate was switched on. `python -m evals.replay` starts the same synthetic shop again and runs those weeks in order (six runs, about $0.73, [`evals/replay/RESULTS.md`](evals/replay/RESULTS.md)). The live shop's files aren't touched. The web app shows this replay, labelled as one.
+
+- **Email:** not cut in week 6. The first time, that cut was a mistake.
+- **Meta:** not cut a second time in week 5. By the answer key that cut was right, so here the replay did worse.
+- **Google:** left alone both times. The model's warning never rang, so the model didn't change any budget.
+
+It's one replay, two things changed at once, and the email fix was built after looking at week 6. So it shows how the agent uses the model, not that the model improves decisions.
+
 ### Attribution benchmark (main demo account)
 
 | Model | Credit in the wrong place |

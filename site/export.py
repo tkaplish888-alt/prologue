@@ -96,6 +96,8 @@ def dark_funnel_scenarios(demo_cfg: dict) -> list[dict]:
 
 def _weekly(root: Path) -> dict:
     """Weekly metrics per channel, for charts and sparklines."""
+    if not (root / "outputs" / "metrics_weekly.csv").exists():
+        return {}
     w = pd.read_csv(root / "outputs" / "metrics_weekly.csv")
     out = {}
     for ch, g in w.groupby("channel"):
@@ -151,8 +153,9 @@ def _evals(root: Path) -> dict:
                                    "Rule: trim a channel whose costs rose 40%+ over 3 weeks, and test it"]}
 
 
-def main(root: Path = ROOT) -> dict:
-    cfg = yaml.safe_load((root / "config.yaml").read_text())
+def main(root: Path = ROOT, home: Path = ROOT) -> dict:
+    """root holds the shop (data, state, outputs); home holds the settings and practice shops."""
+    cfg = yaml.safe_load((home / "config.yaml").read_text())
     run = _read(root / "outputs" / "run.json")
     flags = _read(root / "outputs" / "flags.json")
     attr = _read(root / "outputs" / "attribution.json")
@@ -194,7 +197,7 @@ def main(root: Path = ROOT) -> dict:
                    # Short arguments only; long ones (memo text, test design) live elsewhere on the page.
                    "input": {k: v for k, v in t["input"].items() if len(str(v)) <= 40}} for t in trace],
         "dark_funnel_scenarios": dark_funnel_scenarios(cfg["demo"]),
-        "held_out_evals": _evals(root),
+        "held_out_evals": _evals(home),
         "weekly": _weekly(root),
         "runs": _runs(root, flags),
         "settings": {
@@ -210,7 +213,8 @@ def main(root: Path = ROOT) -> dict:
             "repo": "https://github.com/tkaplish888-alt/spend-agent",
         },
     }
-    OUT.write_text(json.dumps(data, indent=1))
+    if root == home:  # site/dashboard.json stays with the live shop
+        OUT.write_text(json.dumps(data, indent=1))
     return data
 
 

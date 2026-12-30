@@ -119,6 +119,12 @@ main { display: flex; flex-direction: column }
 .track span { white-space: nowrap }
 .channel small { font-size: 15px; color: var(--soft) }
 
+/* One week in three steps */
+.three { margin: 28px 0 40px } .three p { margin-top: 10px } .three p b { display: inline; font-size: inherit; margin: 0 }
+.story.three li:first-child { border-color: var(--google_search) } .story.three li:nth-child(2) { border-color: var(--ai_agent) }
+.dots.mini { grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 12px 0 }
+.three .say { font-size: 21px } .three .then { border-top: 1px solid var(--line); padding-top: 10px; color: var(--soft) }
+
 /* Blind spot */
 .story { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px }
 .story li { border-top: 3px solid var(--google_search); padding-top: 14px }
@@ -172,8 +178,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 28px } legend, .field { font-weigh
 .get { background: var(--tint); border-radius: 20px; padding: clamp(20px, 3vw, 32px); position: sticky; top: 24px }
 .get h2 { font-size: 24px }
 .get ul { list-style: none; padding: 0; margin: 16px 0 24px; display: grid; gap: 18px }
-.get li { display: grid; grid-template-columns: 20px 1fr; gap: 10px } .mark.off { color: var(--soft) }
-.get .sub { font-size: 15px }
+.get li { display: grid; grid-template-columns: 20px 1fr; gap: 10px }
+.get .sub { font-size: 15px } .mark.off { color: var(--soft) }
 
 /* Report card */
 .grades, .practice { list-style: none; padding: 0; margin-top: 28px }
