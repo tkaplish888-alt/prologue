@@ -1,0 +1,104 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-30T06:26:36+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Email CPA is up 1.49x on flat spend, confirmed by every attribution model, so I trimmed it 25%. Direct's 4.7x lift looks like sales that started with AI, so no paid channel gets credit for it.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "email",
+      "from": 40.0,
+      "to": 30.0,
+      "reason": "Cost rise confirmed on flat spend: last-click CPA $26.81 -> $39.87 (1.49x); first-touch 1.38x, linear 1.40x, time-decay 1.42x, markov 1.31x. Spend ~flat (0.95x). Proportionate 25% trim; ROAS still above 1.5 target so not a pause. Test to confirm.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "email",
+      "hypothesis": "Email's true incremental value is much higher than last-click shows (credit 3% last-touch vs 20% first-touch), and the CPA rise since Oct 3 is real rather than a measurement artifact.",
+      "design": "Hold out a random 20% of the email list for 4 weeks. Measure total conversions and revenue per recipient across all channels (including Google and direct) for held-out vs mailed groups."
+    },
+    {
+      "channel": "linkedin",
+      "hypothesis": "LinkedIn clears the 1.5 ROAS target incrementally even though last touch puts it at 1.16.",
+      "design": "Geo holdout: pause LinkedIn in ~20% of matched regions for 4 weeks. Measure total conversions and revenue per region across all channels vs control regions."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Email last-click CPA went from $26.81 to $39.87 (1.49x) on spend at 0.95x. Every model shows a rise of 1.31x to 1.42x, so cost_rise is confirmed. Trimmed daily budget from $40 to $30 and recommended a holdout test."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "dismiss",
+      "reason": "Direct went from 1.7 to 8.1 conversions/day on flat spend. Self-reported AI answers rose from 7% to 22%. The AI estimate is 22.7% (range 20.5-24.5%) against a survey share of 21.6%. This is untracked demand that started with AI, not a paid-channel win. No budget move."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-10-03",
+      "evidence": {
+        "cpa_before": 21.86,
+        "cpa_after": 42.58,
+        "ratio": 1.95,
+        "days_after": 29
+      },
+      "message": "email CPA rose 1.9x, from $22 to $43, starting 2026-10-03.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.7,
+        "direct_per_day_late": 8.1,
+        "ratio": 4.72,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.066,
+        "self_reported_ai_share_late": 0.219
+      },
+      "message": "Direct conversions grew 4.7x (1.7 to 8.1/day) while paid spend moved 1.00x. Self-reported AI answers went from 7% to 22%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 46131,
+    "output": 3000
+  },
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 30.0
+  }
+}

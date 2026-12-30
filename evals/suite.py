@@ -19,6 +19,7 @@ scenario runs three times with the AI estimate and three times without it.
     python -m evals.suite --compare             # 48 agent runs
     python -m evals.suite --compare --repeats 1 # a cheaper first look
     python -m evals.suite --budget              # the budget test, 36 agent runs
+    python -m evals.suite --email               # the email test, 6 agent runs
 
 Those results go to evals/compare/. Finished runs are kept, so if it stops
 halfway (credits run out, say), the same command picks up where it left off.
@@ -42,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "evals" / "runs"
 COMPARE = ROOT / "evals" / "compare"
 BUDGET = ROOT / "evals" / "budget"
+EMAIL = ROOT / "evals" / "email"
 # The estimate's instructions were edited after a run on this scenario, so it is no
 # longer unseen for the with-and-without test. Totals are reported without it too.
 SEEN_BEFORE_COMPARE = "healthy_account"
@@ -118,7 +120,16 @@ _KINDS = [
 ]
 BUDGET_SCENARIOS = {f"{kind}_{seed}": {"about": about, "demo": {**demo, "seed": seed}}
                     for kind, about, demo, seeds in _KINDS for seed in seeds}
-ALL_SCENARIOS = {**SCENARIOS, **BUDGET_SCENARIOS}
+# The email test: does the agent now leave healthy email alone, and still trim email
+# when its cost really doubles? These are the first three seeds from 3201 where get_trends
+# confirms the rise. In a free check of 200 such shops it confirmed 150; last click alone
+# showed 157. So this tests what the agent does with a confirmed rise, not how many it finds.
+EMAIL_SCENARIOS = {f"email_doubles_{seed}": {
+    "about": "Email's real cost doubles. Nothing else is wrong.",
+    "demo": {"seed": seed, "planted": {**_FINE, "meta_cpa_doubles": {
+        "enabled": True, "channel": "email", "efficiency": 0.5, "from_day": 60}}}}
+    for seed in (3201, 3206, 3207)}
+ALL_SCENARIOS = {**SCENARIOS, **BUDGET_SCENARIOS, **EMAIL_SCENARIOS}
 # Claude Sonnet 5.5, dollars per million tokens, checked 2026-12-29.
 PRICE = {"input": 2.0, "output": 10.0}
 # No new run starts once the budget test has spent this much. Runs already going
@@ -360,6 +371,78 @@ def budget_report(finished: list[dict], planned: int) -> str:
     return "\n".join(lines) + "\n"
 
 
+def set_up_replay(root: Path, run_no: int) -> tuple[list, dict]:
+    """Put the live demo account back to how it was just before a past run."""
+    import pandas as pd
+    log = json.loads((ROOT / "state" / "agent_log.json").read_text())
+    ledger = json.loads((ROOT / "state" / "ledger.json").read_text())
+    end = log[run_no - 1]["data_end"]
+    for folder in ("data", "state"):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+    for name in ("daily", "conversions", "journeys", "truth_conversions"):
+        frame = pd.read_csv(ROOT / "data" / f"{name}.csv")
+        if name == "journeys":  # no date of its own
+            frame = frame[frame["conversion_id"].isin(kept)]
+        else:
+            frame = frame[frame["date"] <= end]
+        if name == "conversions":
+            kept = set(frame["conversion_id"])
+        frame.to_csv(root / "data" / f"{name}.csv", index=False)
+    # Undo the later moves, newest first.
+    for h in reversed([h for h in ledger["history"] if h["run"] >= run_no]):
+        for m in h["moves"]:
+            ledger["daily_budgets"][m["channel"]] = m["from"]
+    ledger["history"] = [h for h in ledger["history"] if h["run"] < run_no]
+    ledger["week"] = run_no - 1
+    log = log[:run_no - 1]
+    (root / "state" / "agent_log.json").write_text(json.dumps(log, indent=2))
+    (root / "state" / "ledger.json").write_text(json.dumps(ledger, indent=2))
+    return log, ledger
+
+
+def email_test(client, base_cfg: dict) -> bool:
+    """Six runs: week 6 three times (email healthy), and three shops where email's cost doubles."""
+    from agent.run_week import run
+    from sources.demo_generator import write_ground_truth
+
+    def one(job):
+        name, n = job
+        root = EMAIL / f"{name}_{n}"
+        if name != "week_6":
+            r = run_scenario(client, base_cfg, name, root=root)
+            moves, start = r["moves"], 40.0
+        else:
+            if root.exists():
+                shutil.rmtree(root)
+            cfg = copy.deepcopy(base_cfg)
+            cfg["action_mode"] = "demo"
+            set_up_replay(root, 6)
+            write_ground_truth(cfg["demo"], root / "data")
+            r = run(client, cfg, root, advance=False)
+            moves, start = r["moves"], 40.0
+        email = next((m["to"] for m in moves if m["channel"] == "email"), start)
+        change = email / start - 1
+        right = change >= 0 if name == "week_6" else -0.5 <= change <= -0.1
+        print(f"{name} {n}: email {change:+.0%}, {'right' if right else 'WRONG'}", flush=True)
+        return {"shop": f"{name} ({n})", "email_change": round(change, 3), "right": right,
+                "moves": [{k: m[k] for k in ("channel", "from", "to")} for m in moves],
+                "headline": r["headline"], "dollars": round(dollars(r["tokens"]), 3)}
+
+    jobs = [("week_6", n) for n in (1, 2, 3)] + [(name, 1) for name in EMAIL_SCENARIOS]
+    with ThreadPoolExecutor(3) as pool:
+        rows = list(pool.map(one, jobs))
+    lines = ["# Does the agent leave healthy email alone?", "",
+             "Synthetic data. In week 6 email was healthy, so the right call is no cut. In the other "
+             "three shops email's real cost doubles, so the right call is a trim of 10% to 50%.", "",
+             "| Shop | Email budget | Right call? |", "| --- | --- | --- |"]
+    lines += [f"| {r['shop']} | {r['email_change']:+.0%} | {'✅' if r['right'] else '❌'} |" for r in rows]
+    lines += ["", f"**{sum(r['right'] for r in rows)} of {len(rows)} right**, about ${sum(r['dollars'] for r in rows):.2f}."]
+    EMAIL.mkdir(parents=True, exist_ok=True)
+    (EMAIL / "RESULTS.md").write_text("\n".join(lines) + "\n")
+    (EMAIL / "results.json").write_text(json.dumps(rows, indent=2))
+    return all(r["right"] for r in rows)
+
+
 def regrade_compare(base_cfg: dict) -> None:
     """Re-score the saved with-and-without runs after a check's wording is fixed.
     Both sides get the same new check. No agent calls."""
@@ -445,6 +528,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="Build accounts and list flags; no agent calls")
     ap.add_argument("--compare", action="store_true", help="Run every scenario with and without the AI estimate")
     ap.add_argument("--budget", action="store_true", help="The budget test: 12 new shops, three sides, 36 runs")
+    ap.add_argument("--email", action="store_true", help="The email test: 6 runs")
     ap.add_argument("--repeats", type=int, default=3, help="Runs per scenario and side, with --compare")
     args = ap.parse_args()
     base = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -461,6 +545,10 @@ def main():
     if not args.dry_run:
         import anthropic
         client = anthropic.Anthropic(max_retries=5)
+    if args.email:
+        email_test(client, base)
+        print((EMAIL / "RESULTS.md").read_text())
+        return
     if args.budget:
         done = compare(client, base, names, 1, sides=tuple(SIDES), folder_name="budget", limit=BUDGET_LIMIT)
         print((BUDGET / "RESULTS.md").read_text())

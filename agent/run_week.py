@@ -70,7 +70,8 @@ def _ai_estimate(cfg: dict, data_dir: Path, out_dir: Path) -> dict | None:
                          survey_only=cfg["agent"]["ai_estimate"] == "survey_only")
 
 
-def run(client, cfg: dict, root: Path = ROOT) -> dict:
+def run(client, cfg: dict, root: Path = ROOT, advance: bool = True) -> dict:
+    """advance=False looks at the data as it is, to replay a past week."""
     DATA, STATE, OUT = _paths(root)
     ledger = _read(STATE / "ledger.json", None)
     log = _read(STATE / "agent_log.json", [])
@@ -78,7 +79,7 @@ def run(client, cfg: dict, root: Path = ROOT) -> dict:
         reset(cfg, root)
         ledger, log = _read(STATE / "ledger.json", None), []
 
-    if cfg["action_mode"] == "demo" and log:
+    if cfg["action_mode"] == "demo" and log and advance:
         advance_week(cfg["demo"], ledger["daily_budgets"], DATA, week=len(log))
 
     data = get_source(cfg, DATA).load()

@@ -7,6 +7,7 @@ agent's judgment; that is checked by a real run plus agent.evaluate.
 
 from __future__ import annotations
 
+import copy
 import json
 import shutil
 import sys
@@ -168,3 +169,37 @@ def test_step_cap_forces_the_memo(cfg, root):
     # get_flags is needed for verdicts; put it first
     entry = run_week.run(ScriptedClaude([("get_flags", {})] + looping), cfg2, root)
     assert entry["tool_calls"] <= 4 + 1
+
+
+def test_cost_rise_needs_every_attribution_model():
+    def rise(last, first):
+        others = {m: {"change": first} for m in attribution.MODELS}
+        return ToolBox._cost_rise({**others, "last_touch": {"change": last}})
+
+    assert rise(1.48, 1.05) == "last click only"  # email in run 6: healthy, wrongly cut
+    assert rise(1.71, 1.37) == "confirmed"        # a real rise shows up everywhere
+    assert rise(1.10, 1.10) == "none"
+    assert rise(1.48, None) == "last click only"
+    assert rise(None, 1.0).startswith("can't compare")
+
+
+@pytest.mark.parametrize("channel", ["email", "meta"])
+def test_trends_confirm_a_real_cost_rise(cfg, tmp_path, channel):
+    demo = copy.deepcopy(cfg["demo"])
+    for problem in demo["planted"].values():
+        problem["enabled"] = False
+    demo["planted"]["meta_cpa_doubles"] = {"enabled": True, "channel": channel, "efficiency": 0.4, "from_day": 69}
+    generate_history(demo, tmp_path)
+    box = ToolBox(data=DemoSource(cfg, tmp_path).load(), cfg=cfg, ledger={"daily_budgets": {}}, log=[])
+    trends = box.get_trends()["channels"]
+    assert trends[channel]["cost_rise"] == "confirmed"
+    assert abs(trends[channel]["cpa_change"] - trends[channel]["cpa_change_by_model"]["last_touch"]["change"]) < 0.02
+    assert all(t["cost_rise"] != "confirmed" for ch, t in trends.items() if ch != channel)
+
+
+def test_email_replay_starts_where_run_6_started(tmp_path):
+    from evals.suite import set_up_replay
+    log, ledger = set_up_replay(tmp_path, 6)
+    assert len(log) == 5 and ledger["daily_budgets"]["email"] == 40
+    assert ledger["daily_budgets"]["meta"] == 340 and ledger["daily_budgets"]["linkedin"] == 0
+    assert pd.read_csv(tmp_path / "data" / "daily.csv")["date"].max() == "2026-12-05"

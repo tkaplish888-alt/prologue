@@ -67,6 +67,21 @@ On 12 new synthetic shops, with the pass criteria fixed first:
 
 It mostly catches big jumps, and in larger checks without the agent it missed some of those too. It's on in the weekly run (`ai_estimate` in `config.yaml`), after a practice run that saved nothing. Details, limits and the earlier version that didn't help: [`hidden_source/README.md`](hidden_source/README.md).
 
+### Leaving healthy email alone
+
+In week 6 the agent cut email 15% because its last-click CPA rose 48%. Email was fine: its first-touch CPA rose only 5%. Buyers still started with the newsletter, but more of them finished on Google. `get_trends` now compares each channel's CPA before and now under all five attribution models. A rise only counts if last click is up 40% and every model is up at least 15%.
+
+A free check on new synthetic shops, without the agent (the 15% was chosen on other shops):
+
+| Email's rise counts as real | Last click only (before) | Every model (now) |
+| --- | --- | --- |
+| Email is healthy (400 shops): should be none | 18 | 4 |
+| Email's real cost doubled (200 shops): should be all | 157 | 150 |
+
+It still misses about a quarter of real doublings, mostly because last click misses them too.
+
+Then the real agent, 6 runs (`python -m evals.suite --email`, [`evals/email/RESULTS.md`](evals/email/RESULTS.md)): it left healthy email alone in all 3 replays of week 6, and trimmed email 20% to 25% in all 3 shops where its cost doubled. Those 3 shops were picked because the rise was confirmed, so this shows what the agent does with a confirmed rise, not how often it finds one.
+
 ### Attribution benchmark (main demo account)
 
 | Model | Credit in the wrong place |

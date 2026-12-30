@@ -1,0 +1,127 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": false, \"previous_run\": 5, \"previous_headline\": \"Meta is trimmed 15% ($400 to $340/day) as its CPA is up from $60 to about $100; direct stays elevated at 48-56/week with no paid spend behind it, and self-reports point to AI assistants, not paid channels.\", \"previous_confidence\": \"medium\", \"moves_and_outcomes\": [{\"channel\": \"meta\", \"from\": 400.0, \"to\": 340.0, \"reason\": \"Last-click CPA $60 to ~$100 since 10-02 (last 3 wks $102 vs $77 earlier, +33%); ROAS 1.78 vs 1.5 target, 3 straight",
+    "ok": true,
+    "ms": 8
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-12-05\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 41, \"revenue\": 7863.81, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 54.75, \"revenue_prior4wk_avg\": 10456.85, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 279.1, \"",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"cpa_level_shift\", \"channel\": \"meta\", \"severity\": \"warning\", \"since\": \"2026-10-02\", \"evidence\": {\"cpa_before\": 60.14, \"cpa_after\": 98.47, \"ratio\": 1.64, \"days_after\": 65}, \"message\": \"meta CPA rose 1.6x, from $60 to $98, starting 2026-10-02.\", \"id\": \"F1\"}, {\"rule\": \"cpa_level_shift\", \"channel\": \"linkedin\", \"severity\": \"warning\", \"since\": \"2026-10-17\", \"evidence\": {\"cpa_before\": 147.61, \"cpa_after\": 2825.35, \"ratio\": 19.14, \"days_after\": 50}, \"message\": \"linkedin CPA rose 19.1",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-10-12\", \"spend\": 277.43, \"conversions\": 19, \"cpa\": 14.6, \"roas\": 12.3}, {\"week_start\": \"2026-10-19\", \"spend\": 277.26, \"conversions\": 17, \"cpa\": 16.31, \"roas\": 10.88}, {\"week_start\": \"2026-10-26\", \"spend\": 284.02, \"conversions\": 15, \"cpa\": 18.93, \"roas\": 8.27}, {\"week_start\": \"2026-11-02\", \"spend\": 280.41, \"conversions\": 12, \"cpa\": 23.37, \"roas\": 9.25}, {\"week_start\": \"2026-11-09\", \"spend\": 277.86, \"conversions\": 12, \"cpa\": 23.16, \"roas\": 8.",
+    "ok": true,
+    "ms": 104
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 340.0, \"linkedin\": 0.0, \"email\": 40.0}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "estimate_hidden_sources",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"reliable\": true, \"period\": [\"2026-08-03\", \"2026-12-05\"], \"ai_share\": 0.271, \"range\": [0.249, 0.281], \"survey_share\": 0.255, \"taken_from\": {\"direct\": 0.38, \"google_search\": 0.62}, \"part_of_channel\": {\"direct\": 0.91, \"google_search\": 0.24}, \"note\": \"Synthetic data. An average over the whole period, not this week. It says where sales started, not what caused them.\", \"google_cost\": {\"can_compare\": true, \"recent_google_answers\": 155, \"before\": {\"from\": \"2026-09-07\", \"ai_part\": 0.44, \"cost_per_sale\"",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 7,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.113, \"last_touch\": 0.113, \"linear\": 0.1",
+    "ok": true,
+    "ms": 4
+  },
+  {
+    "step": 8,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.354, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.02, \"Asked ChatGPT\": 0.02, \"Google\": 0.47, \"Instagram or Facebook ad\": 0.19, \"LinkedIn\": 0.07, \"Word of mouth\": 0.12, \"Your newsletter\": 0.11, \"responses\": 100}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.021, \"Asked ChatGPT\": 0.062, \"Google\": 0.417, \"Instagram or Facebook ad\": 0.188, \"LinkedIn\": 0.094, \"Word of mouth\"",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 9,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "meta",
+      "hypothesis": "Meta last-click ROAS is 2.11 (target 1.5), while models put it at 2.5-4.1 and self-reports of 'Instagram or Facebook ad' fell from 19% to 7%. A holdout will show how many sales Meta actually drives.",
+      "design": "Geo holdout: pause Meta in ~20% of matched regions for 4 weeks, with the rest at $340/day. Measure total conversions (Meta, direct, Google brand) and self-reported Instagram/Facebook share in held-out vs control regions. If held-out regions lose fewer than ~5 sales/week pro-rated (about 20% of Meta's ~28 reported), cut Meta further. If they lose that many or more, keep or restore the budget."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"meta\", \"hypothesis\": \"Meta last-click ROAS is 2.11 (target 1.5), while models put it at 2.5-4.1 and self-reports of 'Instagram or Facebook ad' fell from 19% to 7%. A holdout will show how many sales Meta actually drives.\", \"design\": \"Geo holdout: pause Meta in ~20% of matched regions for 4 weeks, with the rest at $340/day. Measure total conversions (Meta, direct, Google brand) and self-reported Instagram/Facebook share in held-out vs control regions. If held-out regions",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 10,
+    "tool": "write_memo",
+    "input": {
+      "headline": "No budget changes this week: last week's Meta trim worked (CPA $114 to $85, conversions held at 28), and the other flags are either explained or last-click artifacts.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "watch",
+          "reason": "Meta CPA rose $60 to $98 from 10-02, but after the trim the latest week is $85 and ROAS 2.11 vs 1.5 target. Models put ROAS at 2.5-4.1 and first-touch CPA fell $58.6 to $47.3. cost_rise is 'none'. Holdout pending."
+        },
+        {
+          "flag_id": "F2",
+          "verdict": "dismiss",
+          "reason": "LinkedIn is already paused: $0 spend for 5 weeks. The CPA spike came from 2 weeks of spend with 0 conversions (about $5k). No further action."
+        },
+        {
+          "flag_id": "F3",
+          "verdict": "dismiss",
+          "reason": "Email last-click CPA is $18.63 to $27.57 (+48%), but first-touch is $4.04 to $4.25 (+5%) and Markov $5.20 to $5.60. cost_rise is 'last click only'. Email still starts buyers that finish elsewhere. Budget left alone. The latest week is partial."
+        },
+        {
+          "flag_id": "F4",
+          "verdict": "dismiss",
+          "reason": "The Sept 12-18 Google spend spike (1.72x) kept CPA at $20.56 vs $18.33. Efficiency held, and trend CPA is now flat at $17.27 vs $17.66."
+        },
+        {
+          "flag_id": "F5",
+          "verdict": "act",
+          "reason": "Direct rose from 1.5 to 7.2/day on 0.72x paid spend. Self-reported AI answers rose from 6% to 24%. The AI estimate is 27% (range 24.9-28.1%), against a survey share of 25.5%. Handled by not crediting paid channels, and no budget moved toward them. Direct fell to 41 this week from a 54.75 average, so the lift is not growing."
+        }
+      ],
+      "memo_markdown": "*Synthetic data throughout.*\n\n## Last week's moves\nMeta was cut from $400 to $340/day. It worked: weekly CPA went from $113.78 to $85.04, conversions went from 25 to 28 and spend fell from $2,844 to $2,381. Account conversions went from 332 to 319 on $452 less spend. One week is a small sample.\n\n## What's happening\n- **Google:** CPA is $17.27 vs $17.66 earlier, flat under every model. The AI estimate says 27.1% of all sales started with AI (range 24.9-28.1%), and 24% of Google's recorded sales are among them. Without those, Google's ROAS is about 8.0 (10.56 \u00d7 0.76) and CPA about $23. Both are still well above the 1.5 target. The AI-adjusted cost per sale went $51.70 to $58.12 (+12%, not the 40% trigger). This estimate often misses small rises, so a modest rise can't be ruled out.\n- **Meta:** last-click CPA is $100 over the last 3 weeks vs $95 earlier. First-touch CPA is down $58.6 to $47.3 and Markov down $62.8 to $52.8. Self-reported \"Instagram or Facebook ad\" is 7% now vs 19% in August.\n- **Email:** last-click CPA +48% ($18.63 to $27.57), first-touch +5% ($4.04 to $4.25). This is last click only.\n- **Direct:** 91% of its recorded sales started with AI. Self-reports and the estimate are close (25.5% vs 27.1%), and the truth could be either figure.\n- **LinkedIn:** paused, $0 spend.\n\n## Moves\nNo changes. Google stays at $600/day, Meta at $340, Email at $40 and LinkedIn at $0.\n\n## Where the models disagree\n- Google's share of credit ranges from 40% (first-touch) to 70% (last-touch), so its ROAS runs from 6.0 to 10.4. Every model is above target.\n- Meta's ROAS runs from 2.5 to 4.1 across models, above 1.5 under all of them, so a further cut isn't supported.\n- Email's ROAS runs from 9 to 51 and LinkedIn's from 1.0 to 2.4. LinkedIn is below target only under last-touch (1.04), so a pause is not clearly right under every model.\n\n## Test to run\nMeta geo holdout: pause it in about 20% of matched regions for 4 weeks. Measure total conversions and the self-reported Instagram/Facebook share. Cut further if the held-out regions lose fewer than ~5 sales/week pro-rated. Restore the budget if they lose that many or more.\n\n## Confidence\nMedium. I would trim Google 15-30% if the AI-adjusted cost per sale rises about 40% or more. I would change my mind on Meta if the holdout shows little loss."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]
