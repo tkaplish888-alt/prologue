@@ -265,6 +265,9 @@ def main() -> dict:
                      "used_model": "estimate_hidden_sources" in _tools(r["run"]),
                      "story": week_story(r["run"], end, conv, truth, cfg),
                      "first_time": before.get(r["run"]) if replayed else None,
+                     # Changes it made the first time and not in the replay: was skipping them right?
+                     "skipped": [{**m, "grade": grade(daily, truth, m, end)} for m in (before.get(r["run"], []) if replayed else [])
+                                 if m["channel"] not in {x["channel"] for x in r["moves"]}],
                      "moves": [{"channel": m["channel"], "from": m["from"], "to": m["to"], "sure": m["confidence"],
                                 "why": why(daily, m["channel"], end), "after": after(daily, m["channel"], end),
                                 "grade": {**grade(daily, truth, m, end), "credit": credit_of_100(conv, truth, m["channel"], end)}} for m in r["moves"] if m["from"] != m["to"]]})

@@ -21,7 +21,7 @@ for (const box of document.querySelectorAll('.money')) {
   const { before, now, weekly } = D;
   const drop = (a, b) => Math.round(100 * (a - b) / a);
   const less = drop(before.spend, now.spend), sales = drop(before.sales, now.sales);
-  const change = n => n === 0 ? 'the same' : `${Math.abs(n)}% ${n > 0 ? 'lower' : 'higher'}`;
+  const change = n => n === 0 ? 'about the same' : `${Math.abs(n)}% ${n > 0 ? 'lower' : 'higher'}`;
   part('figcaption').textContent = `Since the agent took over, ad spending is ${change(less)} and sales are ${change(sales)}`;
   part('.figures').innerHTML =
     `<div><b>${usd(now.spend)}</b><span>on ads a day, was ${usd(before.spend)}</span></div>` +
@@ -130,7 +130,7 @@ if (D.replayed) $('replay-note').textContent = `This is a replay. The agent firs
 {
   const r = D.runs.at(-1), n = r.moves.length;
   $('home-title').textContent = n ? `This week: ${n} ${n > 1 ? 'changes' : 'change'} to look at` : 'This week: nothing to change';
-  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.`;
+  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.${D.replayed ? ' From a replay with the model switched on.' : ''}`;
   $('inbox').innerHTML = r.moves.map((m, i) => `
     <article class="ask" data-i="${i}">
       <h2>${did(m)} ${PLAIN[m.channel]}</h2>
@@ -139,7 +139,8 @@ if (D.replayed) $('replay-note').textContent = `This is a replay. The agent firs
       <p class="try">If this were your shop, what would you do?</p>
       <div class="actions"><button class="button" data-say="yes">Approve it</button><button class="button quiet" data-say="no">Leave it alone</button></div>
       <p class="answer" aria-live="polite"></p>
-    </article>`).join('') || '<p class="ask">The agent checked every ad and left the budgets alone.</p>';
+    </article>`).join('');
+  $('inbox').insertAdjacentHTML('beforeend', storyHtml(r));
   $('inbox').addEventListener('click', e => {
     const b = e.target.closest('[data-say]'); if (!b) return;
     const card = b.closest('.ask'), good = r.moves[card.dataset.i].grade.right, yes = b.dataset.say === 'yes';
@@ -244,6 +245,18 @@ showShare();
   };
   $('grades').innerHTML = all.reverse().map(m => `<li><span class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? '✓ Good call' : '✗ Mistake'}</span>
     <div><strong>Week ${m.run}: ${did(m).toLowerCase()} ${PLAIN[m.channel]}</strong><p>${reason(m)}</p></div></li>`).join('');
+
+  // The replay against the first time, both ways: mistakes it avoided and good changes it skipped.
+  if (D.replayed) {
+    const skipped = D.runs.flatMap(r => r.skipped.map(m => ({ ...m, run: r.run })));
+    const quiet = D.runs.every(r => r.story.model && !r.story.model.alarm) && !all.some(m => m.channel === 'google_search');
+    const row = (ok, title, text) => `<li><span class="mark ${ok ? '' : 'no'}">${ok ? '✓ Better' : '✗ Worse'}</span><div><strong>${title}</strong><p>${text}</p></div></li>`;
+    $('versus').innerHTML = skipped.map(m => row(!m.grade.right, `Week ${m.run}: it didn't cut ${PLAIN[m.channel]} this time`, m.grade.right
+      ? `By the answer key, that cut was right. Each sale really cost ${usd(m.grade.real_cost[1])} in ads, up from ${usd(m.grade.real_cost[0])} at the start. The agent saw that the cost had stopped rising and the ad still earned more than its target, so it asked for a test.`
+      : `By the answer key, that cut was a mistake. Each sale really cost about ${usd(m.grade.real_cost[1])} in ads the whole time.`)).join('')
+      + (quiet ? `<li><span class="mark off">– Same</span><div><strong>Google: left alone both times</strong><p>The model's warning stayed quiet every week, so it didn't change any budget. It did show the agent that Google still earns well above its target without the AI buyers.</p></div></li>` : '');
+    $('versus-box').hidden = false;
+  }
 
   const P = D.practice;
   $('practice-title').textContent = `It handled ${P.filter(p => p.passed).length} of ${P.length} practice shops correctly`;

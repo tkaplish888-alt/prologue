@@ -137,6 +137,11 @@
   <h1>Track record</h1>
   <p class="sub" id="grade-sub"></p>
   <ul id="grades" class="grades"></ul>
+  <div id="versus-box" hidden>
+    <h3>What changed from the first time</h3>
+    <p class="sub">The agent ran these six weeks once without the model, then again with it. The replay also had a fix for how the newsletter gets credit. This is one replay, and the fix was built after seeing week 6, so it isn't proof. Don't read much into small differences in sales either: they move by chance from week to week.</p>
+    <ul id="versus" class="grades"></ul>
+  </div>
   <h3 id="practice-title"></h3>
   <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
   <ul id="practice" class="practice"></ul>
@@ -173,7 +178,7 @@
   <h3>Where it still fails</h3>
   <ul class="trade">
     <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
-    <li><b>It doesn't help with mistakes about other ads.</b><span>The week 6 newsletter cut is one. Newsletter buyers do leave a click, so the agent has to catch that by comparing ways to share credit. This model only looks for AI.</span></li>
+    <li><b>It doesn't help with mistakes about other ads.</b><span>The first time through, the agent cut the newsletter by mistake. Newsletter buyers do leave a click, so a separate fix handles that by comparing first and last clicks. This model only looks for AI.</span></li>
     <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
   </ul>
 </section>

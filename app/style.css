@@ -178,8 +178,8 @@ fieldset { border: 0; padding: 0; margin: 0 0 28px } legend, .field { font-weigh
 .get { background: var(--tint); border-radius: 20px; padding: clamp(20px, 3vw, 32px); position: sticky; top: 24px }
 .get h2 { font-size: 24px }
 .get ul { list-style: none; padding: 0; margin: 16px 0 24px; display: grid; gap: 18px }
-.get li { display: grid; grid-template-columns: 20px 1fr; gap: 10px } .mark.off { color: var(--soft) }
-.get .sub { font-size: 15px }
+.get li { display: grid; grid-template-columns: 20px 1fr; gap: 10px }
+.get .sub { font-size: 15px } .mark.off { color: var(--soft) }
 
 /* Report card */
 .grades, .practice { list-style: none; padding: 0; margin-top: 28px }
