@@ -8,3 +8,5 @@ evals/compare/*/*/data/
 evals/compare/*/*/state/
 evals/budget/*/*/data/
 evals/budget/*/*/state/
+evals/email/*/data/
+evals/email/*/state/

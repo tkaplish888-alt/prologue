@@ -21,6 +21,10 @@ on:
         description: "Budget test: does the Google cost alarm help? (36 agent runs)"
         type: boolean
         default: false
+      email:
+        description: "Email test: is healthy email left alone, and real trouble still trimmed? (6 agent runs)"
+        type: boolean
+        default: false
       repeats:
         description: "Runs per scenario and side, for the with-and-without test"
         required: false
@@ -52,9 +56,11 @@ jobs:
           REPEATS: ${{ inputs.repeats }}
           SORTER: ${{ inputs.sorter }}
           BUDGET: ${{ inputs.budget }}
+          EMAIL: ${{ inputs.email }}
         run: |
           if [ "$SORTER" = "true" ]; then python -m hidden_source.grade --sorter; exit; fi
           if [ "$BUDGET" = "true" ]; then python -m evals.suite --budget; exit; fi
+          if [ "$EMAIL" = "true" ]; then python -m evals.suite --email; exit; fi
           args=()
           if [ "$COMPARE" = "true" ]; then args+=(--compare --repeats "$REPEATS"); fi
           if [ -n "$ONLY" ]; then args+=(--only $ONLY); fi
@@ -66,6 +72,7 @@ jobs:
           git config user.email "spend-agent@users.noreply.github.com"
           git add evals/results.json evals/RESULTS.md evals/runs/*/outputs
           if [ -d evals/budget ]; then git add evals/budget; fi
+          if [ -d evals/email ]; then git add evals/email; fi
           if [ -d evals/compare ]; then git add evals/compare; fi
           if [ -f hidden_source/data/typed/results.json ]; then git add hidden_source/data/typed/results.json; fi
           git diff --cached --quiet || git commit -m "Held-out evals $(date -u +%Y-%m-%d)"

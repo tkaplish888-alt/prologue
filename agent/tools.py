@@ -17,6 +17,8 @@ import pandas as pd
 from analysis import anomalies, attribution, metrics
 
 CONFIDENCE = ["low", "medium", "high"]
+COST_RISE = 1.4      # last-click CPA up 40% is worth a look...
+CONFIRMED_BY = 1.15  # ...but it only counts if CPA is up at least 15% under every attribution model
 MAX_INCREASE = 0.5  # a channel can grow at most 50% per run; cuts and pauses are unlimited
 
 
@@ -113,6 +115,7 @@ class ToolBox:
         """
         weeks = max(4, min(int(weeks), 13))
         m = metrics.weekly_metrics(self.data.daily)
+        by_model = self._cpa_change_by_model(sorted(m["week_start"].unique())[-weeks:])
         m = m[m["channel"].isin(self.paid)]
         out = {}
         for ch, g in m.groupby("channel"):
@@ -127,9 +130,47 @@ class ToolBox:
                 "cpa_last_3_weeks": r, "cpa_earlier_weeks": e,
                 "cpa_change": round(r / e, 2) if r and e else None,
                 "spend_change": round(float(recent["spend"].mean() / earlier["spend"].mean()), 2),
+                "cpa_change_by_model": by_model[ch],
+                "cost_rise": self._cost_rise(by_model[ch]),
             }
         return {"channels": out,
-                "note": "Platform-reported (last click). cpa_change > 1 means each sale got more expensive recently."}
+                "note": "weekly, cpa_last_3_weeks, cpa_earlier_weeks and cpa_change are platform-reported (last click). "
+                        "cpa_change > 1 means each sale got more expensive recently. cpa_change_by_model repeats the same "
+                        "comparison for the same weeks under every attribution model. cost_rise is 'confirmed' when last-click "
+                        "CPA is up 40% or more and every model shows a rise of at least 15%. It is 'last click only' when "
+                        "last click is up that much but another model isn't: the channel probably still brings in buyers, "
+                        "and another channel is catching their final click."}
+
+    @staticmethod
+    def _cost_rise(change_by_model: dict) -> str:
+        changes = {m: x["change"] for m, x in change_by_model.items()}
+        if changes["last_touch"] is None:
+            return "can't compare: no last-click sales in one of the periods"
+        if changes["last_touch"] < COST_RISE:
+            return "none"
+        confirmed = all(c is not None and c >= CONFIRMED_BY for c in changes.values())
+        return "confirmed" if confirmed else "last click only"
+
+    def _cpa_change_by_model(self, weeks: list) -> dict:
+        """Each channel's CPA in the last 3 weeks vs the weeks before, under every
+        attribution model.
+
+        Added after run 6 cut email: its last-click CPA was up 48%, but its
+        first-touch CPA was up only 5%. Whole-period shares can't show that.
+        """
+        def cpa(period):
+            conv, daily = self.data.conversions, self.data.daily
+            week = lambda d: d["date"] - pd.to_timedelta(d["date"].dt.weekday, unit="D")
+            conv, daily = conv[week(conv).isin(period)], daily[week(daily).isin(period)]
+            credit = attribution.run_models(conv, self.data.journeys)
+            spend = daily.groupby("channel")["spend"].sum()
+            return attribution.implied_cpa(credit, spend).reindex(self.paid)
+
+        earlier, recent = cpa(weeks[:-3]), cpa(weeks[-3:])
+        num = lambda x: None if pd.isna(x) else round(float(x), 2)
+        return {ch: {m: {"earlier": num(earlier.loc[ch, m]), "last_3_weeks": num(recent.loc[ch, m]),
+                         "change": num(recent.loc[ch, m] / earlier.loc[ch, m])}
+                     for m in attribution.MODELS} for ch in self.paid}
 
     def compare_attribution(self) -> dict:
         share = (self.credit / self.credit.sum()).round(3)
@@ -251,7 +292,7 @@ TOOLS = [
     {"name": "get_overview", "description": "Each channel's last 7 days vs its prior 4-week weekly average: spend, reported conversions, revenue, CPA, ROAS.", "input_schema": _schema({})},
     {"name": "get_flags", "description": "Rule-based anomaly flags with evidence. Leads to investigate, not conclusions.", "input_schema": _schema({})},
     {"name": "drill_down", "description": "One channel's metrics by week or by day.", "input_schema": _schema({"channel": CH, "granularity": {"type": "string", "enum": ["week", "day"]}, "periods": {"type": "integer", "description": "How many recent weeks or days"}}, ["channel"])},
-    {"name": "get_trends", "description": "Every paid channel's weekly CPA and ROAS, with the last 3 weeks vs earlier. Use it to check all channels, not only flagged ones.", "input_schema": _schema({"weeks": {"type": "integer", "description": "Recent weeks to include (4 to 13)"}})},
+    {"name": "get_trends", "description": "Every paid channel's weekly CPA and ROAS, with the last 3 weeks vs earlier, on last click and under every attribution model. cost_rise says whether a rise in CPA is confirmed by all the models or shows on last click only. Use it to check all channels, not only flagged ones, and before any budget change.", "input_schema": _schema({"weeks": {"type": "integer", "description": "Recent weeks to include (4 to 13)"}})},
     {"name": "compare_attribution", "description": "Credit share per channel under five attribution models (first-touch, last-touch, linear, time-decay, Markov), where they disagree, implied CPA and implied ROAS under each, and the account's ROAS target.", "input_schema": _schema({})},
     {"name": "get_self_reported", "description": "Weekly share of answers to 'How did you hear about us?' from buyers who answered.", "input_schema": _schema({})},
     {"name": "get_ledger", "description": "Current daily budgets, anything staged this run, and the guardrails on changes.", "input_schema": _schema({})},
