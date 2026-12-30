@@ -1,0 +1,127 @@
+{
+  "run": 6,
+  "ran_at": "2026-12-30T06:46:31+00:00",
+  "data_end": "2026-12-05",
+  "headline": "No budget moves: no paid channel has a confirmed cost rise, Google's cost per real sale is up only 14%, and direct's jump matches the rise in buyers who started with AI.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "meta",
+      "hypothesis": "Meta last-click ROAS is 1.66 (target 1.5) and last-click CPA is $105 vs $95, but first-touch CPA fell from $59 to $49 and ROAS is 2.5 to 4.1 under every model. Self-reported \"Instagram or Facebook ad\" fell from 19% to 4.5%. A holdout will show whether Meta sales are incremental.",
+      "design": "Geo holdout: pause Meta in about 15% of matched regions for 4 weeks. Measure total sales across all channels (including Google and direct) against control regions, plus the survey share answering \"Instagram or Facebook ad\". If total sales fall by less than about 40% of Meta's reported sales, cut Meta. Run it separately from any Google test."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "Meta CPA step from $60 to $100 began 2026-10-02, but the last 3 weeks vs earlier is only 1.11x on last click ($105 vs $95), and first-touch (0.84x), linear (0.92x) and Markov (0.86x) CPA all fell. cost_rise is 'none'. ROAS 1.66 is above the 1.5 target and 2.5-4.1 under every model. The test is pending."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "dismiss",
+      "reason": "LinkedIn has been paused since early November: $0 spend for 5 weeks. The CPA spike was the old October spend with 0 sales. Nothing live to cut. Keep it paused; implied ROAS is 1.04 on last touch but 1.64-2.43 under the other models, so it isn't proven dead."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "dismiss",
+      "reason": "Google's 7-day spend spike in September (1.72x median) held CPA at $21 vs $18. Efficiency is now better: last-3-week CPA $16.62 vs $17.66 earlier (0.94x)."
+    },
+    {
+      "flag_id": "F4",
+      "verdict": "dismiss",
+      "reason": "Direct rose from 1.5 to 8.1 per day while paid spend was 0.73x. Self-reported AI answers rose from 6% to 25%. The estimate puts 92% of direct sales as started with AI. This is untracked demand, not a paid-channel problem."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "meta",
+      "severity": "warning",
+      "since": "2026-10-02",
+      "evidence": {
+        "cpa_before": 60.14,
+        "cpa_after": 99.73,
+        "ratio": 1.66,
+        "days_after": 65
+      },
+      "message": "meta CPA rose 1.7x, from $60 to $100, starting 2026-10-02.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-17",
+      "evidence": {
+        "cpa_before": 147.61,
+        "cpa_after": 2825.35,
+        "ratio": 19.14,
+        "days_after": 50
+      },
+      "message": "linkedin CPA rose 19.1x, from $148 to $2825, starting 2026-10-17.",
+      "id": "F2"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "review",
+      "since": "2026-09-12",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 7,
+        "spend_vs_median": 1.72,
+        "cpa_during": 20.56,
+        "cpa_before": 18.33,
+        "cpa_ratio": 1.12
+      },
+      "message": "google_search spend jumped for 7 days (2026-09-12 to 2026-09-18); CPA held at $21 vs $18. Likely fine, confirm before acting.",
+      "id": "F3"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-11-15",
+      "evidence": {
+        "direct_per_day_early": 1.5,
+        "direct_per_day_late": 8.1,
+        "ratio": 5.43,
+        "paid_spend_ratio": 0.73,
+        "self_reported_ai_share_early": 0.055,
+        "self_reported_ai_share_late": 0.251
+      },
+      "message": "Direct conversions grew 5.4x (1.5 to 8.1/day) while paid spend moved 0.73x. Self-reported AI answers went from 6% to 25%. Something untracked is driving buyers.",
+      "id": "F4"
+    }
+  ],
+  "tokens": {
+    "input": 44567,
+    "output": 2752
+  },
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-12-05"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 400.0,
+    "linkedin": 0.0,
+    "email": 40
+  }
+}
