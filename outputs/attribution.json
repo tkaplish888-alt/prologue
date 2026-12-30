@@ -1,59 +1,59 @@
 {
   "credit_share": {
     "direct": {
-      "first_touch": 0.1133,
-      "last_touch": 0.1133,
-      "linear": 0.1133,
-      "time_decay": 0.1133,
-      "markov": 0.0835
+      "first_touch": 0.1155,
+      "last_touch": 0.1155,
+      "linear": 0.1155,
+      "time_decay": 0.1155,
+      "markov": 0.0852
     },
     "email": {
-      "first_touch": 0.2183,
-      "last_touch": 0.0394,
-      "linear": 0.1257,
-      "time_decay": 0.0955,
-      "markov": 0.161
+      "first_touch": 0.2187,
+      "last_touch": 0.0406,
+      "linear": 0.1266,
+      "time_decay": 0.0964,
+      "markov": 0.1614
     },
     "google_search": {
-      "first_touch": 0.4038,
-      "last_touch": 0.6951,
-      "linear": 0.545,
-      "time_decay": 0.5955,
-      "markov": 0.5126
+      "first_touch": 0.4028,
+      "last_touch": 0.6927,
+      "linear": 0.5433,
+      "time_decay": 0.5935,
+      "markov": 0.5112
     },
     "linkedin": {
-      "first_touch": 0.0582,
-      "last_touch": 0.0248,
-      "linear": 0.0454,
-      "time_decay": 0.0393,
-      "markov": 0.0562
+      "first_touch": 0.0578,
+      "last_touch": 0.0246,
+      "linear": 0.0451,
+      "time_decay": 0.039,
+      "markov": 0.0561
     },
     "meta": {
-      "first_touch": 0.2064,
-      "last_touch": 0.1275,
-      "linear": 0.1706,
-      "time_decay": 0.1565,
-      "markov": 0.1868
+      "first_touch": 0.2052,
+      "last_touch": 0.1265,
+      "linear": 0.1695,
+      "time_decay": 0.1555,
+      "markov": 0.1861
     }
   },
   "disagreement": {
     "google_search": {
-      "min_share": 0.404,
-      "max_share": 0.695,
+      "min_share": 0.403,
+      "max_share": 0.693,
       "lowest_model": "first_touch",
       "highest_model": "last_touch",
-      "spread": 0.291
+      "spread": 0.29
     },
     "email": {
-      "min_share": 0.039,
-      "max_share": 0.218,
+      "min_share": 0.041,
+      "max_share": 0.219,
       "lowest_model": "last_touch",
       "highest_model": "first_touch",
-      "spread": 0.179
+      "spread": 0.178
     },
     "meta": {
       "min_share": 0.127,
-      "max_share": 0.206,
+      "max_share": 0.205,
       "lowest_model": "last_touch",
       "highest_model": "first_touch",
       "spread": 0.079
@@ -66,8 +66,8 @@
       "spread": 0.033
     },
     "direct": {
-      "min_share": 0.084,
-      "max_share": 0.113,
+      "min_share": 0.085,
+      "max_share": 0.116,
       "lowest_model": "markov",
       "highest_model": "first_touch",
       "spread": 0.03

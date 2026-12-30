@@ -201,7 +201,7 @@ def test_email_replay_starts_where_run_6_started(tmp_path):
     from evals.suite import set_up_replay
     log, ledger = set_up_replay(tmp_path, 6)
     assert len(log) == 5 and ledger["daily_budgets"]["email"] == 40
-    assert ledger["daily_budgets"]["meta"] == 340 and ledger["daily_budgets"]["linkedin"] == 0
+    assert ledger["daily_budgets"]["meta"] == 400 and ledger["daily_budgets"]["linkedin"] == 0
     assert pd.read_csv(tmp_path / "data" / "daily.csv")["date"].max() == "2026-12-05"
 
 

@@ -84,7 +84,7 @@ Then the real agent, 6 runs (`python -m evals.suite --email`, [`evals/email/RESU
 
 ### The six weeks again, with the model and the email fix
 
-The demo's first six weeks ran before the AI estimate was switched on. `python -m evals.replay` starts the same synthetic shop again and runs those weeks in order (six runs, about $0.73, [`evals/replay/RESULTS.md`](evals/replay/RESULTS.md)). The live shop's files aren't touched. The web app shows this replay, labelled as one.
+The demo's first six weeks ran before the AI estimate was switched on. `python -m evals.replay` starts the same synthetic shop again and runs those weeks in order (six runs, about $0.73, [`evals/replay/RESULTS.md`](evals/replay/RESULTS.md)). The live shop now carries on from this replay, so the next weekly run is week 7. The first history is in git at `b69ff71`. The web app labels weeks 1 to 6 as a replay.
 
 - **Email:** not cut in week 6. The first time, that cut was a mistake.
 - **Meta:** not cut a second time in week 5. By the answer key that cut was right, so here the replay did worse.

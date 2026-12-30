@@ -1,28 +1,29 @@
-*All data in this report is synthetic.*
+*All data here is synthetic.*
 
 ## Last week's moves
-First run, so there are no prior moves to judge.
+First run. There is nothing to review.
 
 ## What's happening
-- **LinkedIn:** 0 conversions from 10-18 to 10-31 on $5,328 spend. Daily spend rose from about $300 to $460. 3-week CPA is $891 vs $144 earlier. Self-reported LinkedIn share is 0% for the last two weeks (4-9% before). It could be a tracking break, but the spend is waste either way.
-- **Meta:** 3-week CPA is $96 vs $64 earlier (+50%) on flat spend. The shift began 10-02 ($60 to $100). Last-week ROAS is 1.87 vs the 1.5 target. Self-reported Instagram/Facebook share fell from ~19% to ~9%.
-- **Google Search:** Stable. CPA is $18.43 and ROAS 10.7. The 9/12-9/18 spend spike (peak week $6,341) held CPA at about $19, so it was fine.
-- **Email:** CPA is $16 over the last 3 weeks vs $20 earlier, and ROAS is 9.1. Healthy.
-- **Direct:** 1.5 to 8.1 conversions/day (5.4x) with paid spend at 1.05x. Self-reported "AI assistant" plus "Asked ChatGPT" is now ~28% of answers (week of 10-26), up from ~4% in early August. This points to AI-assistant referrals, not paid.
+- **LinkedIn:** 0 conversions since 10/18. It spent $5,328 over 14 days, and daily spend rose from ~$300 to $460. Last-3-week CPA is $891 vs $158 earlier. Every model shows a rise (first-touch 2.0x, Markov 2.0x). That is waste whatever its earlier ROAS was.
+- **Meta:** CPA is $68 -> $96 (1.42x) on flat spend (0.97x). First-touch is $42 -> $61, and all five models are up 41-45%. Weekly ROAS is 1.86 vs the 1.5 target, so it is still above target but drifting down.
+- **Google:** CPA is $18.18 -> $17.95 (0.99x). The AI-started share of its sales is est. 19%, so ROAS is ~8.6 instead of 10.6, still far above target. The cost-per-real-sale rise is 1.18x, and rose_40_percent is false, so no cut. The estimate mostly catches big jumps, so a smaller rise could be missed.
+- **Direct:** 1.5 -> 8.1 conversions/day while paid spend was 1.05x. The AI-started estimate is 22.1% (range 19.9-23.9%), and the survey says 21.7%. The truth could be either. These are period averages, not this week's share.
+- **Email:** CPA is $19.46 -> $15.93 (0.82x). It is healthy.
 
 ## Moves
-- LinkedIn: $450/day to $0. Zero results for 14 days. Check tracking before relaunch.
-- Meta: $500/day to $400/day (-20%). CPA is up 50%, but the models put ROAS at 2.7-4.2, so I trimmed it rather than cut it.
-- Google Search and Email: no change.
+- LinkedIn: $450 -> $0/day. 14 days of zero results.
+- Meta: $500 -> $400/day. Confirmed cost rise, trimmed 20%.
+- Google and email: no change.
 
 ## Where the models disagree
-- Google Search credit ranges from 38% (first-touch) to 68% (last-touch). ROAS is 5.7-10.1, above target under every model. No move.
-- Email credit ranges from 4% (last-touch) to 23% (first-touch). ROAS is 10-54. Email is probably undervalued by last click, but it is too small to matter much.
-- LinkedIn ROAS is 1.04-2.16. It is below target under last-touch only. Models can't settle it, but the zero-conversion rule overrides them.
+- Google's implied ROAS ranges from 5.7 (first-touch) to 10.1 (last-touch). All of it is above 1.5.
+- LinkedIn's ranges from 1.04 (last-touch) to 2.16 (first-touch). Its history is borderline, but the zero-conversion run is a separate problem from that.
+- Meta is 2.7-4.2 on a full-period basis, but its recent trend is down under every model.
 
 ## Test to run
-- Meta geo holdout: suppress Meta in ~20% of matched regions for 4 weeks. Measure total conversions across all channels, including direct.
-- Direct: add a tracked "how did you hear about us" field with AI-assistant options and an AI referral UTM. This confirms the AI source before any budget moves.
+1. Meta: a 4-week geo holdout (~20% of regions paused). Measure total sales and incremental CPA.
+2. Google: a branded-search geo holdout (~15% of regions). Measure how much of Google's credit is sales that started with AI.
+3. After the pause, check LinkedIn's tracking and creative before any restart.
 
 ## Confidence
-Medium overall. High on the LinkedIn pause, medium on the Meta trim. I would restore Meta if the holdout shows incremental ROAS above 1.5 and the CPA rise is only attribution drift. I would relaunch LinkedIn if tracking turns out to be broken and CRM data shows conversions.
+Medium overall. LinkedIn is high confidence, and I can't rule out broken tracking on top of the waste. Meta is medium. I would restore Meta if the holdout shows incremental ROAS above 3, and I would cut Google if the holdout shows much of its credit is not incremental.

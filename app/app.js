@@ -114,7 +114,7 @@ $('weeks').innerHTML = D.runs.map(r => {
 }).join('');
 $('weeks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showWeek(b.dataset.run); });
 showWeek(D.runs.at(-1).run);
-if (D.replayed) $('replay-note').textContent = `This is a replay. The agent first ran these weeks without the model. On ${day(D.replayed)}, the same made-up shop started again with the model on and a fix for how the newsletter gets credit. Each week, the agent saw only what had happened so far.`;
+if (D.replayed) $('replay-note').textContent = `Weeks 1 to ${D.runs.filter(r => r.first_time).length} are a replay. The agent first ran them without the model. On ${day(D.replayed)}, the same made-up shop started again with the model on and a fix for how the newsletter gets credit. Each week, the agent saw only what had happened so far.`;
 
 {
   const max = Math.max(...D.channels.map(c => c.now));
@@ -130,7 +130,7 @@ if (D.replayed) $('replay-note').textContent = `This is a replay. The agent firs
 {
   const r = D.runs.at(-1), n = r.moves.length;
   $('home-title').textContent = n ? `This week: ${n} ${n > 1 ? 'changes' : 'change'} to look at` : 'This week: nothing to change';
-  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.${D.replayed ? ' From a replay with the model switched on.' : ''}`;
+  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.${r.first_time ? ' From a replay with the model switched on.' : ''}`;
   $('inbox').innerHTML = r.moves.map((m, i) => `
     <article class="ask" data-i="${i}">
       <h2>${did(m)} ${PLAIN[m.channel]}</h2>
@@ -249,12 +249,13 @@ showShare();
   // The replay against the first time, both ways: mistakes it avoided and good changes it skipped.
   if (D.replayed) {
     const skipped = D.runs.flatMap(r => r.skipped.map(m => ({ ...m, run: r.run })));
-    const quiet = D.runs.every(r => r.story.model && !r.story.model.alarm) && !all.some(m => m.channel === 'google_search');
+    const again = D.runs.filter(r => r.first_time);
+    const quiet = again.every(r => r.story.model && !r.story.model.alarm && !r.moves.some(m => m.channel === 'google_search'));
     const row = (ok, title, text) => `<li><span class="mark ${ok ? '' : 'no'}">${ok ? '✓ Better' : '✗ Worse'}</span><div><strong>${title}</strong><p>${text}</p></div></li>`;
     $('versus').innerHTML = skipped.map(m => row(!m.grade.right, `Week ${m.run}: it didn't cut ${PLAIN[m.channel]} this time`, m.grade.right
       ? `By the answer key, that cut was right. Each sale really cost ${usd(m.grade.real_cost[1])} in ads, up from ${usd(m.grade.real_cost[0])} at the start. The agent saw that the cost had stopped rising and the ad still earned more than its target, so it asked for a test.`
       : `By the answer key, that cut was a mistake. Each sale really cost about ${usd(m.grade.real_cost[1])} in ads the whole time.`)).join('')
-      + (quiet ? `<li><span class="mark off">– Same</span><div><strong>Google: left alone both times</strong><p>The model's warning stayed quiet every week, so it didn't change any budget. It did show the agent that Google still earns well above its target without the AI buyers.</p></div></li>` : '');
+      + (quiet ? `<li><span class="mark off">– Same</span><div><strong>Google: left alone both times</strong><p>The model's warning stayed quiet in all ${again.length} weeks, so it didn't change any budget. It did show the agent that Google still earns well above its target without the AI buyers.</p></div></li>` : '');
     $('versus-box').hidden = false;
   }
 

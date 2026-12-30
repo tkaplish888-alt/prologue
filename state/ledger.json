@@ -4,7 +4,7 @@
   "week": 6,
   "daily_budgets": {
     "google_search": 600,
-    "meta": 340.0,
+    "meta": 400.0,
     "linkedin": 0.0,
     "email": 40
   },
@@ -17,14 +17,14 @@
           "channel": "linkedin",
           "from": 450.0,
           "to": 0.0,
-          "reason": "Zero conversions for 14 days (since 10-18) on $5,328 spend, while daily spend rose from ~$300 to ~$460. Last 3 weeks CPA $891 vs $144 earlier. Self-reported LinkedIn share 0% for two weeks (was 4-9%). Pausing is cheap to reverse; possible tracking break should be checked before relaunch.",
+          "reason": "Zero conversions for 14 days (since 2026-10-18) on $5,328 spend, daily spend climbing from ~$300 to ~$460. Last-3-week CPA $891 vs $158 earlier; all models show a rise. Pause; reversible.",
           "confidence": "high"
         },
         {
           "channel": "meta",
           "from": 500.0,
           "to": 400.0,
-          "reason": "CPA up 50% over last 3 weeks ($96 vs $64) on flat spend (-3%), level shift began 10-02 ($60 to $100). ROAS 1.86 last week, near 1.5 target. Trim 20% ($500 to $400) while a holdout test confirms; models still put it above target (2.72-4.24), so no full cut.",
+          "reason": "cost_rise confirmed on flat spend: last-click CPA $68 -> $96 (1.42x), first-touch $42 -> $61 (1.44x), all five models up 41-45%. ROAS still 1.86 vs 1.5 target, so trim 20% not pause, and test.",
           "confidence": "medium"
         }
       ]
@@ -47,38 +47,12 @@
     {
       "run": 5,
       "data_end": "2026-11-28",
-      "moves": [
-        {
-          "channel": "meta",
-          "from": 400.0,
-          "to": 340.0,
-          "reason": "Last-click CPA $60 to ~$100 since 10-02 (last 3 wks $102 vs $77 earlier, +33%); ROAS 1.78 vs 1.5 target, 3 straight weeks of 1.7-1.95. Self-reported 'Instagram or Facebook ad' fell from ~19% (Aug) to 3% (latest week). Models still put it at 2.6-4.1 ROAS, so only a 15% trim, not a pause, pending the holdout.",
-          "confidence": "low"
-        }
-      ]
+      "moves": []
     },
     {
       "run": 6,
       "data_end": "2026-12-05",
-      "moves": [
-        {
-          "channel": "email",
-          "from": 40.0,
-          "to": 34.0,
-          "reason": "Last-click CPA $18.63 to $27.57 over last 3 weeks (+48%) on flat spend (~$280/wk); weekly conversions 19 to 6 since 10-12, CPA $39.81 latest week. Trim 15% as a cheap reversible step; ROAS 4.25 still above 1.5 target and all models put it far above target, so no deeper cut.",
-          "confidence": "low"
-        }
-      ]
-    }
-  ],
-  "manual_changes": [
-    {
-      "after_run": 6,
-      "date": "2026-12-30",
-      "channel": "email",
-      "from": 34.0,
-      "to": 40,
-      "reason": "The account owner undid run 6's cut before it took effect. Email's last-click CPA was up 48%, but its first-touch CPA was up only 5%."
+      "moves": []
     }
   ]
 }
