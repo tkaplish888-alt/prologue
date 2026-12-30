@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ad Spend Agent</title>
-<meta name="description" content="Checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English. Demo with synthetic data.">
-<meta property="og:title" content="Ad Spend Agent">
-<meta property="og:description" content="Know which ads are still worth paying for. Demo with synthetic data.">
+<title>Prologue</title>
+<meta name="description" content="Estimates how many sales really started with an AI assistant, then helps decide what to spend on ads. Demo with synthetic data.">
+<meta property="og:title" content="Prologue">
+<meta property="og:description" content="Your clicks don't show where buyers really started. Demo with synthetic data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 <body>
 
 <aside class="side">
-  <a class="brand" href="#welcome">Ad Spend Agent</a>
+  <a class="brand" href="#welcome">Prologue</a>
   <nav aria-label="Screens">
     <a href="#home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></svg>Overview</a>
     <a href="#decisions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Decisions</a>
@@ -35,26 +35,39 @@
 <main>
 
 <section class="screen" id="welcome">
-  <p class="topbar"><b class="brand">Ad Spend Agent</b><span>Demo with synthetic data</span></p>
+  <p class="topbar"><b class="brand">Prologue</b><span>Demo with synthetic data</span></p>
   <div class="hero">
     <div>
-      <h1>Know which ads are still worth paying for</h1>
-      <p class="lead">Ad Spend Agent checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English.</p>
+      <h1>Your clicks don't show where buyers really started</h1>
+      <p class="lead">Someone asks an AI assistant what to buy, then Googles the shop. Google gets all the credit. Prologue estimates how often that happens, then helps you decide what to spend on ads.</p>
       <p class="actions"><a class="button" href="#home">Open the demo shop</a><a class="button quiet" href="#connect">See setup for your shop</a></p>
     </div>
-    <figure class="money">
-      <figcaption></figcaption>
-      <div class="figures"></div>
-      <div class="spend"></div>
-      <div class="key"></div>
-      <p class="read" aria-live="polite"></p>
+    <figure class="path">
+      <figcaption>One sale, start to finish</figcaption>
+      <ol>
+        <li class="lost"><b>Priya asks ChatGPT what to buy</b>It suggests this shop.</li>
+        <li><b>She Googles the shop's name</b>and clicks the first result.</li>
+        <li><b>She buys</b></li>
+      </ol>
+      <p>What the shop's records say <b><span class="dot" style="--c:var(--google_search)"></span>Google</b></p>
+      <p>Where it really started <b><span class="dot" style="--c:var(--ai_agent)"></span>ChatGPT</b></p>
     </figure>
   </div>
-  <ol class="story">
-    <li><b>Connect your ads and sales</b> Planned. For now it runs on a demo shop.</li>
-    <li><b>It checks every Monday</b> It looks for ads that cost more than they used to, or have stopped bringing in sales.</li>
-    <li><b>You make the final call</b> With your own accounts, it would suggest changes and wait for your yes.</li>
-  </ol>
+  <div class="two asks">
+    <div>
+      <h2>Where did buyers really start?</h2>
+      <p>A model learns from the buyers who say how they found the shop, then estimates how many of the others started with an AI assistant.</p>
+      <p class="stat" id="ask-start"></p>
+      <p><a href="#sales">See where sales start</a></p>
+    </div>
+    <div>
+      <h2>So where should the ad money go?</h2>
+      <p>Every Monday, the Ad Spend Agent checks each ad with that estimate in hand. It picks what to cut or keep, and says why.</p>
+      <p class="stat" id="ask-spend"></p>
+      <p><a href="#home">See what it decided</a></p>
+    </div>
+  </div>
+  <p class="sub limits">Prologue estimates one hidden starting point, AI assistants, as a total. It can't say which buyers they were, and it doesn't count others, such as podcasts or word of mouth.</p>
 </section>
 
 <section class="screen" id="home">
@@ -163,7 +176,7 @@
 
 <section class="screen" id="model">
   <h1>How it works</h1>
-  <p class="lead">The agent checks the ads. A small machine learning model helps it with one job: estimating how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
+  <p class="lead">The Ad Spend Agent, called "the agent" here, checks the ads. A small machine learning model helps it with one job: estimating how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
 
   <h3>How the model works</h3>
   <ol id="how" class="how"></ol>

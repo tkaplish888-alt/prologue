@@ -139,6 +139,11 @@ if (D.replayed) $('replay-note').innerHTML = `Weeks 1 to ${D.runs.filter(r => r.
     ? `Its model estimated that ${of100(M.share)} of every 100 sales started with an AI assistant. The truth is ${truth}. A survey alone said ${of100(M.survey)}. <a href="#home-check">See the check</a>`
     : 'This week its model said it didn\'t have enough to go on, so it gave no estimate.';
 
+  // The front page's two answers, in one line each.
+  $('ask-start').innerHTML = M.reliable
+    ? `<b>${of100(M.share)} of every 100 sales</b>started with an AI assistant, by its estimate. The clicks say 0, and the truth is ${truth}.` : '<b>No estimate this week</b>The model said it didn\'t have enough to go on.';
+  $('ask-spend').innerHTML = `<b>${Math.abs(less) < 20 ? 'About the same ad spending' : `${usd(Math.abs(less))} a day ${less > 0 ? 'less' : 'more'} on ads`}</b>${Math.abs(held) <= 1 ? 'Sales held steady.' : `Sales went from ${Math.round(D.before.sales)} to ${Math.round(D.now.sales)} a day.`}${M.reliable && !movedGoogle(now) ? ' The estimate backed up keeping Google ads.' : ''}`;
+
   // One row for each ad: what the agent did about it, and the reason.
   const Google = googleOf(now), target = Number(D.marketer.target);
   $('choices').innerHTML = [...D.channels].sort((a, b) => Math.abs(b.now - b.start) - Math.abs(a.now - a.start) || b.now - a.now).map(c => {
@@ -380,7 +385,7 @@ showShare();
       if (on) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 60; } else a.removeAttribute('aria-current');
     }
     const h1 = now.querySelector('h1');
-    document.title = now === screens[0] ? 'Ad Spend Agent' : `${h1.textContent} | Ad Spend Agent`;
+    document.title = now === screens[0] ? 'Prologue' : `${h1.textContent} | Prologue`;
     if (!moved) return;
     if (name === 'home-check') return $(name).scrollIntoView({ block: 'center' });
     scrollTo(0, 0);
