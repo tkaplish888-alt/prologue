@@ -1,0 +1,58 @@
+{
+  "label": "synthetic data",
+  "mode": "demo",
+  "week": 6,
+  "daily_budgets": {
+    "google_search": 600,
+    "meta": 400.0,
+    "linkedin": 0.0,
+    "email": 40
+  },
+  "history": [
+    {
+      "run": 1,
+      "data_end": "2026-10-31",
+      "moves": [
+        {
+          "channel": "linkedin",
+          "from": 450.0,
+          "to": 0.0,
+          "reason": "Zero conversions for 14 days (since 2026-10-18) on $5,328 spend, daily spend climbing from ~$300 to ~$460. Last-3-week CPA $891 vs $158 earlier; all models show a rise. Pause; reversible.",
+          "confidence": "high"
+        },
+        {
+          "channel": "meta",
+          "from": 500.0,
+          "to": 400.0,
+          "reason": "cost_rise confirmed on flat spend: last-click CPA $68 -> $96 (1.42x), first-touch $42 -> $61 (1.44x), all five models up 41-45%. ROAS still 1.86 vs 1.5 target, so trim 20% not pause, and test.",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "data_end": "2026-11-07",
+      "moves": []
+    },
+    {
+      "run": 3,
+      "data_end": "2026-11-14",
+      "moves": []
+    },
+    {
+      "run": 4,
+      "data_end": "2026-11-21",
+      "moves": []
+    },
+    {
+      "run": 5,
+      "data_end": "2026-11-28",
+      "moves": []
+    },
+    {
+      "run": 6,
+      "data_end": "2026-12-05",
+      "moves": []
+    }
+  ]
+}

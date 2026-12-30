@@ -1,0 +1,83 @@
+{
+  "label": "synthetic data",
+  "seed": 42,
+  "days": 125,
+  "channels": {
+    "google_search": {
+      "true_conversions": 2097,
+      "true_share": 0.3355,
+      "reported_last_touch": 4330,
+      "spend": 78587.49,
+      "true_cpa": 37.48
+    },
+    "meta": {
+      "true_conversions": 1148,
+      "true_share": 0.1837,
+      "reported_last_touch": 791,
+      "spend": 59207.9,
+      "true_cpa": 51.57
+    },
+    "linkedin": {
+      "true_conversions": 266,
+      "true_share": 0.0426,
+      "reported_last_touch": 154,
+      "spend": 28087.16,
+      "true_cpa": 105.59
+    },
+    "email": {
+      "true_conversions": 1012,
+      "true_share": 0.1619,
+      "reported_last_touch": 254,
+      "spend": 4999.74,
+      "true_cpa": 4.94
+    },
+    "ai_agent": {
+      "true_conversions": 1728,
+      "true_share": 0.2764,
+      "reported_last_touch": 0,
+      "spend": 0.0,
+      "true_cpa": null
+    },
+    "direct": {
+      "true_conversions": 0,
+      "true_share": 0.0,
+      "reported_last_touch": 722,
+      "spend": 0.0,
+      "true_cpa": null
+    }
+  },
+  "planted": [
+    {
+      "id": 1,
+      "name": "meta_cpa_doubles",
+      "channel": "meta",
+      "from": "2026-10-02"
+    },
+    {
+      "id": 2,
+      "name": "linkedin_no_results",
+      "channel": "linkedin",
+      "from": "2026-10-18",
+      "to": "2026-10-31"
+    },
+    {
+      "id": 3,
+      "name": "email_under_credited",
+      "channel": "email"
+    },
+    {
+      "id": 4,
+      "name": "dark_funnel",
+      "channel": "ai_agent",
+      "agent_share_start": 0.05,
+      "agent_share_end": 0.4
+    },
+    {
+      "id": "red_herring",
+      "name": "google_promo_spike",
+      "channel": "google_search",
+      "from": "2026-09-12",
+      "to": "2026-09-18"
+    }
+  ]
+}
