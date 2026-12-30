@@ -203,3 +203,11 @@ def test_email_replay_starts_where_run_6_started(tmp_path):
     assert len(log) == 5 and ledger["daily_budgets"]["email"] == 40
     assert ledger["daily_budgets"]["meta"] == 340 and ledger["daily_budgets"]["linkedin"] == 0
     assert pd.read_csv(tmp_path / "data" / "daily.csv")["date"].max() == "2026-12-05"
+
+
+def test_review_shows_a_budget_the_owner_changed(cfg, data):
+    change = {"after_run": 6, "channel": "email", "from": 34, "to": 40}
+    last = {"run": 6, "data_end": data[0].meta["end"], "headline": "", "confidence": "low"}
+    ledger = {"daily_budgets": {}, "manual_changes": [change, {**change, "after_run": 5}]}
+    box = ToolBox(data=data[0], cfg=cfg, ledger=ledger, log=[last])
+    assert box.review_last_run()["changed_by_owner_since"] == [change]

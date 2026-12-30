@@ -71,6 +71,10 @@ class ToolBox:
             "first_run": False, "previous_run": last["run"], "previous_headline": last["headline"],
             "previous_confidence": last["confidence"], "moves_and_outcomes": outcomes,
             "tests_recommended": last.get("tests", []),
+            # Budgets the owner changed by hand since then. Without this the agent
+            # would judge a move that was undone as if it had happened.
+            "changed_by_owner_since": [m for m in self.ledger.get("manual_changes", [])
+                                       if m["after_run"] == last["run"]],
             "account_week_before": total(before), "account_week_after": total(after),
             "days_since": int(after["date"].nunique()),
         }
@@ -288,7 +292,7 @@ PAID_CH = {"type": "string", "enum": ["google_search", "meta", "linkedin", "emai
 CONF = {"type": "string", "enum": CONFIDENCE}
 
 TOOLS = [
-    {"name": "review_last_run", "description": "Your previous run's moves, tests and headline, with each moved channel's numbers the week before and after. Call this first.", "input_schema": _schema({})},
+    {"name": "review_last_run", "description": "Your previous run's moves, tests and headline, with each moved channel's numbers the week before and after, and any budgets the owner changed by hand since. Call this first.", "input_schema": _schema({})},
     {"name": "get_overview", "description": "Each channel's last 7 days vs its prior 4-week weekly average: spend, reported conversions, revenue, CPA, ROAS.", "input_schema": _schema({})},
     {"name": "get_flags", "description": "Rule-based anomaly flags with evidence. Leads to investigate, not conclusions.", "input_schema": _schema({})},
     {"name": "drill_down", "description": "One channel's metrics by week or by day.", "input_schema": _schema({"channel": CH, "granularity": {"type": "string", "enum": ["week", "day"]}, "periods": {"type": "integer", "description": "How many recent weeks or days"}}, ["channel"])},
