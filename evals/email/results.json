@@ -1,0 +1,68 @@
+[
+  {
+    "shop": "week_6 (1)",
+    "email_change": 0.0,
+    "right": true,
+    "moves": [],
+    "headline": "No budget changes this week: Meta's trim held (CPA $114 to $85), Google is stable, and the email rise is last-click only. The direct lift is consistent with sales that started with AI.",
+    "dollars": 0.099
+  },
+  {
+    "shop": "week_6 (2)",
+    "email_change": 0.0,
+    "right": true,
+    "moves": [],
+    "headline": "No budget changes this week: last week's Meta trim worked (CPA $114 to $85, conversions held at 28), and the other flags are either explained or last-click artifacts.",
+    "dollars": 0.12
+  },
+  {
+    "shop": "week_6 (3)",
+    "email_change": 0.0,
+    "right": true,
+    "moves": [],
+    "headline": "No budget changes this week: the Meta trim held without losing sales, Google is stable, and direct's rise points to sales that started with AI assistants, not to a paid channel.",
+    "dollars": 0.07
+  },
+  {
+    "shop": "email_doubles_3201 (1)",
+    "email_change": -0.25,
+    "right": true,
+    "moves": [
+      {
+        "channel": "email",
+        "from": 40.0,
+        "to": 30.0
+      }
+    ],
+    "headline": "Email CPA is up 1.49x on flat spend, confirmed by every attribution model, so I trimmed it 25%. Direct's 4.7x lift looks like sales that started with AI, so no paid channel gets credit for it.",
+    "dollars": 0.122
+  },
+  {
+    "shop": "email_doubles_3206 (1)",
+    "email_change": -0.2,
+    "right": true,
+    "moves": [
+      {
+        "channel": "email",
+        "from": 40.0,
+        "to": 32.0
+      }
+    ],
+    "headline": "Email CPA is up 52% on flat spend, confirmed by every attribution model, so I trimmed it 20%. Direct's jump lines up with a rise in self-reported AI answers, not with paid spend.",
+    "dollars": 0.114
+  },
+  {
+    "shop": "email_doubles_3207 (1)",
+    "email_change": -0.2,
+    "right": true,
+    "moves": [
+      {
+        "channel": "email",
+        "from": 40.0,
+        "to": 32.0
+      }
+    ],
+    "headline": "Email CPA doubled on flat spend and every attribution model confirms it, so I trimmed email 20% and recommend a holdout. Direct's 3.9x jump lines up with a rise in AI-assistant answers, not with any paid channel.",
+    "dollars": 0.108
+  }
+]

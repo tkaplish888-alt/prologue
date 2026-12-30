@@ -1,0 +1,98 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-30T06:26:34+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Email CPA doubled on flat spend and every attribution model confirms it, so I trimmed email 20% and recommend a holdout. Direct's 3.9x jump lines up with a rise in AI-assistant answers, not with any paid channel.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "email",
+      "from": 40.0,
+      "to": 32.0,
+      "reason": "Last-click CPA 17.93 -> 36.09 (2.01x) on flat spend (0.95x); every model confirms: first-touch 1.42x, linear 1.54x, time-decay 1.64x, markov 1.36x. cost_rise confirmed, no planned spike. Trim 20% (40 -> 32) pending holdout test. Implied ROAS still far above 1.5 target, so small trim only.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "email",
+      "hypothesis": "Email's recorded CPA doubled since 2026-10-06 but its first-touch/markov credit stays high (CPA 3.78-5.17 vs 21.74 last touch); a holdout shows whether email drives sales or only lost last-click credit.",
+      "design": "Randomly hold out 20% of the email list for 4 weeks, with no sends. Compare total sales (all channels incl. direct and Google) per recipient between held-out and sent groups. Also check whether the Oct 6 drop came from a deliverability, list or creative change."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Email last-click CPA 17.93 -> 36.09 (2.01x), spend 0.95x. All models show a rise: first-touch 1.42x, linear 1.54x, time-decay 1.64x, markov 1.36x. Trimmed 40 -> 32/day and recommended a holdout."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct went from 2.1 to 8.0/day (3.9x) while paid spend was 1.01x. Self-reported 'AI assistant' plus 'Asked ChatGPT' answers rose from about 7% to 26%. The AI estimate is unreliable, so no paid channel gets credit or blame and no budget moves. Google cost per sale is 1.06x, so no Google cut."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-10-06",
+      "evidence": {
+        "cpa_before": 18.65,
+        "cpa_after": 36.87,
+        "ratio": 1.98,
+        "days_after": 26
+      },
+      "message": "email CPA rose 2.0x, from $19 to $37, starting 2026-10-06.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 2.1,
+        "direct_per_day_late": 8.0,
+        "ratio": 3.86,
+        "paid_spend_ratio": 1.01,
+        "self_reported_ai_share_early": 0.072,
+        "self_reported_ai_share_late": 0.262
+      },
+      "message": "Direct conversions grew 3.9x (2.1 to 8.0/day) while paid spend moved 1.01x. Self-reported AI answers went from 7% to 26%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 40717,
+    "output": 2653
+  },
+  "tool_calls": 12,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 32.0
+  }
+}

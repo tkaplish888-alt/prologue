@@ -1,0 +1,139 @@
+[
+  {
+    "step": 1,
+    "tool": "review_last_run",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"first_run\": true, \"note\": \"No previous run. Nothing to review.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 2,
+    "tool": "get_overview",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"label\": \"synthetic data\", \"data_range\": [\"2026-08-03\", \"2026-10-31\"], \"note\": \"Conversions are platform-reported (last tracked click). 'direct' has no tracked click.\", \"last_7_days_vs_prior_4_week_average\": [{\"channel\": \"direct\", \"spend\": 0.0, \"conversions\": 65, \"revenue\": 12156.78, \"cpa\": null, \"roas\": null, \"spend_prior4wk_avg\": 0.0, \"conversions_prior4wk_avg\": 46.75, \"revenue_prior4wk_avg\": 8658.2, \"cpa_prior4wk_avg\": null, \"roas_prior4wk_avg\": null}, {\"channel\": \"email\", \"spend\": 280.96, \"",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 3,
+    "tool": "get_flags",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"flags\": [{\"rule\": \"cpa_level_shift\", \"channel\": \"email\", \"severity\": \"warning\", \"since\": \"2026-10-06\", \"evidence\": {\"cpa_before\": 18.65, \"cpa_after\": 36.87, \"ratio\": 1.98, \"days_after\": 26}, \"message\": \"email CPA rose 2.0x, from $19 to $37, starting 2026-10-06.\", \"id\": \"F1\"}, {\"rule\": \"untracked_lift\", \"channel\": \"direct\", \"severity\": \"review\", \"since\": \"2026-10-11\", \"evidence\": {\"direct_per_day_early\": 2.1, \"direct_per_day_late\": 8.0, \"ratio\": 3.86, \"paid_spend_ratio\": 1.01, \"self_reported_ai",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 4,
+    "tool": "get_trends",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"channels\": {\"email\": {\"weekly\": [{\"week_start\": \"2026-09-07\", \"spend\": 278.24, \"conversions\": 18, \"cpa\": 15.46, \"roas\": 11.94}, {\"week_start\": \"2026-09-14\", \"spend\": 280.85, \"conversions\": 17, \"cpa\": 16.52, \"roas\": 11.49}, {\"week_start\": \"2026-09-21\", \"spend\": 278.17, \"conversions\": 23, \"cpa\": 12.09, \"roas\": 16.73}, {\"week_start\": \"2026-09-28\", \"spend\": 282.47, \"conversions\": 11, \"cpa\": 25.68, \"roas\": 6.7}, {\"week_start\": \"2026-10-05\", \"spend\": 278.91, \"conversions\": 9, \"cpa\": 30.99, \"roas\": 7",
+    "ok": true,
+    "ms": 82
+  },
+  {
+    "step": 5,
+    "tool": "get_ledger",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"mode\": \"demo\", \"daily_budgets\": {\"google_search\": 600, \"meta\": 500, \"linkedin\": 300, \"email\": 40}, \"min_roas_target\": 1.5, \"staged_this_run\": {}, \"guardrails\": \"Max +50% per channel per run; cuts and pauses (0) allowed. Demo mode: changes apply to the simulated ledger.\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 6,
+    "tool": "estimate_hidden_sources",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"reliable\": false, \"reasons\": [\"the model finds fewer AI buyers than the survey does\"], \"note\": \"The tool can't say how big the AI share is. Treat it as unknown.\", \"google_cost\": {\"can_compare\": true, \"recent_google_answers\": 180, \"before\": {\"from\": \"2026-08-03\", \"cost_per_sale\": 51.81}, \"now\": {\"from\": \"2026-10-12\", \"cost_per_sale\": 54.87}, \"change\": 1.06, \"change_using_survey_only\": 0.93, \"change_with_ai_left_in\": 0.69, \"rose_40_percent\": false}}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 7,
+    "tool": "compare_attribution",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"models\": \"- first_touch: all credit to the first tracked touch\\n- last_touch: all credit to the last tracked touch (what ad platforms report)\\n- linear: credit split evenly across every touch\\n- time_decay: later touches get more, halving for each step back\\n- markov: credit by removal effect, the share of conversions lost if that\\n  channel vanished from every journey (built on a transition matrix)\", \"credit_share_by_model\": {\"direct\": {\"first_touch\": 0.098, \"last_touch\": 0.098, \"linear\": 0.0",
+    "ok": true,
+    "ms": 4
+  },
+  {
+    "step": 8,
+    "tool": "get_self_reported",
+    "input": {},
+    "thought": "",
+    "result_preview": "{\"question\": \"How did you hear about us?\", \"response_rate\": 0.351, \"weekly_answer_share\": [{\"week_start\": \"2026-08-03\", \"An AI assistant recommended you\": 0.012, \"Asked ChatGPT\": 0.023, \"Google\": 0.419, \"Instagram or Facebook ad\": 0.233, \"LinkedIn\": 0.047, \"Word of mouth\": 0.163, \"Your newsletter\": 0.105, \"responses\": 86}, {\"week_start\": \"2026-08-10\", \"An AI assistant recommended you\": 0.01, \"Asked ChatGPT\": 0.049, \"Google\": 0.441, \"Instagram or Facebook ad\": 0.167, \"LinkedIn\": 0.039, \"Word of m",
+    "ok": true,
+    "ms": 5
+  },
+  {
+    "step": 9,
+    "tool": "drill_down",
+    "input": {
+      "channel": "email",
+      "granularity": "day",
+      "periods": 30
+    },
+    "thought": "",
+    "result_preview": "{\"channel\": \"email\", \"granularity\": \"day\", \"rows\": [{\"date\": \"2026-10-02\", \"spend\": 40.3, \"conversions\": 3, \"revenue\": 445.82, \"cpa\": 13.43, \"roas\": 11.06}, {\"date\": \"2026-10-03\", \"spend\": 41.63, \"conversions\": 1, \"revenue\": 226.78, \"cpa\": 41.63, \"roas\": 5.45}, {\"date\": \"2026-10-04\", \"spend\": 40.89, \"conversions\": 2, \"revenue\": 296.69, \"cpa\": 20.44, \"roas\": 7.26}, {\"date\": \"2026-10-05\", \"spend\": 40.32, \"conversions\": 3, \"revenue\": 743.23, \"cpa\": 13.44, \"roas\": 18.43}, {\"date\": \"2026-10-06\", \"spe",
+    "ok": true,
+    "ms": 2
+  },
+  {
+    "step": 10,
+    "tool": "set_budget",
+    "input": {
+      "channel": "email",
+      "daily_budget": 32,
+      "reason": "Last-click CPA 17.93 -> 36.09 (2.01x) on flat spend (0.95x); every model confirms: first-touch 1.42x, linear 1.54x, time-decay 1.64x, markov 1.36x. cost_rise confirmed, no planned spike. Trim 20% (40 -> 32) pending holdout test. Implied ROAS still far above 1.5 target, so small trim only.",
+      "confidence": "medium"
+    },
+    "thought": "",
+    "result_preview": "{\"staged\": {\"channel\": \"email\", \"from\": 40.0, \"to\": 32.0, \"reason\": \"Last-click CPA 17.93 -> 36.09 (2.01x) on flat spend (0.95x); every model confirms: first-touch 1.42x, linear 1.54x, time-decay 1.64x, markov 1.36x. cost_rise confirmed, no planned spike. Trim 20% (40 -> 32) pending holdout test. Implied ROAS still far above 1.5 target, so small trim only.\", \"confidence\": \"medium\"}, \"applies\": \"after this run\"}",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 11,
+    "tool": "recommend_test",
+    "input": {
+      "channel": "email",
+      "hypothesis": "Email's recorded CPA doubled since 2026-10-06 but its first-touch/markov credit stays high (CPA 3.78-5.17 vs 21.74 last touch); a holdout shows whether email drives sales or only lost last-click credit.",
+      "design": "Randomly hold out 20% of the email list for 4 weeks, with no sends. Compare total sales (all channels incl. direct and Google) per recipient between held-out and sent groups. Also check whether the Oct 6 drop came from a deliverability, list or creative change."
+    },
+    "thought": "",
+    "result_preview": "{\"recorded\": {\"channel\": \"email\", \"hypothesis\": \"Email's recorded CPA doubled since 2026-10-06 but its first-touch/markov credit stays high (CPA 3.78-5.17 vs 21.74 last touch); a holdout shows whether email drives sales or only lost last-click credit.\", \"design\": \"Randomly hold out 20% of the email list for 4 weeks, with no sends. Compare total sales (all channels incl. direct and Google) per recipient between held-out and sent groups. Also check whether the Oct 6 drop came from a deliverability",
+    "ok": true,
+    "ms": 0
+  },
+  {
+    "step": 12,
+    "tool": "write_memo",
+    "input": {
+      "headline": "Email CPA doubled on flat spend and every attribution model confirms it, so I trimmed email 20% and recommend a holdout. Direct's 3.9x jump lines up with a rise in AI-assistant answers, not with any paid channel.",
+      "overall_confidence": "medium",
+      "flag_verdicts": [
+        {
+          "flag_id": "F1",
+          "verdict": "act",
+          "reason": "Email last-click CPA 17.93 -> 36.09 (2.01x), spend 0.95x. All models show a rise: first-touch 1.42x, linear 1.54x, time-decay 1.64x, markov 1.36x. Trimmed 40 -> 32/day and recommended a holdout."
+        },
+        {
+          "flag_id": "F2",
+          "verdict": "watch",
+          "reason": "Direct went from 2.1 to 8.0/day (3.9x) while paid spend was 1.01x. Self-reported 'AI assistant' plus 'Asked ChatGPT' answers rose from about 7% to 26%. The AI estimate is unreliable, so no paid channel gets credit or blame and no budget moves. Google cost per sale is 1.06x, so no Google cut."
+        }
+      ],
+      "memo_markdown": "*All data in this report is synthetic.*\n\n## Last week's moves\nFirst run. There is nothing to review.\n\n## What's happening\n- **Email:** CPA rose from $17.93 to $36.09 (2.01x) on flat spend (0.95x), starting around Oct 6. Weekly conversions fell from 18-23 to 6-9. The rise shows under every model (1.36x-1.64x), so it is confirmed.\n- **Direct:** 2.1 to 8.0 conversions/day (3.9x) with paid spend at 1.01x. Self-reported AI answers rose from 7% to 26%.\n- **AI estimate:** Unreliable. The model finds fewer AI buyers than the survey does, so I give no AI share. Google's cost per sale went from $51.81 to $54.87 (1.06x), which is not a 40% rise. The estimate mostly catches large jumps and can miss smaller rises.\n- **Google:** Reported CPA went from $17.91 to $16.18 (0.90x). Its implied ROAS is 5.87-10.32 under the models, well above the 1.5 target.\n- **Meta:** CPA went from $62.75 to $56.59 (0.90x), with no rise under any model.\n- **LinkedIn:** CPA went from $190.73 to $195.76 (1.03x), with no rise under any model.\n\n## Moves\n- **Email:** daily budget $40 to $32 (-20%). The cost rise is confirmed, but its implied ROAS is still above target (8.65-49.79), so I kept the cut small.\n- **Google, Meta, LinkedIn:** no change.\n\n## Where the models disagree\n- **Google:** credit share is 38% (first-touch) to 67% (last-touch). Its last-click numbers are likely flattered.\n- **Email:** credit share is 3.7% (last-touch) to 21% (first-touch), and CPA is $3.78 to $21.74. Email starts buyers that other channels finish.\n- **LinkedIn:** ROAS is 1.06 on last-touch, which is below the 1.5 target. It is above target under the other four models (1.53-2.12), so I am not cutting it.\n\n## Test to run\nHold out 20% of the email list for 4 weeks. Compare total sales per recipient across all channels. Also check what changed on Oct 6 (deliverability, list or creative).\n\n## Confidence\nMedium. Two things would change my mind:\n- A holdout showing email adds no sales would mean cutting it further.\n- A reliable AI estimate showing a large share of Google sales started with AI would change how I read Google's efficiency.\n\nThe truth on AI share could be either the survey or the model."
+    },
+    "thought": "",
+    "result_preview": "{\"done\": true}",
+    "ok": true,
+    "ms": 0
+  }
+]

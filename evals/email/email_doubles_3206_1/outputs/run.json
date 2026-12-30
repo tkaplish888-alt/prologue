@@ -1,0 +1,104 @@
+{
+  "run": 1,
+  "ran_at": "2026-12-30T06:26:33+00:00",
+  "data_end": "2026-10-31",
+  "headline": "Email CPA is up 52% on flat spend, confirmed by every attribution model, so I trimmed it 20%. Direct's jump lines up with a rise in self-reported AI answers, not with paid spend.",
+  "confidence": "medium",
+  "moves": [
+    {
+      "channel": "email",
+      "from": 40.0,
+      "to": 32.0,
+      "reason": "Email CPA up 1.52x last-3-weeks vs earlier ($21.20 to $32.14) on flat spend (0.96x); every model confirms (first-touch 1.43x, linear 1.47x, time-decay 1.49x, Markov 1.36x). Trim 20% now; cheap to reverse. Implied ROAS still above 1.5 target under all models, so not a deep cut.",
+      "confidence": "medium",
+      "applied": true
+    }
+  ],
+  "tests": [
+    {
+      "channel": "email",
+      "hypothesis": "Email's rising CPA (+52%) reflects real loss of effectiveness (list fatigue/deliverability), not just attribution noise.",
+      "design": "Hold out a random 20% of the subscriber list from sends for 4 weeks; compare total conversions (all channels, including direct and Google) between held-out and mailed groups. Also check deliverability/open rates since ~2026-10-18."
+    },
+    {
+      "channel": "direct",
+      "hypothesis": "The rise in direct (1.6 to 8.5/day since ~Oct 11) is driven by AI-assistant referrals, not by paid channels.",
+      "design": "Tag/capture AI-assistant referrer and landing-page behavior for 4 weeks, add a required-field survey on checkout, and run a geo holdout on Google brand-search spend in a few regions to measure how much of Google's last-click volume is incremental."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "act",
+      "reason": "Email CPA rose from $21.20 to $32.14 (1.52x) on spend at 0.96x. All models show a rise of 1.36x to 1.49x, so it is confirmed. Trimmed budget 20% and recommended a holdout test."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "watch",
+      "reason": "Direct grew from 1.6 to 8.5/day with paid spend flat (1.00x). Self-reported AI answers rose from 6% to 25%. Nothing paid is credited. The AI share can't be sized, so it is a test, not a budget move."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-10-18",
+      "evidence": {
+        "cpa_before": 23.42,
+        "cpa_after": 37.71,
+        "ratio": 1.61,
+        "days_after": 14
+      },
+      "message": "email CPA rose 1.6x, from $23 to $38, starting 2026-10-18.",
+      "id": "F1"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-10-11",
+      "evidence": {
+        "direct_per_day_early": 1.6,
+        "direct_per_day_late": 8.5,
+        "ratio": 5.19,
+        "paid_spend_ratio": 1.0,
+        "self_reported_ai_share_early": 0.064,
+        "self_reported_ai_share_late": 0.251
+      },
+      "message": "Direct conversions grew 5.2x (1.6 to 8.5/day) while paid spend moved 1.00x. Self-reported AI answers went from 6% to 25%. Something untracked is driving buyers.",
+      "id": "F2"
+    }
+  ],
+  "tokens": {
+    "input": 43792,
+    "output": 2680
+  },
+  "tool_calls": 13,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "drill_down",
+    "set_budget",
+    "recommend_test",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-10-31"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 500,
+    "linkedin": 300,
+    "email": 32.0
+  }
+}

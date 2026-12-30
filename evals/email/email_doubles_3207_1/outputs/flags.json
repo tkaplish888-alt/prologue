@@ -1,0 +1,32 @@
+[
+  {
+    "rule": "cpa_level_shift",
+    "channel": "email",
+    "severity": "warning",
+    "since": "2026-10-06",
+    "evidence": {
+      "cpa_before": 18.65,
+      "cpa_after": 36.87,
+      "ratio": 1.98,
+      "days_after": 26
+    },
+    "message": "email CPA rose 2.0x, from $19 to $37, starting 2026-10-06.",
+    "id": "F1"
+  },
+  {
+    "rule": "untracked_lift",
+    "channel": "direct",
+    "severity": "review",
+    "since": "2026-10-11",
+    "evidence": {
+      "direct_per_day_early": 2.1,
+      "direct_per_day_late": 8.0,
+      "ratio": 3.86,
+      "paid_spend_ratio": 1.01,
+      "self_reported_ai_share_early": 0.072,
+      "self_reported_ai_share_late": 0.262
+    },
+    "message": "Direct conversions grew 3.9x (2.1 to 8.0/day) while paid spend moved 1.01x. Self-reported AI answers went from 7% to 26%. Something untracked is driving buyers.",
+    "id": "F2"
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "run": 6,
+  "ran_at": "2026-12-30T06:26:07+00:00",
+  "data_end": "2026-12-05",
+  "headline": "No budget changes this week: last week's Meta trim worked (CPA $114 to $85, conversions held at 28), and the other flags are either explained or last-click artifacts.",
+  "confidence": "medium",
+  "moves": [],
+  "tests": [
+    {
+      "channel": "meta",
+      "hypothesis": "Meta last-click ROAS is 2.11 (target 1.5), while models put it at 2.5-4.1 and self-reports of 'Instagram or Facebook ad' fell from 19% to 7%. A holdout will show how many sales Meta actually drives.",
+      "design": "Geo holdout: pause Meta in ~20% of matched regions for 4 weeks, with the rest at $340/day. Measure total conversions (Meta, direct, Google brand) and self-reported Instagram/Facebook share in held-out vs control regions. If held-out regions lose fewer than ~5 sales/week pro-rated (about 20% of Meta's ~28 reported), cut Meta further. If they lose that many or more, keep or restore the budget."
+    }
+  ],
+  "flag_verdicts": [
+    {
+      "flag_id": "F1",
+      "verdict": "watch",
+      "reason": "Meta CPA rose $60 to $98 from 10-02, but after the trim the latest week is $85 and ROAS 2.11 vs 1.5 target. Models put ROAS at 2.5-4.1 and first-touch CPA fell $58.6 to $47.3. cost_rise is 'none'. Holdout pending."
+    },
+    {
+      "flag_id": "F2",
+      "verdict": "dismiss",
+      "reason": "LinkedIn is already paused: $0 spend for 5 weeks. The CPA spike came from 2 weeks of spend with 0 conversions (about $5k). No further action."
+    },
+    {
+      "flag_id": "F3",
+      "verdict": "dismiss",
+      "reason": "Email last-click CPA is $18.63 to $27.57 (+48%), but first-touch is $4.04 to $4.25 (+5%) and Markov $5.20 to $5.60. cost_rise is 'last click only'. Email still starts buyers that finish elsewhere. Budget left alone. The latest week is partial."
+    },
+    {
+      "flag_id": "F4",
+      "verdict": "dismiss",
+      "reason": "The Sept 12-18 Google spend spike (1.72x) kept CPA at $20.56 vs $18.33. Efficiency held, and trend CPA is now flat at $17.27 vs $17.66."
+    },
+    {
+      "flag_id": "F5",
+      "verdict": "act",
+      "reason": "Direct rose from 1.5 to 7.2/day on 0.72x paid spend. Self-reported AI answers rose from 6% to 24%. The AI estimate is 27% (range 24.9-28.1%), against a survey share of 25.5%. Handled by not crediting paid channels, and no budget moved toward them. Direct fell to 41 this week from a 54.75 average, so the lift is not growing."
+    }
+  ],
+  "flags": [
+    {
+      "rule": "cpa_level_shift",
+      "channel": "meta",
+      "severity": "warning",
+      "since": "2026-10-02",
+      "evidence": {
+        "cpa_before": 60.14,
+        "cpa_after": 98.47,
+        "ratio": 1.64,
+        "days_after": 65
+      },
+      "message": "meta CPA rose 1.6x, from $60 to $98, starting 2026-10-02.",
+      "id": "F1"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "linkedin",
+      "severity": "warning",
+      "since": "2026-10-17",
+      "evidence": {
+        "cpa_before": 147.61,
+        "cpa_after": 2825.35,
+        "ratio": 19.14,
+        "days_after": 50
+      },
+      "message": "linkedin CPA rose 19.1x, from $148 to $2825, starting 2026-10-17.",
+      "id": "F2"
+    },
+    {
+      "rule": "cpa_level_shift",
+      "channel": "email",
+      "severity": "warning",
+      "since": "2026-11-20",
+      "evidence": {
+        "cpa_before": 19.47,
+        "cpa_after": 31.9,
+        "ratio": 1.64,
+        "days_after": 16
+      },
+      "message": "email CPA rose 1.6x, from $19 to $32, starting 2026-11-20.",
+      "id": "F3"
+    },
+    {
+      "rule": "spend_spike",
+      "channel": "google_search",
+      "severity": "review",
+      "since": "2026-09-12",
+      "until": "2026-09-18",
+      "evidence": {
+        "days": 7,
+        "spend_vs_median": 1.72,
+        "cpa_during": 20.56,
+        "cpa_before": 18.33,
+        "cpa_ratio": 1.12
+      },
+      "message": "google_search spend jumped for 7 days (2026-09-12 to 2026-09-18); CPA held at $21 vs $18. Likely fine, confirm before acting.",
+      "id": "F4"
+    },
+    {
+      "rule": "untracked_lift",
+      "channel": "direct",
+      "severity": "review",
+      "since": "2026-11-15",
+      "evidence": {
+        "direct_per_day_early": 1.5,
+        "direct_per_day_late": 7.2,
+        "ratio": 4.79,
+        "paid_spend_ratio": 0.72,
+        "self_reported_ai_share_early": 0.055,
+        "self_reported_ai_share_late": 0.236
+      },
+      "message": "Direct conversions grew 4.8x (1.5 to 7.2/day) while paid spend moved 0.72x. Self-reported AI answers went from 6% to 24%. Something untracked is driving buyers.",
+      "id": "F5"
+    }
+  ],
+  "tokens": {
+    "input": 46328,
+    "output": 2745
+  },
+  "tool_calls": 10,
+  "tools_used": [
+    "review_last_run",
+    "get_overview",
+    "get_flags",
+    "get_trends",
+    "get_ledger",
+    "estimate_hidden_sources",
+    "compare_attribution",
+    "get_self_reported",
+    "recommend_test",
+    "write_memo"
+  ],
+  "label": "synthetic data",
+  "data_range": [
+    "2026-08-03",
+    "2026-12-05"
+  ],
+  "budgets_after": {
+    "google_search": 600,
+    "meta": 340.0,
+    "linkedin": 0.0,
+    "email": 40.0
+  }
+}
