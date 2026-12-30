@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ad Spend Agent</title>
-<meta name="description" content="Checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English. Demo with made-up data.">
-<meta property="og:title" content="Ad Spend Agent">
-<meta property="og:description" content="Know which ads are still worth paying for. Demo with made-up data.">
+<title>Prologue</title>
+<meta name="description" content="Estimates how many sales credited to Google and Direct really started with an AI assistant, and uses it in weekly ad budget decisions. Demo with synthetic data.">
+<meta property="og:title" content="Prologue">
+<meta property="og:description" content="Attribution was built for a pre-AI internet. Prologue estimates the part of the story it can't see. Demo with synthetic data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,44 +16,66 @@
 <body>
 
 <aside class="side">
-  <a class="brand" href="#welcome">Ad Spend Agent</a>
+  <a class="brand" href="#welcome">Prologue</a>
   <nav aria-label="Screens">
     <a href="#home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9l7-6 7 6v8h-5v-5H8v5H3z"/></svg>Overview</a>
-    <a href="#decisions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Decisions</a>
     <a href="#sales"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7h-7z"/></svg>Where sales start</a>
-    <a href="#results"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>Track record</a>
-    <a href="#model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9v5M10 6v.5M10 2.5a7.5 7.5 0 1 0 .01 0"/></svg>How it works</a>
-    <a href="#connect"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 12l4-4M7 8L5 10a3.5 3.5 0 0 0 5 5l2-2M13 12l2-2a3.5 3.5 0 0 0-5-5L8 7"/></svg>Your accounts</a>
+    <a href="#decisions"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h7"/></svg>Decisions</a>
+    <a href="#model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9v5M10 6v.5M10 2.5a7.5 7.5 0 1 0 .01 0"/></svg>Model and evals</a>
+    <a class="soon" href="#connect">Your own data <small>Coming soon</small></a>
   </nav>
   <div class="account">
     <b>Demo shop</b>
-    <span>This shop and all its numbers are made up.</span>
+    <span>Its data is synthetic, so we can check the agent's work against the truth.</span>
   </div>
 </aside>
 
 <main>
 
 <section class="screen" id="welcome">
-  <p class="topbar"><b class="brand">Ad Spend Agent</b><span>Demo with made-up data</span></p>
+  <p class="topbar"><b class="brand">Prologue</b><span>Demo with synthetic data</span></p>
   <div class="hero">
     <div>
-      <h1>Know which ads are still worth paying for</h1>
-      <p class="lead">Ad Spend Agent checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English.</p>
-      <p class="actions"><a class="button" href="#home">Open the demo shop</a><a class="button quiet" href="#connect">See setup for your shop</a></p>
+      <h1>Attribution was built for a <span class="keep">pre-AI</span> internet</h1>
+      <p class="lead">Your next customer could ask ChatGPT what to buy, then search your brand on Google. Last-touch credits Google. AI gets nothing. Prologue estimates the part of the story you can't see.</p>
+      <p class="actions"><a class="button" href="#home">Open the demo shop</a></p>
+      <p class="sub"><a href="#connect">Connecting your own data</a> is coming soon.</p>
     </div>
-    <figure class="money">
-      <figcaption></figcaption>
-      <div class="figures"></div>
-      <div class="spend"></div>
-      <div class="key"></div>
-      <p class="read" aria-live="polite"></p>
+    <figure class="path">
+      <figcaption>One conversion path</figcaption>
+      <ol>
+        <li class="lost"><b>Asks an AI assistant what to buy</b>No click, so nothing is tracked.</li>
+        <li><b>Searches the brand on Google</b>The first touch your analytics can see.</li>
+        <li><b>Converts</b></li>
+      </ol>
+      <p>Last-touch credit <b><span class="dot" style="--c:var(--google_search)"></span>Google, 100%</b></p>
+      <p>Where it started <b><span class="dot ai" style="--c:var(--ai_agent)"></span>AI assistant</b></p>
     </figure>
   </div>
-  <ol class="story">
-    <li><b>Connect your ads and sales</b> Planned. For now it runs on a made-up shop.</li>
-    <li><b>It checks every Monday</b> It looks for ads that cost more than they used to, or have stopped bringing in sales.</li>
-    <li><b>You make the final call</b> With your own accounts, it would suggest changes and wait for your yes.</li>
+  <h2 class="turn">Buyers changed. Attribution didn't.</h2>
+  <ol class="beats">
+    <li><h3>The first conversation moved</h3><p>A buyer can now describe the problem, compare options and pick a favorite inside ChatGPT, before ever seeing your site. That conversation leaves no click.</p></li>
+    <li><h3>The credit stayed with the click</h3><p id="beat-credit"></p></li>
+    <li><h3>The budget follows the credit</h3><p>On paper, Google created the demand, so Google keeps the money. What really started the sale never appears in the report, so nobody asks about it.</p></li>
   </ol>
+  <h2 class="turn">Prologue puts the beginning back</h2>
+  <p class="lead">A sale can start long before the first click. Prologue estimates how many started with an AI assistant, and its agent weighs that before moving any budget.</p>
+  <div class="two asks">
+    <div>
+      <h3>Attribution: where did demand start?</h3>
+      <p>A model trained on survey answers and on-site behavior estimates how many "Google" and "Direct" sales started with an AI assistant.</p>
+      <p class="stat" id="ask-start"></p>
+      <p><a href="#sales">See the attribution gap</a></p>
+    </div>
+    <div>
+      <h3>Budget: what should you do about it?</h3>
+      <p>Every Monday, the Ad Spend Agent reviews each channel's CPA and ROAS with that estimate in hand, then cuts or keeps its budget and explains why.</p>
+      <p class="stat" id="ask-spend"></p>
+      <p><a href="#home">See what it decided</a></p>
+    </div>
+  </div>
+  <div class="more"><p id="ask-proof"></p><a class="button quiet" href="#test">See the tests and limits</a></div>
+  <p class="sub limits">Prologue covers one part of the dark funnel, AI assistants, and estimates it as a total. It doesn't identify individual buyers, cover podcasts or word of mouth, or measure incrementality.</p>
 </section>
 
 <section class="screen" id="home">
@@ -67,64 +89,62 @@
       <p class="read" aria-live="polite"></p>
     </figure>
 
+  <p class="sub" id="money-note"></p>
+
   <h2>What it decided, and why</h2>
   <div id="choices"></div>
   <p class="sub"><a href="#decisions">See it week by week</a></p>
 
-  <h2>How the model helped</h2>
+  <h2 id="helped-title">How the model helped</h2>
   <div id="helped"></div>
   <details><summary>How does it know?</summary><div>
-    <p>Some buyers answer "How did you hear about us?" The model compares how AI buyers and other buyers in that group behaved on the website.</p>
-    <p>Then it looks at everyone who skipped the question, and estimates how many of them started with an AI assistant too.</p>
+    <p>Some buyers answer "How did you hear about us?" A logistic regression learns how the ones who name AI behave on the site, compared with everyone else who answered.</p>
+    <p>It then scores the buyers who skipped the survey and corrects for non-response, because AI buyers may skip it more often than others.</p>
     <p id="cost-check"></p>
-    <p><a href="#model">See how it works, how it was built and its trade-offs</a></p>
+    <p><a href="#model">See the method, how it was built and its trade-offs</a></p>
   </div></details>
 
   <h2>Was it right?</h2>
-  <p class="lead">This shop is made up, so we know where every sale really started. The agent and the model never see that.</p>
+  <p class="lead">With synthetic data, we have the ground truth: where every sale really started. The agent and the model never see it.</p>
   <div id="check"></div>
   <ul class="trade" id="verdict"></ul>
-  <p class="sub"><a href="#results">See the full track record</a></p>
+  <aside class="more" id="home-test"></aside>
+  <p class="sub"><a href="#results">See every decision graded</a></p>
 </section>
 
 <section class="screen" id="decisions">
   <h1>Decisions</h1>
-  <p class="lead">Pick a week to see what the agent did and why.</p>
+  <p class="lead">Every weekly run: what the agent changed, the metric behind it, and what happened next.</p>
   <div id="weeks" class="weeks" role="group" aria-label="Weeks"></div>
   <div id="week" aria-live="polite"></div>
   <p class="sub" id="replay-note"></p>
 
-  <h2 id="marketers">For marketers</h2>
-  <p class="sub">The latest week with the usual terms and the working behind it.</p>
+  <h2 id="marketers">Behind the latest run</h2>
+  <p class="sub">The agent's memo, the attribution models it compared, and each step it took.</p>
   <details><summary>The agent's full memo this week</summary><div id="memo" class="memo"></div></details>
   <details><summary>Who gets credit under five attribution models</summary><div id="models"></div></details>
   <details><summary>The test it wants to run</summary><div id="tests"></div></details>
   <details><summary>Every step it took this week</summary><ol id="steps"></ol></details>
-  <details><summary>What the terms mean</summary>
+  <details><summary>Definitions used here</summary>
     <dl>
-      <dt>CPA, cost per acquisition</dt><dd>What the shop paid in ads for each sale. This page calls it "ad cost per sale".</dd>
+      <dt>CPA, cost per acquisition</dt><dd>Ad spend divided by sales. Reported CPA uses last-touch credit. Real CPA uses the sales a channel truly started. Blended CPA divides all spend by all sales.</dd>
       <dt>ROAS, return on ad spend</dt><dd id="roas"></dd>
-      <dt>Attribution</dt><dd>Deciding which ad gets credit for a sale.</dd>
-      <dt>Last-touch</dt><dd>Giving all the credit to the last thing a buyer clicked. "What the clicks say" uses this rule.</dd>
-      <dt>Dark funnel</dt><dd>Everything that leads to a sale but leaves no click, such as asking ChatGPT.</dd>
-      <dt>Holdout test</dt><dd>Switching an ad off for some people to see if sales drop.</dd>
+      <dt>Attribution</dt><dd>Deciding which channel gets credit for a sale.</dd>
+      <dt>Last-touch</dt><dd>All the credit goes to the last tracked click.</dd>
+      <dt>Dark funnel</dt><dd>Everything that influences a sale but leaves no tracked touch, such as asking ChatGPT.</dd>
+      <dt>Holdout test</dt><dd>Pausing a channel for part of the audience to measure its incremental sales.</dd>
     </dl>
   </details>
 </section>
 
 <section class="screen" id="sales">
   <h1>Where sales start</h1>
-  <p class="lead">Shops judge an ad by its clicks. That misses anyone who asked an AI assistant first.</p>
-  <ol class="story">
-    <li><b>Priya asks ChatGPT what to buy.</b> It suggests this shop.</li>
-    <li><b>She Googles the shop's name</b> and clicks the first result.</li>
-    <li><b>She buys.</b> The shop's records say the sale came from Google. ChatGPT isn't mentioned.</li>
-  </ol>
-  <h3>Now picture 100 sales</h3>
+  <p class="lead">Asking an AI assistant leaves no touch. So first-touch and multi-touch models miss it too, and the credit goes to whatever the buyer clicked next, usually a Google search.</p>
+  <h3>Credit for 100 sales</h3>
   <div id="views" class="toggle" role="group" aria-label="Choose a view">
-    <button data-view="clicks">What the clicks say</button>
-    <button data-view="model">What the model estimates</button>
-    <button data-view="truth">What really happened <small>(demo only)</small></button>
+    <button data-view="clicks">Last-touch</button>
+    <button data-view="model">Model estimate</button>
+    <button data-view="truth">Ground truth</button>
   </div>
   <div class="hundred">
     <div id="dots" class="dots" aria-hidden="true"></div>
@@ -134,100 +154,113 @@
       <ul id="tally" class="tally"></ul>
     </div>
   </div>
-  <h3>What the agent does with this</h3>
-  <div id="use"></div>
   <div class="whatif">
-    <label for="share">What if more people ask AI first?</label>
+    <label for="share">What if AI starts a bigger share of sales?</label>
     <input id="share" type="range" min="0" max="6" step="1" value="3">
     <p id="share-say" aria-live="polite"></p>
   </div>
-  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. That's why the agent needs a model to estimate it.</p>
-</section>
-
-<section class="screen" id="results">
-  <h1>Track record</h1>
-  <p class="sub" id="grade-sub"></p>
-  <ul id="grades" class="grades"></ul>
-  <div id="versus-box" hidden>
-    <h3>Did the AI estimate change its decisions?</h3>
-    <p class="sub">We ran the first six weeks twice: once without the AI estimate, then again with it. The second run also had a fix for how the newsletter gets credit, built after seeing its week 6 mistake. So this is one comparison, not proof. Don't read much into small differences in sales either: they move by chance from week to week.</p>
-    <ul id="versus" class="grades"></ul>
-  </div>
-  <h3 id="practice-title"></h3>
-  <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
-  <ul id="practice" class="practice"></ul>
-  <p class="note">With a real shop, nobody knows the right answers. There, this screen would show what happened after each change, and the results of tests such as switching an ad off for some people.</p>
+  <p class="sub"><a href="#helped-title">See what the agent does with it</a></p>
+  <p class="note">A real company never sees the ground truth, so it needs an estimate. This data is synthetic, so we can check that estimate.</p>
 </section>
 
 <section class="screen" id="model">
-  <h1>How it works</h1>
-  <p class="lead">The agent checks the ads. A small machine learning model helps it with one job: estimating how many sales started with an AI assistant when the records say "Google" or "Unknown".</p>
+  <h1>Model and evals</h1>
+  <p class="lead">Two systems, evaluated separately because they fail in different ways. A classifier estimates how many sales started with AI. An LLM agent makes the budget decisions.</p>
+  <p class="jump"><a href="#test">Classifier results</a><a href="#pipeline">Pipeline</a><a href="#choices-made">Trade-offs</a><a href="#stress">Stress test</a><a href="#evals">Agent evals</a><a href="#results">Demo account</a><a href="#limits">Limits</a></p>
 
-  <h3>How the model works</h3>
+  <h2 id="test">The classifier beat the survey on 20 of 20 test companies</h2>
+  <p class="lead" id="test-lead"></p>
+  <figure class="panel counts">
+    <figcaption>AI-started sign-ups counted by each method</figcaption>
+    <div id="counts"></div>
+    <p class="sub" id="counts-note"></p>
+  </figure>
+  <p id="test-result"></p>
+  <h3>Why is the gap smaller in the demo shop?</h3>
+  <div class="two">
+    <div><b>Test companies</b><p>Strong non-response bias. Only 2 of every 10 AI buyers answered the survey, against about 4 of every 10 others, so self-reported attribution undercounts AI.</p></div>
+    <div><b>Demo shop</b><p id="test-shop"></p></div>
+  </div>
+
+  <h2 id="pipeline">Pipeline</h2>
+  <p class="lead">Retrained before every weekly run, on the demo shop's own data. It can't open the ground truth, and sale IDs were shuffled because their original order gave away the source.</p>
   <ol id="how" class="how"></ol>
 
-  <h3>How it was built</h3>
-  <p class="sub">First for a made-up software company, one fix at a time. Bars show how many of every 100 sign-ups each version said had started with AI. The right answer was 34.</p>
+  <h3>What each correction added</h3>
+  <p class="sub">Estimated AI share of Google and Direct sign-ups, out of 100. Averages over 10 newly generated B2B companies.</p>
   <div class="built">
-    <div style="--n:14"><span>A survey, with no model</span><i></i><b>14</b><small>Anyone who said "Google" was also asked if an AI tool helped. But most people skip surveys, and AI buyers skipped more often.</small></div>
-    <div style="--n:9"><span>First model</span><i></i><b>9</b><small>Worse than the survey. It ignored that second question, so it counted many AI buyers as Google buyers.</small></div>
-    <div style="--n:16"><span>Taught it the second question</span><i></i><b>16</b><small>Now people who said "Google", then "yes, an AI tool helped", count as AI buyers.</small></div>
-    <div style="--n:30"><span>Adjusted for people who skip</span><i></i><b>30</b><small>It stopped assuming that people who skip are like people who answer.</small></div>
-    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>Known because the company was made up.</small></div>
+    <div style="--n:16" class="base-row"><span>Survey baseline</span><i></i><b>16</b><small>Self-reported attribution, with a follow-up for anyone who said "Google": did an AI tool help?</small></div>
+    <div style="--n:11"><span>Logistic regression</span><i></i><b>11</b><small>Worse than the baseline. Its labels ignored the follow-up, so many AI buyers were labeled as Google.</small></div>
+    <div style="--n:18"><span>+ Corrected labels</span><i></i><b>18</b><small>Less label noise: "Google", then "yes, an AI tool helped" now counts as AI.</small></div>
+    <div style="--n:31"><span>+ Label shift correction</span><i></i><b>31</b><small>The biggest gain. It re-estimates the AI share among people who skipped the survey.</small></div>
+    <div style="--n:35" class="key-row"><span>Ground truth</span><i></i><b>35</b><small>Most of the remaining gap is AI buyers whose answers never mention AI.</small></div>
   </div>
-  <p class="note">Then it was tested until it broke, retrained for this shop, and connected to the agent. In 12 more practice shops, Google ads had quietly become twice as expensive in 6. With the model's warning, the agent caught all 6. Without it, it caught none. A simpler warning built from survey answers alone also caught all 6. In a larger check the warning rang in 30 of 40 such shops, so it can miss some.</p>
 
-  <h3>The trade-offs</h3>
-  <ul class="trade">
-    <li><b>A simple model, not a fancier one.</b><span>The simple one was slightly better at spotting AI buyers and is easier to explain. A fancier one could win on messier data.</span></li>
-    <li><b>It would rather say "I can't answer".</b><span>It refuses if there are too few survey answers, if its range is too wide, or if it finds fewer AI buyers than the survey. That sometimes blocks a good estimate: it refused in 9 of 20 test shops where it was close.</span></li>
-    <li><b>Every company needs its own training.</b><span>A model trained on the software company guessed anywhere from 0 to 56 of every 100 for a shop like this. The right answer was 29. It needs at least 500 survey answers.</span></li>
-    <li><b>Sometimes a survey is enough.</b><span id="survey-enough"></span></li>
-    <li><b>Simple rules read the survey answers.</b><span>They miss typos. On 95 messy answers they got 37 right, and Claude got at least 93. The rules stayed because typos barely changed the total in this data. Real answers could change that.</span></li>
+  <h2 id="choices-made">Trade-offs: what each choice gained and gave up</h2>
+  <ul class="gains">
+    <li><h3>Logistic regression over gradient boosting</h3><p><b>Gained</b>It holds up on people it hasn't seen. AUC was 0.76 against 0.73 in five-fold cross-validation (0.5 is a coin flip, 1 is perfect), and its weights are easier to explain. A more flexible model can overfit: an unrestricted decision tree scored 0.99 in training and 0.56 on held-out answers.</p><p><b>Gave up</b>Patterns that only show up in combination. On a second dataset built that way, boosting won from about 2,000 answers.</p></li>
+    <li><h3>A total over a label for each buyer</h3><p><b>Gained</b>A total can be corrected for non-response, and that's what a budget decision needs.</p><p><b>Gave up</b>Knowing which buyers started with AI. The probabilities aren't sharp enough to label one person.</p></li>
+    <li><h3>Abstain over guess</h3><p><b>Gained</b>Fewer wrong numbers. It gives no estimate with fewer than 500 survey answers, a 90% range wider than 15 points, or a result below the survey. The first two checks blocked 140 of 146 bad estimates on new data.</p><p><b>Gave up</b>Coverage. Those checks also blocked 107 of 154 usable estimates.</p></li>
+    <li><h3>One model per company</h3><p><b>Gained</b>An error of about 3 points. A borrowed model did far worse: trained on B2B and tested on online shops, estimates ran from 0% to 56% (truth: 29%).</p><p><b>Gave up</b>A quick start. Each company needs enough survey answers of its own before it gets an estimate.</p></li>
+    <li><h3>Keyword rules over an LLM for typed answers</h3><p><b>Gained</b>The same result every time, with no API call. Typos are rare in this data and barely moved the total.</p><p><b>Gave up</b>Accuracy on messy answers. On 95 of them, the rules sorted 37 correctly and Claude Haiku 5.5 at least 93. Real answers could tip this the other way.</p></li>
+    <li><h3>Synthetic data over real data</h3><p><b>Gained</b>Ground truth. A real company never knows where every sale started, so its error can't be measured this way.</p><p><b>Gave up</b>Proof that it works at a real company. Real behavior could carry a weaker signal, so these tests show the method can work, not how well it would do.</p></li>
   </ul>
 
-  <h3>Where it still fails</h3>
+  <h2 id="stress">Stress test: where the classifier breaks</h2>
+  <p class="lead">It needs two things: enough survey answers to train on, and behavior that separates AI buyers from everyone else. The headline result above is the best case for behavior, at the right end of this chart.</p>
+  <figure class="panel miss">
+    <figcaption>Average error in the count, in people. Lower is better.</figcaption>
+    <div class="plot" id="plot"></div>
+    <p class="axis"><span>No behavioral signal</span><span>Strong signal</span></p>
+    <p class="read" id="plot-read" aria-live="polite"></p>
+  </figure>
+  <details><summary>See these numbers in a table</summary><div class="scroll" id="plot-table"></div></details>
+
+  <h2 id="evals">Agent evals: does the estimate lead to better decisions?</h2>
+  <p class="lead">Only when it's turned into an alert. Giving the agent the overall estimate made no difference. An alert on Google's CPA, counted without AI-started sales, fixed a mistake it had made every time. A survey-only alert fixed it too, so the classifier only pulls ahead when AI buyers skip the survey.</p>
+  <div class="scroll"><table class="evals">
+    <thead><tr><th>Eval</th><th>No estimate</th><th>Survey only</th><th>Classifier</th></tr></thead>
+    <tbody>
+      <tr><th>Held-out scenarios<small>Checks passed, 8 accounts, 3 runs each</small></th><td>184 of 189</td><td>Not run</td><td>182 of 189</td></tr>
+      <tr><th>Google's real CPA doubled<small>Cut the budget, 6 accounts</small></th><td>0 of 6</td><td>6 of 6</td><td>6 of 6</td></tr>
+      <tr><th>Google is healthy<small>Leave the budget alone, 6 accounts</small></th><td>6 of 6</td><td>6 of 6</td><td>6 of 6</td></tr>
+      <tr><th>Alert alone, with non-response bias<small>Real CPA doubled, 40 accounts, no agent</small></th><td>Not run</td><td>26 of 40</td><td>39 of 40</td></tr>
+    </tbody>
+  </table></div>
   <ul class="trade">
-    <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
-    <li><b>It doesn't help with mistakes about other ads.</b><span>The first time through, the agent cut the newsletter by mistake. Newsletter buyers do leave a click, so a separate fix handles that by comparing first and last clicks. This model only looks for AI.</span></li>
-    <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
+    <li><b>How it's graded</b><span>Each account is synthetic, with problems planted in it. Code checks the agent's budget moves and memo against what was planted. Prompts were frozen before each scored test, and the pass bar for the CPA test was set in advance.</span></li>
+    <li><b>Why the first version didn't help</b><span>One average for the whole period can't show a recent change. The alert compares the last three weeks with the weeks before.</span></li>
+    <li><b>When the classifier earns its place</b><span>When AI buyers skip the survey more than others. When they answer equally often, a survey-only alert does just as well: each caught 37 of 40.</span></li>
+    <li><b>What this doesn't show</b><span>Six accounts is a small sample. The agent is also told to trim when the alert fires, so this tests the alert and whether the agent follows it.</span></li>
+  </ul>
+
+  <h2 id="results">Every decision on the demo account, graded</h2>
+  <p class="lead" id="grade-sub"></p>
+  <ul id="grades" class="grades"></ul>
+  <div id="versus-box" hidden>
+    <h3>With and without the estimate</h3>
+    <p class="sub">We ran the first six weeks twice: without the AI estimate, then with it. The second run also had a fix for how email gets credit, built after its week 6 mistake. So this is one comparison, not a controlled test, and small differences in weekly sales are noise.</p>
+    <ul id="versus" class="grades"></ul>
+  </div>
+
+  <h2 id="limits">Limits</h2>
+  <ul class="trade">
+    <li><b>Label shift correction rests on one assumption</b><span id="test-fail"></span></li>
+    <li><b>It only covers AI</b><span>Email leaves a click, so a separate check compares its first-touch and last-touch credit. Podcasts and word of mouth stay hidden.</span></li>
+    <li><b>It isn't incrementality</b><span>It estimates where sales started, not whether they would have happened anyway. That takes a holdout test.</span></li>
   </ul>
 </section>
 
 <section class="screen" id="connect">
-  <p class="badge">Not available yet</p>
-  <h1>Use it with your own shop</h1>
-  <p class="lead">This is a plan for how setup would work. Tick what you have to see what the agent could do for you. Nothing here is saved or sent.</p>
-  <form id="setup" class="setup">
-    <div>
-      <fieldset><legend>Where do you advertise?</legend>
-        <label class="tick"><input type="checkbox" name="google_search" checked><span>Google ads</span></label>
-        <label class="tick"><input type="checkbox" name="meta" checked><span>Facebook and Instagram ads</span></label>
-        <label class="tick"><input type="checkbox" name="linkedin" checked><span>LinkedIn ads</span></label>
-        <label class="tick"><input type="checkbox" name="email" checked><span>Email newsletter</span></label>
-      </fieldset>
-      <fieldset><legend>What do you keep track of?</legend>
-        <label class="tick"><input type="checkbox" name="orders" checked><span>Sales<small>From your online store or sales tool</small></span></label>
-        <label class="tick"><input type="checkbox" name="visits" checked><span>Website visits<small>From a tool such as Google Analytics</small></span></label>
-        <label class="tick"><input type="checkbox" name="survey" checked><span>"How did you hear about us?"<small>A question buyers answer after they buy</small></span></label>
-      </fieldset>
-      <label class="field" for="monthly">How many sales do you make a month?
-        <input id="monthly" type="number" inputmode="numeric" min="1" max="1000000" value="400"></label>
-    </div>
-    <div class="get" aria-live="polite">
-      <h2>What you'd get</h2>
-      <ul id="get"></ul>
-      <button type="button" class="button" disabled>Connect accounts</button>
-      <p class="sub">You can't connect anything yet. First it needs secure sign-in, a privacy plan and testing on real data.</p>
-    </div>
-  </form>
-  <h2>What it would be allowed to do</h2>
+  <p class="badge">Coming soon</p>
+  <h1>Prologue on your own data</h1>
+  <p class="lead">You can't connect an account yet. For now, Prologue runs on a demo shop with synthetic data.</p>
   <ul class="trade">
-    <li><b>Suggest, not act</b><span>With real accounts, every budget change waits for your yes. Only this demo shop's agent makes changes by itself.</span></li>
-    <li><b>No sudden increases</b><span id="rule-up"></span></li>
-    <li><b>A clear bar for every ad</b><span id="rule-bar"></span></li>
-    <li><b>Say when it can't tell</b><span>If there isn't enough to go on, it says so and doesn't guess.</span></li>
+    <li><b>What it will need</b><span>Ad spend by channel, conversions, web analytics, and a "How did you hear about us?" question with at least 500 answers.</span></li>
+    <li><b>What comes first</b><span>Testing on real data, secure sign-in and a privacy plan.</span></li>
+    <li><b>Who will be in charge</b><span>You. The agent will suggest budget changes, and none will happen without your yes.</span></li>
   </ul>
+  <p class="actions"><a class="button" href="#home">Open the demo shop</a></p>
 </section>
 
 <footer>

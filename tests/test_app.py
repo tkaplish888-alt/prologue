@@ -26,9 +26,9 @@ def test_app_data(tmp_path, monkeypatch):
     ai = sum(n for _, cause, n in d["of_100"] if cause == "ai_agent")
     assert abs(ai - 100 * truth["ai_agent"]["true_share"]) < 2
 
-    # every budget change the agent made is shown, and graded
+    # every budget change the agent made is shown, and graded (setting a budget to what it already was isn't a change)
     ledger = json.loads((build_app.SHOP / "state" / "ledger.json").read_text())
-    moves = [m for h in ledger["history"] for m in h["moves"]]
+    moves = [m for h in ledger["history"] for m in h["moves"] if m["from"] != m["to"]]
     shown = [m for r in d["runs"] for m in r["moves"]]
     assert [(m["channel"], m["from"], m["to"]) for m in moves] == [(m["channel"], m["from"], m["to"]) for m in shown]
     assert all(isinstance(m["grade"]["right"], bool) for m in shown)
@@ -48,3 +48,9 @@ def test_app_data(tmp_path, monkeypatch):
     if m["reliable"]:
         assert m["range"][0] <= m["share"] <= m["range"][1]
         assert abs(sum(m["dots"].values()) - 100 * m["share"]) < 2
+
+    # the software company test is synthetic, and the page's claims about it hold
+    s = d["software"]
+    assert "SYNTHETIC" in s["note"] and len(s["companies"]) == 20
+    assert all(c["survey"] < c["true"] / 2 for c in s["companies"])
+    assert all(abs(c["model"] - c["true"]) < abs(c["survey"] - c["true"]) for c in s["companies"])

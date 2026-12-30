@@ -721,6 +721,39 @@ def stress_main() -> None:
     print(grade_rule(grade_stress(STRENGTHS, ANSWERS, [0.0], RULE_SEEDS)).to_string())
 
 
+def software_main() -> None:
+    """Save the software company's results for the web app's "Model test" page."""
+    import json
+
+    from .stress import STRENGTHS
+
+    def people(table: pd.DataFrame, column: str) -> pd.Series:
+        return (table[column] * table["signups"] / 100).round().astype(int)
+
+    split = on_every_seed(grade_split_seed, [1.0, 0.0])
+    usual, blend_in = (split[split["skipper_strength"] == s] for s in (1.0, 0.0))
+    names = ["true", "survey", "model"]
+    grid = grade_stress(STRENGTHS, [500, 2000], [0.0])
+    for name in ("model", "survey"):
+        grid[f"{name}_people"] = grid[f"{name}_miss"] * grid["signups"] / 100
+    model = grid.groupby(["answers", "strength"])["model_people"].mean().round().astype(int)
+    report = {
+        "note": "SYNTHETIC. 20 made-up software companies. Counts of people. "
+                "Made by: python -m hidden_source.grade --software",
+        "signups": int(usual["signups"].mean().round()),
+        "answers": int(usual["answers"].mean().round()),
+        "companies": [dict(zip(names, map(int, row))) for row in
+                      zip(*(people(usual, name) for name in names))],
+        "blend_in": {name: int(people(blend_in, name).mean().round()) for name in names},
+        "blend_in_below_survey": int((blend_in["model"] < blend_in["survey"]).sum()),
+        "strengths": STRENGTHS,
+        "miss": {"survey": grid.groupby("strength")["survey_people"].mean().round().astype(int).tolist(),
+                 "500": model[500].tolist(), "2000": model[2000].tolist()},
+    }
+    (DATA / "software_test.json").write_text(json.dumps(report, indent=1) + "\n")
+    print(json.dumps(report))
+
+
 def main() -> None:
     cfg = load_config()
     print("SYNTHETIC DATA. Unclear sign-ups only (recorded as Google or direct).")
@@ -735,7 +768,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    if "--typos" in sys.argv:
+    if "--software" in sys.argv:
+        software_main()
+    elif "--typos" in sys.argv:
         typos_main()
     elif "--skips" in sys.argv:
         skips_main()

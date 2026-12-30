@@ -1,0 +1,147 @@
+{
+ "note": "SYNTHETIC. 20 made-up software companies. Counts of people. Made by: python -m hidden_source.grade --software",
+ "signups": 5126,
+ "answers": 1717,
+ "companies": [
+  {
+   "true": 1779,
+   "survey": 845,
+   "model": 1653
+  },
+  {
+   "true": 1782,
+   "survey": 872,
+   "model": 1760
+  },
+  {
+   "true": 1700,
+   "survey": 809,
+   "model": 1406
+  },
+  {
+   "true": 1831,
+   "survey": 793,
+   "model": 1727
+  },
+  {
+   "true": 1771,
+   "survey": 797,
+   "model": 1690
+  },
+  {
+   "true": 1736,
+   "survey": 800,
+   "model": 1581
+  },
+  {
+   "true": 1823,
+   "survey": 760,
+   "model": 1681
+  },
+  {
+   "true": 1792,
+   "survey": 833,
+   "model": 1678
+  },
+  {
+   "true": 1801,
+   "survey": 860,
+   "model": 1717
+  },
+  {
+   "true": 1769,
+   "survey": 819,
+   "model": 1497
+  },
+  {
+   "true": 1762,
+   "survey": 751,
+   "model": 1708
+  },
+  {
+   "true": 1696,
+   "survey": 733,
+   "model": 1482
+  },
+  {
+   "true": 1842,
+   "survey": 867,
+   "model": 1808
+  },
+  {
+   "true": 1780,
+   "survey": 756,
+   "model": 1664
+  },
+  {
+   "true": 1862,
+   "survey": 799,
+   "model": 1753
+  },
+  {
+   "true": 1865,
+   "survey": 858,
+   "model": 1594
+  },
+  {
+   "true": 1787,
+   "survey": 796,
+   "model": 1576
+  },
+  {
+   "true": 1829,
+   "survey": 840,
+   "model": 1617
+  },
+  {
+   "true": 1755,
+   "survey": 826,
+   "model": 1673
+  },
+  {
+   "true": 1785,
+   "survey": 782,
+   "model": 1468
+  }
+ ],
+ "blend_in": {
+  "true": 1787,
+  "survey": 810,
+  "model": 271
+ },
+ "blend_in_below_survey": 20,
+ "strengths": [
+  0.0,
+  0.2,
+  0.4,
+  0.6,
+  0.8,
+  1.0
+ ],
+ "miss": {
+  "survey": [
+   999,
+   1003,
+   999,
+   992,
+   984,
+   982
+  ],
+  "500": [
+   980,
+   778,
+   592,
+   380,
+   409,
+   268
+  ],
+  "2000": [
+   804,
+   670,
+   431,
+   233,
+   213,
+   190
+  ]
+ }
+}
