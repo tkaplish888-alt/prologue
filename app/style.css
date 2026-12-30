@@ -127,6 +127,7 @@ section + section { border-top: 1px solid var(--line) }
 /* Report card */
 .grades, .practice { list-style: none; padding: 0; margin-top: 28px }
 .grades li { display: grid; grid-template-columns: 130px 1fr; gap: 4px 24px; padding: 20px 0; border-top: 1px solid var(--line) }
+.grades p + p { margin-top: 8px }
 .grades strong { font-size: 19px }
 .mark { font-weight: 600; color: var(--good) }
 .mark.no { color: var(--bad) }

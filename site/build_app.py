@@ -109,6 +109,16 @@ def grade(daily: pd.DataFrame, truth: pd.DataFrame, move: dict, end: pd.Timestam
             "credited_per_week": [credit(weeks[:8]), credit(weeks[-3:])]}
 
 
+def credit_of_100(conv: pd.DataFrame, truth: pd.DataFrame, ch: str, end: pd.Timestamp) -> dict:
+    """The source's credit out of 100 sales so far: by last click, by the most generous
+    of the five attribution models the agent compares, and by the answer key."""
+    conv = conv[conv["date"] <= end].drop(columns="week")
+    credit = export.attribution.run_models(conv, pd.read_csv(ROOT / "data" / "journeys.csv"))
+    share = 100 * (credit / credit.sum()).loc[ch]
+    true = 100 * (truth.loc[truth["date"] <= end, "cause"] == ch).mean()
+    return {"last_click": round(share["last_touch"]), "highest": round(share.max()), "true": round(true)}
+
+
 def of_100_sales(conv: pd.DataFrame, truth: pd.DataFrame) -> list:
     """100 sales as [who got the credit, who really started it, how many], in true proportion."""
     j = conv.merge(truth[["conversion_id", "cause"]], on="conversion_id")
@@ -204,7 +214,7 @@ def main() -> dict:
                      "used_model": "estimate_hidden_sources" in _tools(r["run"]),
                      "moves": [{"channel": m["channel"], "from": m["from"], "to": m["to"], "sure": m["confidence"],
                                 "why": why(daily, m["channel"], end), "after": after(daily, m["channel"], end),
-                                "grade": grade(daily, truth, m, end)} for m in r["moves"]]})
+                                "grade": {**grade(daily, truth, m, end), "credit": credit_of_100(conv, truth, m["channel"], end)}} for m in r["moves"]]})
 
     last = daily["date"].max()
     recent = daily[daily["date"] > last - pd.Timedelta(days=21)].groupby("channel")[["spend", "conversions"]].sum()

@@ -102,7 +102,7 @@ showWeek(D.runs.at(-1).run);
 const DOTS = D.of_100.flatMap(([credit, truth, n]) => Array(n).fill([credit, truth]));
 const google = v => DOTS.filter(d => d[v] === 'google_search').length;
 const VIEWS = {
-  clicks: { from: 'From the shop\'s own records', color: DOTS.map(d => d[0]),
+  clicks: { from: 'From the shop\'s own records, which credit the last click', color: DOTS.map(d => d[0]),
     say: () => `Google gets credit for ${google(0)} of them. AI assistants get none.` },
   model: { from: 'An estimate. The model never sees the right answer', color: modelDots(),
     say: n => `The model estimates that ${n.ai_agent} started with an AI assistant. It moves those off Google and "Unknown".` },
@@ -183,7 +183,9 @@ showShare();
     if (g.right) return to < from ? `They really were getting worse. The true ad cost for each sale had gone from ${usd(g.real_cost[0])} to ${usd(g.real_cost[1])}.`
       : `It was still working well. The true ad cost for each sale was ${usd(g.real_cost[1])}.`;
     if (to > from) return `It was already getting worse. The true ad cost for each sale had gone from ${usd(g.real_cost[0])} to ${usd(g.real_cost[1])}.`;
-    return `By clicks, it had dropped from ${g.credited_per_week[0]} sales a week to ${g.credited_per_week[1]}. By the answer key, it was steady: ${g.real_per_week[0]} a week before, ${g.real_per_week[1]} now. Those buyers came because of ${PLAIN[channel]}, then clicked something else last, usually Google. The clicks gave Google the credit, so the agent cut something that was working.`;
+    const c = g.credit;
+    return `By last click, it had dropped from ${g.credited_per_week[0]} sales a week to ${g.credited_per_week[1]}. By the answer key, it was steady: ${g.real_per_week[0]} a week before, ${g.real_per_week[1]} now. Many of its buyers clicked something else last, usually Google.</p>
+      <p>The agent did compare other ways to share credit. Last click gave it ${c.last_click} of every 100 sales, the most generous way gave it ${c.highest}, and the answer key says ${c.true}. That's why it made a small cut and not a big one. But those comparisons cover the whole period, so they couldn't show that the recent drop wasn't real.`;
   };
   $('grades').innerHTML = all.reverse().map(m => `<li><span class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? '✓ Good call' : '✗ Mistake'}</span>
     <div><strong>Week ${m.run}: ${did(m).toLowerCase()} ${PLAIN[m.channel]}</strong><p>${reason(m)}</p></div></li>`).join('');
