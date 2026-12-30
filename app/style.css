@@ -1,17 +1,19 @@
 :root {
   color-scheme: light dark;
   --bg: light-dark(#ffffff, #15181d);
-  --tint: light-dark(#f1effc, #1e1b33);
-  --ink: light-dark(#191919, #f1f1f1);
-  --soft: light-dark(#5c5c5c, #adb0b6);
-  --line: light-dark(#dedede, #343940);
-  /* One color per place a sale can come from. Violet is only ever AI. */
-  --google_search: light-dark(#257de0, #338ced);
-  --meta: light-dark(#f47230, #e76624);
-  --email: light-dark(#00b894, #00a888);
-  --linkedin: light-dark(#f2a600, #d28e05);
-  --ai_agent: light-dark(#6a4ce2, #9887ef);
-  --direct: light-dark(#a3a3a3, #757a82);
+  --tint: light-dark(#f3f4f6, #1e2229);
+  --ink: light-dark(#16181d, #f1f2f4);
+  --soft: light-dark(#4b5059, #b9bdc5);      /* secondary text: 7:1 or better on every background */
+  --line: light-dark(#d9dce1, #373c45);      /* dividers only */
+  --edge: light-dark(#7b818c, #808792);      /* outlines of controls: 3:1 or better */
+  /* One meaning per color, everywhere. Raspberry is only ever AI, blue is only ever Google.
+     Gray is the comparison: the survey, everyone else, and sales with no known source. */
+  --google_search: light-dark(#1c6fd4, #338ced);
+  --meta: light-dark(#b36b00, #d28e05);
+  --email: light-dark(#4a5568, #a9b4c4);
+  --linkedin: light-dark(#00806b, #00a888);
+  --ai_agent: light-dark(#c2187a, #e8558f);
+  --direct: light-dark(#858b95, #757c87);
   --good: light-dark(#08701a, #5fcf73);
   --bad: light-dark(#b52a2b, #ff8f8f);
 }
@@ -19,7 +21,7 @@
 :root[data-theme=dark] { color-scheme: dark }
 
 * { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: clip }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: clip }
 h1, h2, h3 { line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; margin: 0 }
 h1 { font-size: clamp(36px, 5vw, 56px); font-weight: 700 }
 h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 700 }
@@ -28,7 +30,7 @@ p { margin: 0; max-width: 64ch }
 a { color: inherit; text-underline-offset: 3px }
 ul, ol { margin: 0 }
 button { font: inherit; color: inherit; cursor: pointer }
-:focus-visible { outline: 3px solid var(--ai_agent); outline-offset: 2px }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
 
 [hidden] { display: none !important }
 
@@ -42,12 +44,12 @@ nav a { display: flex; align-items: center; gap: 12px; text-decoration: none; pa
 nav a:hover { background: color-mix(in srgb, var(--ink) 7%, transparent) }
 nav a[aria-current] { background: var(--ink); color: var(--bg) }
 nav svg { width: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.account { margin-top: auto; background: var(--bg); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.4 }
+.account { margin-top: auto; background: var(--bg); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.4 }
 .account b { display: block; font-size: 16px } .account span { color: var(--soft) }
 main { display: flex; flex-direction: column }
 .screen { padding: clamp(28px, 4vw, 56px) clamp(16px, 5vw, 72px) 72px; width: 100%; max-width: 1160px; flex: 1 }
-.screen > h1 { font-size: clamp(30px, 3.6vw, 42px) } h1:focus { outline: 0 }
-.screen > h2 { font-size: 26px; margin-top: 64px }
+.screen > h1 { font-size: clamp(32px, 3.8vw, 44px) } h1:focus { outline: 0 }
+.screen > h2 { font-size: 28px; line-height: 1.2; margin-top: 80px }
 .screen > .lead { margin: 12px 0 28px }
 .sub { color: var(--soft); margin-top: 12px }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none }
@@ -56,6 +58,8 @@ main { display: flex; flex-direction: column }
 [data-screen=welcome] { grid-template-columns: minmax(0, 1fr) } [data-screen=welcome] .side { display: none }
 #welcome { max-width: none; padding: 0 0 72px }
 #welcome > * { padding-inline: max(5vw, 16px, calc(50vw - 600px)) }
+.topbar, .hero { --tint: light-dark(#14171f, #0c0e12); --ink: #ffffff; --soft: #c5cad3; --bg: #14171f; color: var(--ink) }
+.path { --bg: light-dark(#ffffff, #1e2229); --ink: light-dark(#16181d, #f1f2f4); --soft: light-dark(#4b5059, #b9bdc5); color: var(--ink) }
 .topbar { max-width: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; background: var(--tint); padding-block: 18px }
 .topbar span { font-size: 15px; color: var(--soft) }
 .hero { background: var(--tint); display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(24px, 4vw, 56px) clamp(48px, 6vw, 80px) }
@@ -72,7 +76,7 @@ main { display: flex; flex-direction: column }
 .beats { list-style: none; margin: 32px 0 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px } .beats li { border-top: 3px solid var(--ink); padding-top: 18px } .beats h3 { margin: 0 0 8px; font-size: 21px }
 #welcome .more { margin: 48px max(5vw, 16px, calc(50vw - 600px)) 0; padding-inline: clamp(20px, 3vw, 32px) }
 #welcome .asks { margin-top: 36px; gap: 48px } .asks h3 { font-size: 24px; margin: 0 0 10px } .asks > div { padding-top: 20px }
-.two.asks > div + div { border-color: var(--google_search) } .stat { margin: 20px 0; color: var(--soft) } .asks .stat b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); margin-bottom: 4px }
+.stat { margin: 20px 0; color: var(--soft) } .asks .stat b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); margin-bottom: 4px }
 #welcome .limits { max-width: none; margin-top: 48px }
 .lead { margin: 12px 0 28px }
 .sub { color: var(--soft); margin-top: 12px }
@@ -88,16 +92,16 @@ main { display: flex; flex-direction: column }
 .money figcaption { font-weight: 600; font-size: 20px; line-height: 1.3 }
 .figures { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 16px 0 20px }
 .figures b { display: block; font-size: 40px; line-height: 1.1; letter-spacing: -.03em }
-.figures span { color: var(--soft); font-size: 15px }
+.figures span { color: var(--soft); font-size: 16px }
 .spend { display: flex; align-items: flex-end; gap: 4px; height: 210px; border-bottom: 1px solid var(--line); position: relative }
 .bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px }
 .bar i { display: block; background: var(--c) }
 .bar i:first-child { border-radius: 4px 4px 0 0 }
 .spend:hover .bar:not(:hover) { opacity: .45 }
-.start { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); font-size: 14px; font-weight: 600; padding-left: 8px; line-height: 1.2; pointer-events: none }
-.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; margin-top: 12px }
+.start { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--ink); font-size: 15px; font-weight: 600; padding-left: 8px; line-height: 1.2; pointer-events: none }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; margin-top: 12px }
 .key span { display: flex; align-items: center; gap: 7px }
-.read { font-size: 14px; color: var(--soft); margin-top: 8px; min-height: 3.1em }
+.read { font-size: 16px; line-height: 1.5; color: var(--soft); margin-top: 10px; min-height: 3em }
 
 /* Overview */
 .proof { font-size: 19px }
@@ -113,15 +117,15 @@ main { display: flex; flex-direction: column }
 
 /* Decisions */
 .weeks { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 28px 0 }
-.weeks button { text-align: left; background: none; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; line-height: 1.35 }
-.weeks button span { display: block; font-size: 14px; color: var(--soft) }
-.weeks button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.weeks button { text-align: left; background: none; border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; line-height: 1.35 }
+.weeks button span { display: block; font-size: 15px; color: var(--soft) }
+.weeks button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) } .weeks button[aria-pressed=true] span { color: inherit }
 .move { display: grid; grid-template-columns: 5fr 7fr; gap: 16px 48px; padding: 28px 0; border-top: 1px solid var(--line) }
 .move h4 { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; margin: 0 }
 .amount { font-size: 18px; margin-top: 12px }
 .amount b { font-weight: 600 }
 .facts { margin: 0; display: grid; gap: 16px }
-.facts dt { font-size: 14px; color: var(--soft) }
+.facts dt { font-size: 15px; font-weight: 600; color: var(--soft) }
 .facts dd { margin: 2px 0 0; max-width: 60ch }
 
 /* What $1 of Google ads brings back */
@@ -138,7 +142,8 @@ main { display: flex; flex-direction: column }
 .toggle button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
 .hundred { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: clamp(28px, 6vw, 80px); align-items: center }
 .dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px }
-.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); transition: background .5s }
+.dot.ai, .path .lost::before { border-radius: 3px !important } 
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); transition: background .5s, border-radius .5s } .dots i.ai { border-radius: 18% }
 .say { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; text-wrap: balance }
 .tally { list-style: none; padding: 0; margin-top: 20px }
 .tally li { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line) }
@@ -148,24 +153,24 @@ main { display: flex; flex-direction: column }
 .note { margin-top: 32px }
 
 /* Model and evals */
-.gains { list-style: none; padding: 0; margin-top: 24px } .gains li { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; padding: 22px 0; border-top: 1px solid var(--line) } .gains h3 { grid-column: 1 / -1; margin: 0; font-size: 19px } .gains p { margin: 0 } .gains p b { display: block; font-size: 15px; color: var(--soft); font-weight: 500 }
+.gains { list-style: none; padding: 0; margin-top: 24px } .gains li { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 48px; padding: 22px 0; border-top: 1px solid var(--line) } .gains h3 { grid-column: 1 / -1; margin: 0; font-size: 19px } .gains p { margin: 0 } .gains p b { display: block; font-size: 15px; color: var(--soft); font-weight: 600 }
 .built .base-row i { background: var(--direct, #a3a3a3) }
 .evals th { font-variant-numeric: normal }
 .jump { max-width: none; display: flex; flex-wrap: wrap; gap: 6px 20px } .jump a { padding: 4px 0 }
 .screen [id] { scroll-margin-top: 24px }
-.evals { margin: 8px 0 28px; min-width: 560px } .evals small { display: block; font-weight: 400; font-size: 14px; color: var(--soft) } .evals td { white-space: nowrap }
-nav .soon { margin-top: 12px; justify-content: space-between; color: var(--soft) } nav .soon small { font-size: 13px }
+.evals { margin: 8px 0 28px; min-width: 560px } .evals small { display: block; font-weight: 400; font-size: 15px; color: var(--soft) } .evals td { white-space: nowrap }
+nav .soon { margin-top: 12px; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.4; color: var(--soft) } nav .soon[aria-current] { color: var(--bg) } nav .soon small { font-size: 15px }
 /* Model test */
 .panel { background: var(--tint); border-radius: 20px; padding: clamp(20px, 3vw, 32px); margin: 24px 0 16px }
 .panel figcaption { font-weight: 600; font-size: 19px; margin-bottom: 14px }
 .counts #counts > div { display: grid; grid-template-columns: 260px 1fr 64px; gap: 6px 20px; align-items: center; padding: 12px 0 }
-.counts span { font-size: 15px; line-height: 1.4; color: var(--soft) } .counts span b { display: block; font-size: 17px; color: var(--ink) }
+.counts span { font-size: 16px; line-height: 1.4; color: var(--soft) } .counts span b { display: block; font-size: 17px; color: var(--ink) }
 .counts i { height: 28px; border-radius: 0 4px 4px 0; background: var(--c); width: calc(var(--n) * 1%) } .counts strong { font-size: 22px; text-align: right }
-.axis { max-width: none; display: flex; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--soft) } .axis span:last-child { text-align: right }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; margin-top: 20px } .two > div { border-top: 3px solid var(--ai_agent); padding-top: 14px } .two > div + div { border-color: var(--direct) } .two b { font-size: 19px }
+.axis { max-width: none; display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--soft) } .axis span:last-child { text-align: right }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 48px; margin-top: 20px } .two > div { border-top: 3px solid var(--ink); padding-top: 14px } .two b { font-size: 19px }
 .miss .plot { position: relative; height: 260px; margin: 18px 0 10px 44px; touch-action: pan-y } .miss .axis { margin-left: 44px }
 .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible } .plot polyline { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round }
-.plot s { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); text-decoration: none } .plot s small { position: absolute; right: 100%; margin-right: 10px; transform: translateY(-50%); font-size: 14px; color: var(--soft) }
+.plot s { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); text-decoration: none } .plot s small { position: absolute; right: 100%; margin-right: 10px; transform: translateY(-50%); font-size: 15px; color: var(--soft) }
 .plot u { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--ink) }
 .miss .key { max-width: none } .miss .key { margin: 0 } .miss .key i { display: inline-block; width: 22px; border-top: 3px solid var(--c) } .miss .key i.dash { border-top-style: dashed }
 .more { background: var(--tint); border-radius: 20px; padding: 24px clamp(20px, 3vw, 32px); margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between } .more p { flex: 1 1 320px }
@@ -174,7 +179,7 @@ nav .soon { margin-top: 12px; justify-content: space-between; color: var(--soft)
 .how { padding: 0; list-style: none; margin-top: 8px }
 .how > li { display: grid; grid-template-columns: 5fr 7fr; gap: 8px 48px; padding: 22px 0; border-bottom: 1px solid var(--line) }
 .how b { font-size: 19px; line-height: 1.3 }
-.pair { display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 14px; font-size: 15px }
+.pair { display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 14px; font-size: 16px }
 .pair div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center }
 .pair i { display: inline-block; height: 12px; margin-right: 8px; border-radius: 0 4px 4px 0; background: var(--c); width: calc(var(--n) * .8%) }
 .built { margin-top: 20px }
@@ -182,14 +187,14 @@ nav .soon { margin-top: 12px; justify-content: space-between; color: var(--soft)
 .built span { font-weight: 600 }
 .built i { height: 16px; border-radius: 0 4px 4px 0; background: var(--ai_agent); width: calc(var(--n) / 35 * 100%) }
 .built b { font-size: 22px; text-align: right }
-.built small { grid-column: 2 / -1; font-size: 15px; color: var(--soft) }
+.built small { grid-column: 2 / -1; font-size: 16px; color: var(--soft) }
 .key-row i { background: var(--ink) }
 .trade { list-style: none; padding: 0; margin-top: 20px }
 .trade li { display: grid; grid-template-columns: 5fr 7fr; gap: 4px 48px; padding: 18px 0; border-top: 1px solid var(--line) }
 .trade span { max-width: 60ch }
 
 /* Your accounts */
-.badge { display: inline-block; line-height: 1.35; background: var(--ai_agent); color: var(--bg); font-size: 14px; font-weight: 600; border-radius: 14px; padding: 4px 12px; margin-bottom: 14px }
+.badge { display: inline-block; line-height: 1.35; background: none; color: var(--ink); border: 1px solid var(--edge); font-size: 15px; font-weight: 600; border-radius: 16px; padding: 4px 12px; margin-bottom: 14px }
 
 /* Report card */
 .grades { list-style: none; padding: 0; margin-top: 28px }
@@ -209,10 +214,10 @@ details p { margin-top: 10px; max-width: 72ch }
 .memo h4 { margin: 24px 0 8px; font-size: 18px }
 .memo li, #steps li { margin-top: 6px; max-width: 72ch }
 .scroll { overflow-x: auto }
-table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums }
+table { border-collapse: collapse; width: 100%; font-size: 16px; font-variant-numeric: tabular-nums }
 th, td { text-align: right; padding: 10px 12px; border-top: 1px solid var(--line); white-space: nowrap }
 th:first-child { text-align: left; padding-left: 0 }
-thead th { border: 0; color: var(--soft); font-weight: 500 }
+thead th { border: 0; color: var(--soft); font-weight: 600 }
 dl { margin: 0 } details dt { font-weight: 600; margin-top: 12px } details dd { margin: 0; max-width: 64ch }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 24px clamp(16px, 5vw, 72px); border-top: 1px solid var(--line); font-size: 15px; color: var(--soft) }
@@ -221,14 +226,16 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr }
   .side { height: auto; z-index: 2; gap: 0; padding: 0 }
   .side .brand { padding: 12px 16px 6px }
-  nav { display: flex; overflow-x: auto; padding: 0 10px 10px; scrollbar-width: none } nav .soon { margin: 0; gap: 8px } .screen, .screen [id] { scroll-margin-top: 110px } nav a { flex: none; padding: 9px 12px; gap: 8px; font-size: 15px }
-  .account { position: absolute; right: 16px; top: 12px; margin: 0; padding: 0; background: none } .account b { display: none } .account span { font-size: 0 } .account span::before { content: "Synthetic data"; font-size: 14px }
-  .hero, .gains li, .move, .hundred, .how > li, .trade li { grid-template-columns: minmax(0, 1fr) }
+  nav { display: flex; overflow-x: auto; padding: 0 10px 10px; scrollbar-width: none } nav .soon { margin: 0; flex-direction: row; align-items: center; gap: 8px } .screen, .screen [id] { scroll-margin-top: 110px } nav a { flex: none; padding: 9px 12px; gap: 8px; font-size: 15px }
+  .account { position: absolute; right: 16px; top: 12px; margin: 0; padding: 0; background: none } .account b { display: none } .account span { font-size: 0 } .account span::before { content: "Synthetic data"; font-size: 15px }
+  .hundred .dots { max-width: 420px }
+  .hero, .beats, .gains li, .move, .hundred, .how > li, .trade li { grid-template-columns: minmax(0, 1fr) }
     }
 @media (max-width: 640px) {
-  .evals { min-width: 0; font-size: 14px } .evals th, .evals td { padding: 10px 0 10px 10px } .evals th:first-child { white-space: normal; padding-left: 0 }
+  .evals { min-width: 0 } .evals tr { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 10px 0 } .evals thead tr { border: 0 } .evals th, .evals td { border: 0; padding: 4px 0; text-align: left } .evals th:first-child { grid-column: 1 / -1; white-space: normal } .evals thead th:first-child { display: none }
   .grades li, .beats { grid-template-columns: minmax(0, 1fr) }
   .weeks { grid-template-columns: 1fr 1fr }
+  .toggle { display: flex; flex-wrap: nowrap } .toggle button { flex: auto; padding: 10px 6px; font-size: 16px }
   .built > div { grid-template-columns: 1fr 40px }
   .choice { grid-template-columns: 1fr } 
   .back > div { grid-template-columns: 1fr 72px } .back span { grid-column: 1 / -1 }

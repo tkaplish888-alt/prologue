@@ -13,7 +13,7 @@ const NAMES = {
 };
 const PLAIN = { ...NAMES, email: 'email' };          // for use inside a sentence
 const SURE = { high: 'High', medium: 'Medium', low: 'Low' };
-const dot = id => `<span class="dot" style="--c:var(--${id})"></span>`;
+const dot = id => `<span class="dot${id === 'ai_agent' ? ' ai' : ''}" style="--c:var(--${id})"></span>`;
 
 // ---- Ad money per day, week by week (on the front page and on This week) ----
 for (const box of document.querySelectorAll('.money')) {
@@ -81,7 +81,7 @@ function googleHtml({ back, part }, moved, chart = true) {
       : `Last-touch over-credits Google. The model estimates that about ${few} of every 100 sales credited to Google started with an AI assistant.`}
       ${enough && !moved ? `${real == null ? 'Reported ROAS is' : `Without them, ROAS drops from ${times(back)} to ${times(real)}. That's`} still far above the ${times(target)} target, so the agent kept the budget.` : ''}</p>${!chart ? '' : `
     <div class="back"><p>Google Search ROAS</p>
-      ${bar('Reported (last-touch)', back, 'google_search')}${real == null ? '' : bar('AI-started sales removed', real, 'ai_agent')}${bar('Target', target, 'ink')}</div>`}`;
+      ${bar('Reported (last-touch)', back, 'google_search')}${real == null ? '' : bar('AI-started sales removed', real, 'google_search')}${bar('Target', target, 'ink')}</div>`}`;
 }
 function costText({ cost_change: rose, alarm }) {
   if (!rose) return '';
@@ -209,6 +209,7 @@ function showDots(name) {
   view.color.forEach((id, i) => {
     n[id] = (n[id] ?? 0) + 1;
     $('dots').children[i].style.setProperty('--c', `var(--${id})`);
+    $('dots').children[i].className = id === 'ai_agent' ? 'ai' : '';     // AI is square, so color isn't the only sign
   });
   $('dots-say').textContent = view.say(n);
   $('dots-from').textContent = view.from + '.';
