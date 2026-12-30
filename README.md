@@ -78,7 +78,9 @@ A free check on new synthetic shops, without the agent (the 15% was chosen on ot
 | Email is healthy (400 shops): should be none | 18 | 4 |
 | Email's real cost doubled (200 shops): should be all | 157 | 150 |
 
-It still misses about a quarter of real doublings, mostly because last click misses them too. The agent itself hasn't been tested with this change yet (`python -m evals.suite --email`, 6 runs).
+It still misses about a quarter of real doublings, mostly because last click misses them too.
+
+Then the real agent, 6 runs (`python -m evals.suite --email`, [`evals/email/RESULTS.md`](evals/email/RESULTS.md)): it left healthy email alone in all 3 replays of week 6, and trimmed email 20% to 25% in all 3 shops where its cost doubled. Those 3 shops were picked because the rise was confirmed, so this shows what the agent does with a confirmed rise, not how often it finds one.
 
 ### Attribution benchmark (main demo account)
 
