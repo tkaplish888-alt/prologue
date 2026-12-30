@@ -298,6 +298,7 @@ def main() -> dict:
         "what_if": [[s["agent_share"], round(100 * s["misallocated"]["last_touch"])] for s in d["dark_funnel_scenarios"]],
         "practice": [{"about": PRACTICE.get(x["scenario"], x["about"]), "passed": x["passed"],
                       "missed": " ".join(MISSED.get(c, c) for c in x["failed_checks"])} for x in ev["results"]],
+        "software": json.loads((ROOT / "hidden_source" / "data" / "software_test.json").read_text()),
         "marketer": {
             "memo": d["memo_markdown"], "test": d["tests"],
             "steps": [t["label"] for t in d["trace"]],

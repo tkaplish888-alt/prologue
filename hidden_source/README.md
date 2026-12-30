@@ -70,6 +70,7 @@ Average estimate over 10 fresh histories, in percent. The true share is about 35
 
 ```bash
 python -m hidden_source.grade --stress    # the stress tests, 20 fresh histories each. Slow: expect 30 minutes or more
+python -m hidden_source.grade --software  # saves the web app's "Model test" numbers. About 4 minutes
 python -m hidden_source.grade --warning   # what the "below the survey" check catches. About 10 minutes
 ```
 

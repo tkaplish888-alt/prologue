@@ -163,7 +163,7 @@ if (D.replayed) $('replay-note').innerHTML = `Weeks 1 to ${D.runs.filter(r => r.
   const missed = D.runs.flatMap(r => r.skipped.filter(m => m.grade.right).map(m => ({ ...m, run: r.run })));
   $('verdict').innerHTML = [
     M.reliable && [off(M.share) <= 3 ? 'The model was close' : `The model was off by ${off(M.share)}`,
-      off(M.survey) <= 3 ? 'The survey alone was close, because AI buyers in this shop answer it as often as everyone else. In tests where they skipped it more, the model did better.'
+      off(M.survey) <= 3 ? `${off(M.share) <= 3 ? 'So was the survey alone' : 'The survey alone was close'}, because AI buyers in this shop answer it as often as everyone else.`
         : `The survey alone was off by ${off(M.survey)}.`],
     [`${right} of ${all.length} budget changes were right`, right < all.length ? 'The rest were mistakes.' : all.every(m => m.to < m.from) ? 'Every ad it cut or stopped really had got worse.' : 'Each one matched the truth.'],
     ...missed.map(m => [`It missed one in week ${m.run}`, `It left ${PLAIN[m.channel]} alone, when cutting ${m.channel === 'email' ? 'it' : 'them'} again would have been right.`]),
@@ -236,6 +236,43 @@ showShare();
   ].map(([b, t]) => `<li><b>${b}</b><div>${t}</div></li>`).join('');
   $('survey-enough').textContent = (M.reliable ? `In this shop, counting survey answers alone gives ${n(M.survey_people)} sales, already close to the true ${n(M.true_people)}. ` : '')
     + 'Across 20 shops like this one, the two were equally close. The model earns its place when AI buyers skip the survey more: there, its warning caught 39 of 40 problem shops, against 26 for the survey.';
+}
+
+// ---- Model test: 20 made-up software companies, where AI buyers skip the survey ----
+{
+  const T = D.software, C = T.companies, n = x => x.toLocaleString('en-US'), ten = x => n(Math.round(x / 10) * 10);
+  const mean = name => C.reduce((sum, c) => sum + c[name], 0) / C.length;
+  const closer = C.filter(c => Math.abs(c.model - c.true) < Math.abs(c.survey - c.true)).length;
+  $('test-lead').textContent = `We tested it on ${C.length} made-up software companies. At each one, about ${n(Math.round(T.signups / 100) * 100)} sign-ups were recorded as coming from Google or straight to the website. About ${ten(mean('true'))} of those people had really asked an AI assistant first.`;
+  const row = (name, id, color) => `<div><span>${name}</span><div class="lane" aria-hidden="true">${C.map((c, i) =>
+    `<i style="left:${c[id] / 20}%;top:${20 + (i * 37) % 60}%;--c:var(--${color})"></i>`).join('')}</div><b>${ten(mean(id))}</b></div>`;
+  $('strip').innerHTML = row('The survey alone', 'survey', 'direct') + row('The model', 'model', 'ai_agent') + row('The truth', 'true', 'ink');
+  $('test-result').innerHTML = `<b>The model's count was ${ten(mean('true') - mean('model'))} short on average, and closer than the survey at ${closer === C.length ? `all ${C.length}` : `${closer} of the ${C.length}`} companies.</b> The survey's was ${ten(mean('true') - mean('survey'))} short.`;
+  $('test-shop').textContent = 'AI buyers answer the survey about as often as everyone else. ' + (D.model.reliable
+    ? `So the survey is already close: it says ${Math.round(100 * D.model.survey)} of every 100 sales, and the truth is ${D.runs.at(-1).story.true_ai}. There's little left for the model to fix.` : 'So there is less for the model to fix.');
+  $('test-fail').textContent = `If all of them did, the model would count about ${ten(T.blend_in.model)} of ${ten(T.blend_in.true)}, and the survey's ${ten(T.blend_in.survey)} would be closer. The model now refuses to answer when it counts fewer than the survey. ${T.blend_in_below_survey === C.length ? `That caught it at all ${C.length} companies` : `That caught it at ${T.blend_in_below_survey} of ${C.length} companies`}, but a milder version could slip through.`;
+  $('home-test').innerHTML = `<p><b>The model matters more when AI buyers skip the survey.</b> At ${C.length} made-up software companies where they did, the survey counted ${ten(mean('survey'))} of about ${ten(mean('true'))} AI buyers. The model counted ${ten(mean('model'))}.</p><a class="button quiet" href="#test">See the model test</a>`;
+
+  // Typical miss by how differently AI buyers behave.
+  const lines = [['The survey alone', T.miss.survey, 'direct', ''], ['Model, 500 answers', T.miss['500'], 'ai_agent', '5 5'], ['Model, 2,000 answers', T.miss['2000'], 'ai_agent', '']];
+  const X = T.strengths, top = 1100, x = i => 100 * i / (X.length - 1), y = v => 100 - 100 * v / top;
+  $('plot').innerHTML = [0, 500, 1000].map(v => `<s style="top:${y(v)}%"><small>${n(v)}</small></s>`).join('')
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.map(([, m, c, dash]) =>
+      `<polyline points="${m.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" style="stroke:var(--${c})" stroke-dasharray="${dash}"/>`).join('')}</svg><u hidden></u>`;
+  $('plot').insertAdjacentHTML('beforebegin', `<p class="key">${lines.map(([name, , c, dash]) => `<span><i class="${dash && 'dash'}" style="--c:var(--${c})"></i>${name}</span>`).join('')}</p>`);
+  const rest = `On the right, with 2,000 answers, the model was typically off by about ${ten(T.miss['2000'].at(-1))} people. The survey was off by about ${ten(T.miss.survey.at(-1))}. On the left, neither works.`;
+  const where = i => i === 0 ? 'No difference in behavior' : i === X.length - 1 ? 'A very clear difference' : `Difference ${X[i]} out of 1`;
+  $('plot-read').textContent = rest;
+  const show = e => {
+    const box = $('plot').getBoundingClientRect(), i = Math.max(0, Math.min(X.length - 1, Math.round((X.length - 1) * (e.clientX - box.left) / box.width)));
+    const mark = $('plot').querySelector('u'); mark.hidden = false; mark.style.left = x(i) + '%';
+    $('plot-read').textContent = `${where(i)}. Typical miss: ${lines.map(([name, m]) => `${name[0].toLowerCase() + name.slice(1)} ${ten(m[i])}`).join('; ')}.`;
+  };
+  $('plot').addEventListener('pointermove', show);
+  $('plot').addEventListener('click', show);
+  $('plot').addEventListener('pointerleave', () => { $('plot').querySelector('u').hidden = true; $('plot-read').textContent = rest; });
+  $('plot-table').innerHTML = `<table><thead><tr><th>Typical miss, in people</th>${lines.map(l => `<th>${l[0]}</th>`).join('')}</tr></thead><tbody>${X.map((_, i) =>
+    `<tr><th>${where(i)}</th>${lines.map(l => `<td>${n(l[1][i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 // ---- Report card ----

@@ -124,7 +124,7 @@ python site/build_app.py           # refresh the web app's numbers (app/data.js)
 
 ## The web app (`app/`)
 
-The product, in plain English for people who don't work in marketing, with the made-up shop as its demo account. Its screens: an overview (the outcome, the decisions and why, how the model helped, and a check against the truth), decisions week by week, where sales really start, its track record, and how the hidden source model works. The usual terms and the full memo sit at the end of Decisions.
+The product, in plain English for people who don't work in marketing, with the made-up shop as its demo account. Its screens: an overview (the outcome, the decisions and why, how the model helped, and a check against the truth), decisions week by week, where sales really start, its track record, how the hidden source model works, and a test of it on 20 made-up software companies, where it clearly beats the survey. The usual terms and the full memo sit at the end of Decisions.
 
 "Your accounts" previews setup for a real shop. Nothing can be connected yet, and what a visitor ticks there stays on the page.
 

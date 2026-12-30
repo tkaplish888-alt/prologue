@@ -23,6 +23,7 @@
     <a href="#sales"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7h-7z"/></svg>Where sales start</a>
     <a href="#results"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10l4 4 8-9"/></svg>Track record</a>
     <a href="#model"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9v5M10 6v.5M10 2.5a7.5 7.5 0 1 0 .01 0"/></svg>How it works</a>
+    <a href="#test"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5L3.5 15.5A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-2L12 8V3M6.5 3h7"/></svg>Model test</a>
     <a href="#connect"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 12l4-4M7 8L5 10a3.5 3.5 0 0 0 5 5l2-2M13 12l2-2a3.5 3.5 0 0 0-5-5L8 7"/></svg>Your accounts</a>
   </nav>
   <div class="account">
@@ -84,6 +85,7 @@
   <p class="lead">This shop is made up, so we know where every sale really started. The agent and the model never see that.</p>
   <div id="check"></div>
   <ul class="trade" id="verdict"></ul>
+  <aside class="more" id="home-test"></aside>
   <p class="sub"><a href="#results">See the full track record</a></p>
 </section>
 
@@ -192,6 +194,42 @@
     <li><b>It doesn't help with mistakes about other ads.</b><span>The first time through, the agent cut the newsletter by mistake. Newsletter buyers do leave a click, so a separate fix handles that by comparing first and last clicks. This model only looks for AI.</span></li>
     <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
   </ul>
+</section>
+
+<section class="screen" id="test">
+  <p class="badge">Made-up companies, separate from the demo shop</p>
+  <h1>The survey missed more than half of the AI buyers. The model came close.</h1>
+  <p class="lead" id="test-lead"></p>
+  <figure class="panel strip">
+    <figcaption>How many AI buyers did each one count?</figcaption>
+    <div id="strip"></div>
+    <p class="axis"><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000</span></p>
+    <p class="sub">Each dot is one made-up company. The number is the average.</p>
+  </figure>
+  <p class="lead" id="test-result"></p>
+
+  <h2>Why is the gap smaller in the demo shop?</h2>
+  <div class="two">
+    <div><b>Software company</b><p>Only 2 of every 10 AI buyers answered the survey, but about 4 of every 10 other buyers did. So the survey missed a lot of AI buyers.</p></div>
+    <div><b>Demo shop</b><p id="test-shop"></p></div>
+  </div>
+
+  <h2>When does it work?</h2>
+  <p class="lead">It needs enough survey answers, and AI buyers who behave differently on the website. The result above is the best case for behavior, at the right end of this chart.</p>
+  <figure class="panel miss">
+    <figcaption>How far off was the count? Lower is better.</figcaption>
+    <div class="plot" id="plot"></div>
+    <p class="axis"><span>AI buyers act like everyone else</span><span>They act very differently</span></p>
+    <p class="read" id="plot-read" aria-live="polite"></p>
+  </figure>
+  <details><summary>See these numbers in a table</summary><div class="scroll" id="plot-table"></div></details>
+
+  <h2>Where it fails</h2>
+  <ul class="trade">
+    <li><b>AI buyers who skip the survey and act like everyone else</b><span id="test-fail"></span></li>
+    <li><b>Real buyers could be harder to read</b><span>We made up the buyers and the clues they leave. This shows the method can work. It doesn't show how well it would do at a real company.</span></li>
+  </ul>
+  <p class="sub"><a href="#model">See how the model works and how it was built</a></p>
 </section>
 
 <section class="screen" id="connect">
