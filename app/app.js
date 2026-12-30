@@ -15,35 +15,36 @@ const PLAIN = { ...NAMES, email: 'the email newsletter' };          // for use i
 const SURE = { high: 'Very sure', medium: 'Fairly sure', low: 'Not very sure' };
 const dot = id => `<span class="dot" style="--c:var(--${id})"></span>`;
 
-// ---- Top of the page: ad money per day, week by week ----
-{
+// ---- Ad money per day, week by week (on the front page and on This week) ----
+for (const box of document.querySelectorAll('.money')) {
+  const part = name => box.querySelector(name);
   const { before, now, weekly } = D;
   const drop = (a, b) => Math.round(100 * (a - b) / a);
   const less = drop(before.spend, now.spend), sales = drop(before.sales, now.sales);
   const change = n => n === 0 ? 'the same' : `${Math.abs(n)}% ${n > 0 ? 'lower' : 'higher'}`;
-  $('money-title').textContent = `Since it took over, ad spending is ${change(less)} and sales are ${change(sales)}`;
-  $('figures').innerHTML =
+  part('figcaption').textContent = `Since the agent took over, ad spending is ${change(less)} and sales are ${change(sales)}`;
+  part('.figures').innerHTML =
     `<div><b>${usd(now.spend)}</b><span>on ads a day, was ${usd(before.spend)}</span></div>` +
     `<div><b>${Math.round(now.sales)}</b><span>sales a day, was ${Math.round(before.sales)}</span></div>`;
 
   const ids = ['linkedin', 'email', 'meta', 'google_search'];      // top of each bar to bottom
   const total = w => ids.reduce((sum, id) => sum + w.spend[id], 0);
   const max = Math.max(...weekly.map(total)) * 1.15;
-  $('spend').innerHTML = weekly.map((w, i) => `<div class="bar" data-i="${i}">` + ids.filter(id => w.spend[id] > 0)
+  part('.spend').innerHTML = weekly.map((w, i) => `<div class="bar" data-i="${i}">` + ids.filter(id => w.spend[id] > 0)
     .map(id => `<i style="--c:var(--${id});height:${100 * w.spend[id] / max}%"></i>`).join('') + '</div>').join('');
   const first = weekly.findIndex(w => w.week > D.start_run);
-  $('spend').insertAdjacentHTML('beforeend', `<div class="start" style="left:${100 * first / weekly.length}%">Agent takes over</div>`);
-  $('spend-key').innerHTML = [...ids].reverse().map(id => `<span>${dot(id)}${NAMES[id]}</span>`).join('');
+  part('.spend').insertAdjacentHTML('beforeend', `<div class="start" style="left:${100 * first / weekly.length}%">Agent takes over</div>`);
+  part('.key').innerHTML = [...ids].reverse().map(id => `<span>${dot(id)}${NAMES[id]}</span>`).join('');
 
   const rest = `Each bar is one week, ${day(weekly[0].week)} to ${day(D.updated)}. Its height is the ad money spent per day.`;
-  $('spend-read').textContent = rest;
+  part('.read').textContent = rest;
   const show = e => {
     const w = weekly[e.target.closest('.bar')?.dataset.i];
-    if (w) $('spend-read').textContent = `Week of ${day(w.week)}: ${usd(total(w))} a day on ads, about ${Math.round(w.sales)} sales a day.`;
+    if (w) part('.read').textContent = `Week of ${day(w.week)}: ${usd(total(w))} a day on ads, about ${Math.round(w.sales)} sales a day.`;
   };
-  $('spend').addEventListener('pointerover', show);
-  $('spend').addEventListener('click', show);
-  $('spend').addEventListener('pointerleave', () => $('spend-read').textContent = rest);
+  part('.spend').addEventListener('pointerover', show);
+  part('.spend').addEventListener('click', show);
+  part('.spend').addEventListener('pointerleave', () => part('.read').textContent = rest);
 }
 
 // ---- Decisions ----
@@ -74,7 +75,7 @@ function showWeek(run) {
         <div><dt>Why</dt><dd>${whyText(m)}</dd></div>
         <div><dt>What happened next</dt><dd>${nextText(m)}</dd></div>
         <div><dt>How sure it was</dt><dd>${esc(SURE[m.sure] ?? m.sure)}</dd></div>
-        <div><dt>Was it right?</dt><dd class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? 'Yes' : 'No'}, <a href="#report-card">see why</a></dd></div>
+        <div><dt>Was it right?</dt><dd class="mark ${m.grade.right ? '' : 'no'}">${m.grade.right ? 'Yes' : 'No'}, <a href="#results">see why</a></dd></div>
       </dl>
     </article>`).join('')
     : `<article class="move"><h4>Changed nothing</h4><p>It took ${r.steps} steps to check the ads and left every budget alone. A quiet week is a decision too.</p></article>`;
@@ -96,6 +97,33 @@ showWeek(D.runs.at(-1).run);
       <div class="track">${c.now ? `<i style="width:${70 * c.now / max}%"></i>` : ''}<span>${usd(c.now)} a day</span></div>
       <small>${c.now === c.start ? 'Same as at the start' : `Was ${usd(c.start)} a day`}</small><small>${status}</small></div>`;
   }).join('');
+}
+
+// ---- This week: the latest change, and what the visitor would do about it ----
+{
+  const r = D.runs.at(-1), n = r.moves.length;
+  $('home-title').textContent = n ? `This week: ${n} ${n > 1 ? 'changes' : 'change'} to look at` : 'This week: nothing to change';
+  $('home-sub').textContent = `From the check on ${day(r.end)}, week ${r.run} with this shop.`;
+  $('inbox').innerHTML = r.moves.map((m, i) => `
+    <article class="ask" data-i="${i}">
+      <h2>${did(m)} ${PLAIN[m.channel]}</h2>
+      <p class="amount">From ${usd(m.from)} a day to <b>${usd(m.to)} a day</b></p>
+      <p>${whyText(m)} The agent was ${esc((SURE[m.sure] ?? m.sure).toLowerCase())}.</p>
+      <p class="try">If this were your shop, what would you do?</p>
+      <div class="actions"><button class="button" data-say="yes">Approve it</button><button class="button quiet" data-say="no">Leave it alone</button></div>
+      <p class="answer" aria-live="polite"></p>
+    </article>`).join('') || '<p class="ask">The agent checked every ad and left the budgets alone.</p>';
+  $('inbox').addEventListener('click', e => {
+    const b = e.target.closest('[data-say]'); if (!b) return;
+    const card = b.closest('.ask'), good = r.moves[card.dataset.i].grade.right, yes = b.dataset.say === 'yes';
+    for (const x of card.querySelectorAll('[data-say]')) x.setAttribute('aria-pressed', x === b);
+    card.querySelector('.answer').innerHTML = `<b>${yes === good ? 'Good call.' : 'The answer key disagrees.'}</b> ${good
+      ? 'This ad really was getting worse, so the change was right.' : 'Nothing was really wrong here, so the change was a mistake.'}
+      The agent had already made it, because this is a demo. <a href="#results">See why</a>`;
+  });
+  $('tip').innerHTML = D.model.reliable
+    ? `${dot('ai_agent')}<span><b>About ${Math.round(100 * D.model.share)} of every 100 sales probably started with an AI assistant.</b> The clicks don't show it. <u>See where sales start</u></span>`
+    : `${dot('ai_agent')}<span><b>Not enough to tell how many sales started with an AI assistant.</b> <u>See where sales start</u></span>`;
 }
 
 // ---- Blind spot: 100 dots, each [who got the credit, where it really started] ----
@@ -148,7 +176,7 @@ showShare();
 {
   const M = D.model, U = M.use, n = x => x.toLocaleString('en-US'), back = x => '$' + x.toFixed(2);
   $('use-sub').textContent = U.practice
-    ? `It was switched on after the six weeks above, so none of those decisions used it. This is its first use, in a practice run on data up to ${day(U.end)}. The first saved week follows with the next Monday run.`
+    ? `It was switched on after the six weeks under Decisions, so none of those decisions used it. This is its first use, in a practice run on data up to ${day(U.end)}. The first saved week follows with the next Monday run.`
     : `From this week's run, on data up to ${day(U.end)}.`;
   const rose = Math.round(100 * (U.cost_change - 1));
   $('use').innerHTML = [
@@ -218,6 +246,55 @@ showShare();
   $('tests').innerHTML = M.test.map(t => `<p><b>${esc(NAMES[t.channel] ?? t.channel)}</b></p><p>${esc(t.hypothesis)}</p><p>${esc(t.design)}</p>`).join('') || '<p>No test this week.</p>';
   $('steps').innerHTML = M.steps.map(s => `<li>${esc(s)}</li>`).join('');
   $('roas').textContent = `How much the shop earns for each $1 of ads. The agent aims for at least $${Number(M.target).toFixed(2)}.`;
+  $('rule-up').textContent = `It can't raise an ad's budget by more than ${M.max_increase} in one week.`;
+  $('rule-bar').textContent = `An ad is worth keeping if it brings back at least $${Number(M.target).toFixed(2)} for every $1 spent. You could set your own number.`;
   $('updated').textContent = `Data up to ${day(D.updated)}. The agent checks every Monday.`;
+}
+
+// ---- Your accounts: what the agent could do with what a visitor has. Nothing leaves the page. ----
+{
+  const form = $('setup');
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
+  const wait = months => months < 1 ? `about ${Math.max(1, Math.round(months * 4.3))} weeks`.replace(/^about 1 weeks/, 'about a week')
+    : months < 1.5 ? 'about a month' : months <= 24 ? `about ${Math.round(months)} months` : 'more than two years';
+  function show() {
+    const has = name => form.elements[name].checked;
+    const ads = ['google_search', 'meta', 'linkedin', 'email'].filter(has).map(id => PLAIN[id]);
+    const monthly = Number($('monthly').value), months = 500 / (monthly * D.model.answers_per_sale), checks = ads.length && has('orders');
+    const rows = [
+      ['A check of your ads every week', checks, checks ? `It would watch ${list(ads)}.` : ads.length ? 'It needs your sales to know what each ad brings in.' : 'It needs at least one place where you advertise.'],
+      ['Fairer credit for each ad', checks && has('visits'), !checks ? 'It needs the weekly check first.' : has('visits') ? 'It would compare what buyers clicked first, last and in between.' : 'Without website visits, only the last click counts.'],
+      ['An estimate of sales that started with AI', has('orders') && has('visits') && has('survey') && monthly > 0 && months <= 24,
+        !has('orders') || !has('visits') || !has('survey') ? 'It needs your sales, website visits and the "How did you hear about us?" question.'
+          : monthly > 0 ? `It needs at least 500 survey answers it can learn from. At ${monthly.toLocaleString('en-US')} sales a month, that would take ${wait(months)}, if your buyers answer as often as this made-up shop's.` : 'Enter your sales a month to see how long it would take.'],
+    ];
+    $('get').innerHTML = rows.map(([b, ok, t]) => `<li><span class="mark ${ok ? '' : 'off'}" aria-label="${ok ? 'Yes' : 'Not yet'}">${ok ? '✓' : '–'}</span><div><b>${b}</b><p>${esc(t)}</p></div></li>`).join('');
+  }
+  form.addEventListener('input', show);
+  form.addEventListener('submit', e => e.preventDefault());
+  show();
+}
+
+// ---- Screens: the address after # picks one ----
+{
+  const OLD = { top: 'welcome', 'blind-spot': 'sales', 'report-card': 'results', marketers: 'decisions' };   // links from the first version
+  const screens = [...document.querySelectorAll('.screen')];
+  function go(moved) {
+    const name = location.hash.slice(1), id = OLD[name] ?? name;
+    const now = screens.find(s => s.id === id) ?? screens[0];
+    for (const s of screens) s.hidden = s !== now;
+    document.body.dataset.screen = now.id;
+    for (const a of document.querySelectorAll('.side nav a')) {
+      const on = a.hash === '#' + now.id;
+      if (on) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 60; } else a.removeAttribute('aria-current');
+    }
+    const h1 = now.querySelector('h1');
+    document.title = now === screens[0] ? 'Ad Spend Agent' : `${h1.textContent} | Ad Spend Agent`;
+    if (!moved) return;
+    scrollTo(0, 0);
+    h1.tabIndex = -1; h1.focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', () => go(true));
+  go(false);
 }
 }

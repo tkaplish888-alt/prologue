@@ -221,6 +221,8 @@ def main() -> dict:
     watched = {f["channel"] for f in d["flags"] if f["verdict"] == "watch"}
     ev = d["held_out_evals"]["v2"] or {"results": []}
     dots = of_100_sales(conv, truth)
+    model = model_section(d, daily, truth, dots)
+    model["answers_per_sale"] = round(model["answered"] / len(conv), 3)  # survey answers the model can learn from
     data = {
         "start_run": d["moves_history"][0]["data_end"],
         "updated": d["run"]["data_end"],
@@ -229,7 +231,7 @@ def main() -> dict:
         "channels": [{"id": c, "start": d["budgets"]["starting"][c], "now": d["budgets"]["current"][c],
                       "cost": _cost(recent.loc[[c]], recent.loc[c, "conversions"]) if d["budgets"]["current"][c] else None,
                       "watched": c in watched} for c in PAID],
-        "of_100": dots, "model": model_section(d, daily, truth, dots),
+        "of_100": dots, "model": model,
         "what_if": [[s["agent_share"], round(100 * s["misallocated"]["last_touch"])] for s in d["dark_funnel_scenarios"]],
         "practice": [{"about": PRACTICE.get(x["scenario"], x["about"]), "passed": x["passed"],
                       "missed": " ".join(MISSED.get(c, c) for c in x["failed_checks"])} for x in ev["results"]],
@@ -238,7 +240,7 @@ def main() -> dict:
             "steps": [t["label"] for t in d["trace"]],
             "models": d["model_names"], "credit": d["attribution"]["credit_share"],
             "truth": d["attribution"]["true_share"], "wrong": d["scorecard"]["attribution_misallocated_share"],
-            "target": d["settings"]["min_roas_target"],
+            "target": d["settings"]["min_roas_target"], "max_increase": d["settings"]["max_increase_per_run"],
         },
     }
     OUT.write_text("// Made by site/build_app.py. Don't edit by hand. All of it is synthetic.\nwindow.DATA = "

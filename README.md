@@ -99,7 +99,9 @@ python site/build_app.py           # refresh the web app's numbers (app/data.js)
 
 ## The web app (`app/`)
 
-A plain-English page for people who don't work in marketing: what the agent changed, what happened next, what clicks can't see, how the hidden source model works, and which decisions were mistakes. The usual terms and the full memo sit in a section at the end.
+The product, in plain English for people who don't work in marketing, with the made-up shop as its demo account. Its screens: this week's change (and what you would do about it), past decisions, where sales really start, its track record, and how the hidden source model works. The usual terms and the full memo sit at the end of Decisions.
+
+"Your accounts" previews setup for a real shop. Nothing can be connected yet, and what a visitor ticks there stays on the page.
 
 It's plain HTML, CSS and JavaScript with no build step. `site/build_app.py` (needs `hidden_source/requirements.txt`) works out every number and writes `app/data.js`; `app/app.js` turns those numbers into sentences. The weekly run refreshes the numbers, and Vercel republishes the `app` folder after each push to main.
 
