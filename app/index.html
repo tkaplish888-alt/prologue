@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ad Spend Agent</title>
-<meta name="description" content="Checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English. Demo with made-up data.">
+<meta name="description" content="Checks a shop's ads every week, suggests what to cut or keep, and explains why in plain English. Demo with synthetic data.">
 <meta property="og:title" content="Ad Spend Agent">
-<meta property="og:description" content="Know which ads are still worth paying for. Demo with made-up data.">
+<meta property="og:description" content="Know which ads are still worth paying for. Demo with synthetic data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,14 +28,14 @@
   </nav>
   <div class="account">
     <b>Demo shop</b>
-    <span>This shop and all its numbers are made up.</span>
+    <span>Its data is synthetic, so we can check the agent's work against the truth.</span>
   </div>
 </aside>
 
 <main>
 
 <section class="screen" id="welcome">
-  <p class="topbar"><b class="brand">Ad Spend Agent</b><span>Demo with made-up data</span></p>
+  <p class="topbar"><b class="brand">Ad Spend Agent</b><span>Demo with synthetic data</span></p>
   <div class="hero">
     <div>
       <h1>Know which ads are still worth paying for</h1>
@@ -51,7 +51,7 @@
     </figure>
   </div>
   <ol class="story">
-    <li><b>Connect your ads and sales</b> Planned. For now it runs on a made-up shop.</li>
+    <li><b>Connect your ads and sales</b> Planned. For now it runs on a demo shop.</li>
     <li><b>It checks every Monday</b> It looks for ads that cost more than they used to, or have stopped bringing in sales.</li>
     <li><b>You make the final call</b> With your own accounts, it would suggest changes and wait for your yes.</li>
   </ol>
@@ -82,7 +82,7 @@
   </div></details>
 
   <h2>Was it right?</h2>
-  <p class="lead">This shop is made up, so we know where every sale really started. The agent and the model never see that.</p>
+  <p class="lead">With synthetic data, we know where every sale really started. The agent and the model never see that.</p>
   <div id="check"></div>
   <ul class="trade" id="verdict"></ul>
   <aside class="more" id="home-test"></aside>
@@ -126,7 +126,7 @@
   <div id="views" class="toggle" role="group" aria-label="Choose a view">
     <button data-view="clicks">What the clicks say</button>
     <button data-view="model">What the model estimates</button>
-    <button data-view="truth">What really happened <small>(demo only)</small></button>
+    <button data-view="truth">What really happened</button>
   </div>
   <div class="hundred">
     <div id="dots" class="dots" aria-hidden="true"></div>
@@ -143,7 +143,7 @@
     <input id="share" type="range" min="0" max="6" step="1" value="3">
     <p id="share-say" aria-live="polite"></p>
   </div>
-  <p class="note">We only know where sales really started because this shop is made up. A real shop never sees that. That's why the agent needs a model to estimate it.</p>
+  <p class="note">A real shop never sees where its sales really started. That's why the agent needs a model to estimate it. Here the data is synthetic, so we can check the estimate.</p>
 </section>
 
 <section class="screen" id="results">
@@ -158,7 +158,7 @@
   <h3 id="practice-title"></h3>
   <p class="sub">Each practice shop has a different problem hidden in it. The agent isn't told what it is.</p>
   <ul id="practice" class="practice"></ul>
-  <p class="note">With a real shop, nobody knows the right answers. There, this screen would show what happened after each change, and the results of tests such as switching an ad off for some people.</p>
+  <p class="note">With your own shop, this screen would show what happened after each change, and the results of tests such as switching an ad off for some people.</p>
 </section>
 
 <section class="screen" id="model">
@@ -169,13 +169,13 @@
   <ol id="how" class="how"></ol>
 
   <h3>How it was built</h3>
-  <p class="sub">First for a made-up software company, one fix at a time. Bars show how many of every 100 sign-ups each version said had started with AI. The right answer was 34.</p>
+  <p class="sub">First for a synthetic software company, one fix at a time. Bars show how many of every 100 sign-ups each version said had started with AI. The right answer was 34.</p>
   <div class="built">
     <div style="--n:14"><span>A survey, with no model</span><i></i><b>14</b><small>Anyone who said "Google" was also asked if an AI tool helped. But most people skip surveys, and AI buyers skipped more often.</small></div>
     <div style="--n:9"><span>First model</span><i></i><b>9</b><small>Worse than the survey. It ignored that second question, so it counted many AI buyers as Google buyers.</small></div>
     <div style="--n:16"><span>Taught it the second question</span><i></i><b>16</b><small>Now people who said "Google", then "yes, an AI tool helped", count as AI buyers.</small></div>
     <div style="--n:30"><span>Adjusted for people who skip</span><i></i><b>30</b><small>It stopped assuming that people who skip are like people who answer.</small></div>
-    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>Known because the company was made up.</small></div>
+    <div style="--n:34" class="key-row"><span>The right answer</span><i></i><b>34</b><small>How many really had.</small></div>
   </div>
   <p class="note">Then it was tested until it broke, retrained for this shop, and connected to the agent. In 12 more practice shops, Google ads had quietly become twice as expensive in 6. With the model's warning, the agent caught all 6. Without it, it caught none. A simpler warning built from survey answers alone also caught all 6. In a larger check the warning rang in 30 of 40 such shops, so it can miss some.</p>
 
@@ -192,7 +192,7 @@
   <ul class="trade">
     <li><b>AI buyers who skip the survey and act like everyone else.</b><span>If they all did, it would find 5 of every 100 when the truth is 35. The safety check caught this in testing, but it won't catch every version of it.</span></li>
     <li><b>It doesn't help with mistakes about other ads.</b><span>The first time through, the agent cut the newsletter by mistake. Newsletter buyers do leave a click, so a separate fix handles that by comparing first and last clicks. This model only looks for AI.</span></li>
-    <li><b>It hasn't met real customers.</b><span>All of this was tested on made-up data, so none of it says how real buyers behave.</span></li>
+    <li><b>It hasn't met real customers.</b><span>None of these tests say how real buyers behave.</span></li>
   </ul>
 </section>
 

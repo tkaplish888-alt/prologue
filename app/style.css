@@ -221,7 +221,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .side { height: auto; z-index: 2; gap: 0; padding: 0 }
   .side .brand { padding: 12px 16px 6px }
   nav { display: flex; overflow-x: auto; padding: 0 10px 10px; scrollbar-width: none } nav a { flex: none; padding: 9px 12px; gap: 8px; font-size: 15px }
-  .account { position: absolute; right: 16px; top: 12px; margin: 0; padding: 0; background: none } .account b { display: none } .account span { font-size: 0 } .account span::before { content: "Made-up data"; font-size: 14px }
+  .account { position: absolute; right: 16px; top: 12px; margin: 0; padding: 0; background: none } .account b { display: none } .account span { font-size: 0 } .account span::before { content: "Synthetic data"; font-size: 14px }
   .get { position: static }
   .hero, .setup, .move, .hundred, .how > li, .trade li { grid-template-columns: minmax(0, 1fr) }
     }

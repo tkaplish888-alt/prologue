@@ -136,7 +136,7 @@ if (D.replayed) $('replay-note').innerHTML = `Weeks 1 to ${D.runs.filter(r => r.
   $('home-title').textContent = Math.abs(less) < 20 ? 'Ad spending is about the same as before'
     : `The agent ${less > 0 ? 'cut' : 'raised'} ad spending by ${usd(Math.abs(less))} a day${Math.abs(held) <= 1 ? ', and sales held steady' : ''}`;
   $('proof').innerHTML = M.reliable
-    ? `Its model estimated that ${of100(M.share)} of every 100 sales started with an AI assistant. In this made-up shop, the truth is ${truth}. A survey alone said ${of100(M.survey)}. <a href="#home-check">See the check</a>`
+    ? `Its model estimated that ${of100(M.share)} of every 100 sales started with an AI assistant. The truth is ${truth}. A survey alone said ${of100(M.survey)}. <a href="#home-check">See the check</a>`
     : 'This week its model said it didn\'t have enough to go on, so it gave no estimate.';
 
   // One row for each ad: what the agent did about it, and the reason.
@@ -179,7 +179,7 @@ const VIEWS = {
     say: () => `Google gets credit for ${google(0)} of them. AI assistants get none.` },
   model: { from: 'An estimate. The model never sees the right answer', color: modelDots(DOTS.map(d => d[0]), D.model.dots),
     say: n => `The model estimates that ${n.ai_agent} started with an AI assistant. It moves those off Google and "Unknown".` },
-  truth: { from: 'The right answer. We only know it because this shop is made up', color: DOTS.map(d => d[1]),
+  truth: { from: 'The right answer', color: DOTS.map(d => d[1]),
     say: n => `${n.ai_agent} really started with an AI assistant. Google ads started ${google(1)}, not ${google(0)}.` },
 };
 // The model says how many, not which ones. These dots show the right number, not named buyers.
@@ -238,7 +238,7 @@ showShare();
     + 'Across 20 shops like this one, the two were equally close. The model earns its place when AI buyers skip the survey more: there, its warning caught 39 of 40 problem shops, against 26 for the survey.';
 }
 
-// ---- Model test: 20 made-up software companies, where AI buyers skip the survey ----
+// ---- Model test: 20 synthetic software companies, where AI buyers skip the survey ----
 {
   const T = D.software, C = T.companies, n = x => x.toLocaleString('en-US'), ten = x => n(Math.round(x / 10) * 10);
   const mean = name => C.reduce((sum, c) => sum + c[name], 0) / C.length;
@@ -283,7 +283,7 @@ showShare();
   const all = D.runs.flatMap(r => r.moves.map(m => ({ ...m, run: r.run })));
   const good = all.filter(m => m.grade.right).length;
   const missed = D.runs.flatMap(r => r.skipped).filter(m => m.grade.right).length;
-  $('grade-sub').textContent = `Because this shop is made up, we know the right answers. The agent never sees them. ${good} of its ${all.length} budget changes were good calls.${missed ? ` It also left alone ${missed === 1 ? 'one ad' : `${missed} ads`} it should have cut.` : ''}`;
+  $('grade-sub').textContent = `Because the data is synthetic, we know the right answers. The agent never sees them. ${good} of its ${all.length} budget changes were good calls.${missed ? ` It also left alone ${missed === 1 ? 'one ad' : `${missed} ads`} it should have cut.` : ''}`;
   const reason = ({ channel, grade: g, from, to }) => {
     if (g.none) return 'They had really stopped bringing in sales.';
     if (g.right) return to < from ? `They really were getting worse. The true ad cost for each sale had gone from ${usd(g.real_cost[0])} to ${usd(g.real_cost[1])}.`
@@ -357,7 +357,7 @@ showShare();
       ['Fairer credit for each ad', checks && has('visits'), !checks ? 'It needs the weekly check first.' : has('visits') ? 'It would compare what buyers clicked first, last and in between.' : 'Without website visits, only the last click counts.'],
       ['An estimate of sales that started with AI', has('orders') && has('visits') && has('survey') && monthly > 0 && months <= 24,
         !has('orders') || !has('visits') || !has('survey') ? 'It needs your sales, website visits and the "How did you hear about us?" question.'
-          : monthly > 0 ? `It needs at least 500 survey answers it can learn from. At ${monthly.toLocaleString('en-US')} sales a month, that would take ${wait(months)}, if your buyers answer as often as this made-up shop's.` : 'Enter your sales a month to see how long it would take.'],
+          : monthly > 0 ? `It needs at least 500 survey answers it can learn from. At ${monthly.toLocaleString('en-US')} sales a month, that would take ${wait(months)}, if your buyers answer as often as this demo shop's.` : 'Enter your sales a month to see how long it would take.'],
     ];
     $('get').innerHTML = rows.map(([b, ok, t]) => `<li><span class="mark ${ok ? '' : 'off'}" aria-label="${ok ? 'Yes' : 'Not yet'}">${ok ? '✓' : '–'}</span><div><b>${b}</b><p>${esc(t)}</p></div></li>`).join('');
   }
