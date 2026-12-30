@@ -6,7 +6,7 @@
 <title>Prologue</title>
 <meta name="description" content="Estimates how many sales credited to Google and Direct really started with an AI assistant, and uses it in weekly ad budget decisions. Demo with synthetic data.">
 <meta property="og:title" content="Prologue">
-<meta property="og:description" content="Last-touch attribution can't see AI. Demo with synthetic data.">
+<meta property="og:description" content="Attribution was built for a pre-AI internet. Prologue estimates the part of the story it can't see. Demo with synthetic data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23191919'/%3E%3Cpath d='M8 22V10M16 22v-7M24 22v-4' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,8 +36,8 @@
   <p class="topbar"><b class="brand">Prologue</b><span>Demo with synthetic data</span></p>
   <div class="hero">
     <div>
-      <h1>Last-touch attribution can't see AI</h1>
-      <p class="lead">A buyer asks ChatGPT, searches your brand and converts. Google gets 100% of the credit. Prologue estimates how many sales really started with an AI assistant, then puts that estimate to work on your ad budget.</p>
+      <h1>Attribution was built for a <span class="keep">pre-AI</span> internet</h1>
+      <p class="lead">Your next customer could ask ChatGPT what to buy, then search your brand on Google. Last-touch credits Google. AI gets nothing. Prologue estimates the part of the story you can't see.</p>
       <p class="actions"><a class="button" href="#home">Open the demo shop</a><a class="button quiet" href="#connect">See setup for your company</a></p>
     </div>
     <figure class="path">
@@ -51,20 +51,29 @@
       <p>Where it started <b><span class="dot" style="--c:var(--ai_agent)"></span>AI assistant</b></p>
     </figure>
   </div>
+  <h2 class="turn">Buyers changed. Attribution didn't.</h2>
+  <ol class="beats">
+    <li><h3>The first conversation moved</h3><p>A buyer can now describe the problem, compare options and pick a favorite inside ChatGPT, before ever seeing your site. That conversation leaves no click.</p></li>
+    <li><h3>The credit stayed with the click</h3><p id="beat-credit"></p></li>
+    <li><h3>The budget follows the credit</h3><p>On paper, Google created the demand, so Google keeps the money. What really started the sale never appears in the report, so nobody asks about it.</p></li>
+  </ol>
+  <h2 class="turn">Prologue puts the beginning back</h2>
+  <p class="lead">A sale can start long before the first click. Prologue estimates how many started with an AI assistant, and its agent weighs that before moving any budget.</p>
   <div class="two asks">
     <div>
-      <h2>1. Attribution: where did demand start?</h2>
+      <h3>Attribution: where did demand start?</h3>
       <p>A model trained on survey answers and on-site behavior estimates how many "Google" and "Direct" sales started with an AI assistant.</p>
       <p class="stat" id="ask-start"></p>
       <p><a href="#sales">See the attribution gap</a></p>
     </div>
     <div>
-      <h2>2. Budget: what should you do about it?</h2>
+      <h3>Budget: what should you do about it?</h3>
       <p>Every Monday, the Ad Spend Agent reviews each channel's CPA and ROAS with that estimate in hand, then cuts or keeps its budget and explains why.</p>
       <p class="stat" id="ask-spend"></p>
       <p><a href="#home">See what it decided</a></p>
     </div>
   </div>
+  <div class="more"><p id="ask-proof"></p><a class="button quiet" href="#test">See the tests and limits</a></div>
   <p class="sub limits">Prologue covers one part of the dark funnel, AI assistants, and estimates it as a total. It doesn't identify individual buyers, cover podcasts or word of mouth, or measure incrementality.</p>
 </section>
 

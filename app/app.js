@@ -144,6 +144,10 @@ if (D.replayed) $('replay-note').innerHTML = `Weeks 1 to ${D.runs.filter(r => r.
   // The front page's two answers, in one line each.
   $('ask-start').innerHTML = M.reliable
     ? `<b>${of100(M.share)} of every 100 sales</b>started with an AI assistant, by its estimate. Last-touch says 0, and the truth is ${truth}.` : '<b>No estimate this week</b>The data was too weak, so the model abstained.';
+  const google = D.of_100.filter(([credit]) => credit === 'google_search'), dots = rows => rows.reduce((n, r) => n + r[2], 0);
+  $('beat-credit').textContent = `Last-touch rewards the final step, often a search for your brand. In the demo shop, Google gets credit for ${dots(google)} of every 100 sales. Only ${dots(google.filter(r => r[1] === 'google_search'))} really started there. Another ${dots(google.filter(r => r[1] === 'ai_agent'))} started with an AI assistant, and the rest with other channels.`;
+  const C = D.software.companies, mean = k => (Math.round(C.reduce((n, c) => n + c[k], 0) / C.length / 10) * 10).toLocaleString('en-US');
+  $('ask-proof').innerHTML = `<b>Does it work?</b> We tested it on ${C.length} synthetic B2B companies where many AI buyers skipped the survey. On average, ${mean('true')} sign-ups started with AI. The survey found ${mean('survey')}. Prologue estimated ${mean('model')}.`;
   $('ask-spend').innerHTML = `<b>${Math.abs(less) < 20 ? 'About the same ad spend' : `${usd(Math.abs(less))} a day ${less > 0 ? 'less' : 'more'} in ad spend`}</b>${Math.abs(held) <= 1 ? 'Sales held steady.' : `Sales went from ${Math.round(D.before.sales)} to ${Math.round(D.now.sales)} a day.`}${M.reliable && !movedGoogle(now) ? ' The estimate supported keeping the Google budget.' : ''}`;
 
   // One row for each ad: what the agent did about it, and the reason.

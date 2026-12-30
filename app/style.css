@@ -67,7 +67,11 @@ main { display: flex; flex-direction: column }
 .path li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 25px; bottom: 1px; border-left: 2px solid var(--line) }
 .path .lost::before { background: var(--ai_agent) } .path li:last-child::before { background: var(--ink) }
 .path p { max-width: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line) } .path p b { display: flex; align-items: center; gap: 8px; font-size: 19px }
-#welcome .asks { margin-top: clamp(40px, 5vw, 64px); gap: 48px } .asks h2 { font-size: 26px; margin-bottom: 10px } .asks > div { padding-top: 20px }
+#welcome .turn { margin-top: clamp(56px, 7vw, 96px); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -.03em }
+.keep { white-space: nowrap }
+.beats { list-style: none; margin: 32px 0 0; padding-block: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 48px } .beats li { border-top: 3px solid var(--ink); padding-top: 18px } .beats h3 { margin: 0 0 8px; font-size: 21px }
+#welcome .more { margin: 48px max(5vw, 16px, calc(50vw - 600px)) 0; padding-inline: clamp(20px, 3vw, 32px) }
+#welcome .asks { margin-top: 36px; gap: 48px } .asks h3 { font-size: 24px; margin: 0 0 10px } .asks > div { padding-top: 20px }
 .two.asks > div + div { border-color: var(--google_search) } .stat { margin: 20px 0; color: var(--soft) } .asks .stat b { display: block; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); margin-bottom: 4px }
 #welcome .limits { max-width: none; margin-top: 48px }
 .lead { margin: 12px 0 28px }
@@ -235,7 +239,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
     }
 @media (max-width: 640px) {
   .evals { min-width: 0; font-size: 14px } .evals th, .evals td { padding: 10px 0 10px 10px } .evals th:first-child { white-space: normal; padding-left: 0 }
-  .grades li { grid-template-columns: minmax(0, 1fr) }
+  .grades li, .beats { grid-template-columns: minmax(0, 1fr) }
   .weeks { grid-template-columns: 1fr 1fr }
   .built > div { grid-template-columns: 1fr 40px }
   .choice { grid-template-columns: 1fr } 
