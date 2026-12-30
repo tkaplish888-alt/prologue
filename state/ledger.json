@@ -6,7 +6,7 @@
     "google_search": 600,
     "meta": 340.0,
     "linkedin": 0.0,
-    "email": 34.0
+    "email": 40
   },
   "history": [
     {
@@ -69,6 +69,16 @@
           "confidence": "low"
         }
       ]
+    }
+  ],
+  "manual_changes": [
+    {
+      "after_run": 6,
+      "date": "2026-12-30",
+      "channel": "email",
+      "from": 34.0,
+      "to": 40,
+      "reason": "The account owner undid run 6's cut before it took effect. Email's last-click CPA was up 48%, but its first-touch CPA was up only 5%."
     }
   ]
 }
