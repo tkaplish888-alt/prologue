@@ -124,9 +124,14 @@ python site/build_app.py           # refresh the web app's numbers (app/data.js)
 
 ## The web app (`app/`)
 
-The app is called Prologue. It leads with the attribution problem (where buyers really started), and the Ad Spend Agent is the part that acts on it. It's in plain English for people who don't work in marketing, with the made-up shop as its demo account. Its screens: an overview (the outcome, the decisions and why, how the model helped, and a check against the truth), decisions week by week, where sales really start, its track record, how the hidden source model works, and a test of it on 20 made-up software companies, where it clearly beats the survey. The usual terms and the full memo sit at the end of Decisions.
+The app is called Prologue. It leads with the attribution problem (where buyers really started), and the Ad Spend Agent is the part that acts on it. It's written for marketers, founders and engineers, and runs on the synthetic demo shop. It has four pages:
 
-"Your accounts" previews setup for a real shop. Nothing can be connected yet, and what a visitor ticks there stays on the page.
+- **Overview:** the outcome, the decisions and why, and a check against the ground truth.
+- **Where sales start:** the same 100 sales by last-touch, by the model and by the ground truth.
+- **Decisions:** each weekly run, with the agent's memo and steps.
+- **Model and evals:** the classifier's test on 20 synthetic companies, its pipeline, the design choices with their evidence, where it breaks, and the agent's own evals. The results of past tests are typed into `app/index.html`, so update them there if a test is run again.
+
+"Use your own data" previews setup for a real shop. Nothing can be connected yet, and what a visitor ticks there stays on the page.
 
 It's plain HTML, CSS and JavaScript with no build step. `site/build_app.py` (needs `hidden_source/requirements.txt`) works out every number and writes `app/data.js`; `app/app.js` turns those numbers into sentences. The weekly run refreshes the numbers, and Vercel republishes the `app` folder after each push to main.
 

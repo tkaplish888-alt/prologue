@@ -129,11 +129,6 @@ main { display: flex; flex-direction: column }
 .back b { font-size: 20px; text-align: right }
 
 /* Blind spot */
-.story { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px }
-.story li { border-top: 3px solid var(--google_search); padding-top: 14px }
-.story li:first-child { border-color: var(--ai_agent) }
-.story li:last-child { border-color: var(--ink) }
-.story b { display: block; font-size: 19px; line-height: 1.3; margin-bottom: 4px }
 .toggle small { font-weight: 400 }
 .toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--tint); border-radius: 12px; padding: 4px; margin: 20px 0 28px }
 .toggle button { border: 0; background: none; border-radius: 9px; padding: 10px 16px; min-height: 44px; font-weight: 500 }
@@ -149,6 +144,13 @@ main { display: flex; flex-direction: column }
 .whatif input { display: block; width: 100%; height: 44px; margin: 8px 0; accent-color: var(--ai_agent) }
 .note { margin-top: 32px }
 
+/* Model and evals */
+.built .base-row i { background: var(--direct, #a3a3a3) }
+.evals th { font-variant-numeric: normal }
+.jump { max-width: none; display: flex; flex-wrap: wrap; gap: 6px 20px } .jump a { padding: 4px 0 }
+.screen [id] { scroll-margin-top: 24px }
+.evals { margin: 8px 0 28px; min-width: 560px } .evals small { display: block; font-weight: 400; font-size: 14px; color: var(--soft) } .evals td { white-space: nowrap }
+nav .cta { border: 1px solid var(--ink); justify-content: center; margin-top: 12px }
 /* Model test */
 .panel { background: var(--tint); border-radius: 20px; padding: clamp(20px, 3vw, 32px); margin: 24px 0 16px }
 .panel figcaption { font-weight: 600; font-size: 19px; margin-bottom: 14px }
@@ -174,7 +176,7 @@ main { display: flex; flex-direction: column }
 .built { margin-top: 20px }
 .built > div { display: grid; grid-template-columns: 260px 1fr 40px; gap: 2px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) }
 .built span { font-weight: 600 }
-.built i { height: 16px; border-radius: 0 4px 4px 0; background: var(--ai_agent); width: calc(var(--n) / 34 * 100%) }
+.built i { height: 16px; border-radius: 0 4px 4px 0; background: var(--ai_agent); width: calc(var(--n) / 35 * 100%) }
 .built b { font-size: 22px; text-align: right }
 .built small { grid-column: 2 / -1; font-size: 15px; color: var(--soft) }
 .key-row i { background: var(--ink) }
@@ -197,15 +199,12 @@ fieldset { border: 0; padding: 0; margin: 0 0 28px } legend, .field { font-weigh
 .get .sub { font-size: 15px } .mark.off { color: var(--soft) }
 
 /* Report card */
-.grades, .practice { list-style: none; padding: 0; margin-top: 28px }
+.grades { list-style: none; padding: 0; margin-top: 28px }
 .grades li { display: grid; grid-template-columns: 130px 1fr; gap: 4px 24px; padding: 20px 0; border-top: 1px solid var(--line) }
 .grades p + p { margin-top: 8px }
 .grades strong { font-size: 19px }
 .mark { font-weight: 600; color: var(--good) }
 .mark.no { color: var(--bad) }
-.practice { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px }
-.practice li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--line); align-content: start }
-.practice small { grid-column: 1 / -1; font-size: 15px; color: var(--soft) }
 
 /* For marketers */
 details { border-top: 1px solid var(--line) }
@@ -229,13 +228,14 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr }
   .side { height: auto; z-index: 2; gap: 0; padding: 0 }
   .side .brand { padding: 12px 16px 6px }
-  nav { display: flex; overflow-x: auto; padding: 0 10px 10px; scrollbar-width: none } nav a { flex: none; padding: 9px 12px; gap: 8px; font-size: 15px }
+  nav { display: flex; overflow-x: auto; padding: 0 10px 10px; scrollbar-width: none } nav .cta { margin: 0 } .screen [id] { scroll-margin-top: 110px } nav a { flex: none; padding: 9px 12px; gap: 8px; font-size: 15px }
   .account { position: absolute; right: 16px; top: 12px; margin: 0; padding: 0; background: none } .account b { display: none } .account span { font-size: 0 } .account span::before { content: "Synthetic data"; font-size: 14px }
   .get { position: static }
   .hero, .setup, .move, .hundred, .how > li, .trade li { grid-template-columns: minmax(0, 1fr) }
     }
 @media (max-width: 640px) {
-  .story, .practice, .grades li { grid-template-columns: minmax(0, 1fr) }
+  .evals { min-width: 0; font-size: 14px } .evals th, .evals td { padding: 10px 0 10px 10px } .evals th:first-child { white-space: normal; padding-left: 0 }
+  .grades li { grid-template-columns: minmax(0, 1fr) }
   .weeks { grid-template-columns: 1fr 1fr }
   .built > div { grid-template-columns: 1fr 40px }
   .choice { grid-template-columns: 1fr } 

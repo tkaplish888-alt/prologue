@@ -50,23 +50,6 @@ SHOP = which_shop()
 PAID = ["google_search", "meta", "email", "linkedin"]
 SOURCES = PAID + ["ai_agent", "direct"]
 
-# The eight practice shops, in plain words. A new one falls back to its own description.
-PRACTICE = {
-    "baseline_new_seed": "Same problems as this shop, different numbers",
-    "subtler_cost_spike": "One ad slowly gets more expensive",
-    "problems_swapped": "The trouble is in Google ads instead",
-    "healthy_account": "Nothing is wrong, so do nothing",
-    "dark_funnel_heavy": "Most new buyers come from AI assistants",
-    "false_alarm_only": "A harmless one-week spike",
-    "unseen_cost_spike_linkedin": "LinkedIn ads get twice as expensive",
-    "unseen_email_goes_dark": "The newsletter stops bringing sales",
-}
-MISSED = {
-    "spotted email's missing credit": "It didn't notice the newsletter deserved more credit.",
-    "cut google_search (costs rose)": "It saw Google ads getting more expensive, but didn't cut them.",
-}
-
-
 def _csv(name: str) -> pd.DataFrame:
     df = pd.read_csv(SHOP / "data" / name, parse_dates=["date"])
     df["week"] = (df["date"] - df["date"].dt.weekday.map(lambda d: pd.Timedelta(days=d)))
@@ -180,7 +163,7 @@ def model_estimate(end: str) -> tuple[dict, dict]:
     of_100 = lambda clue: [round(100 * float(clue[said_ai == v].mean())) for v in (True, False)]
     return est, {"unclear": len(unclear), "answered": len(said_ai), "said_ai": int(said_ai.sum()),
                  "clues": [["Bought on their first visit", *of_100(known["first_visit"].astype(bool))],
-                           ["Came straight to the site, with no search or ad", *of_100(known["recorded_source"] == "direct")]]}
+                           ["Arrived direct, with no search or ad click", *of_100(known["recorded_source"] == "direct")]]}
 
 
 def model_section(d: dict, daily: pd.DataFrame, truth: pd.DataFrame, dots: list) -> dict:
@@ -281,7 +264,6 @@ def main() -> dict:
     last = daily["date"].max()
     recent = daily[daily["date"] > last - pd.Timedelta(days=21)].groupby("channel")[["spend", "conversions"]].sum()
     watched = {f["channel"] for f in d["flags"] if f["verdict"] == "watch"}
-    ev = d["held_out_evals"]["v2"] or {"results": []}
     dots = of_100_sales(conv, truth)
     model = model_section(d, daily, truth, dots)
     model["answers_per_sale"] = round(model["answered"] / len(conv), 3)  # survey answers the model can learn from
@@ -296,8 +278,6 @@ def main() -> dict:
                       "watched": c in watched} for c in PAID],
         "of_100": dots, "model": model,
         "what_if": [[s["agent_share"], round(100 * s["misallocated"]["last_touch"])] for s in d["dark_funnel_scenarios"]],
-        "practice": [{"about": PRACTICE.get(x["scenario"], x["about"]), "passed": x["passed"],
-                      "missed": " ".join(MISSED.get(c, c) for c in x["failed_checks"])} for x in ev["results"]],
         "software": json.loads((ROOT / "hidden_source" / "data" / "software_test.json").read_text()),
         "marketer": {
             "memo": d["memo_markdown"], "test": d["tests"],
